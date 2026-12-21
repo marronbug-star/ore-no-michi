@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>俺の道</title>
+<meta name="claude:search" content="北海道をバイクで走るツーリングコースを紹介するスマホ向けアプリの試作版。札幌から日帰りの往復150〜250kmの7コース、押すたびに違うコースを出すおまかせボタン、地図で道を開くボタン、休憩と補給のお店、故障時の連絡先、出発前のチェックがある。アスファルトのような黒と、安全色の橙を使った、力強い見た目。ライダー向けのコースガイドやルート帳のプロトタイプ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 配色: アスファルトの黒と、安全色の橙。レイアウト: 1列のスマホ画面、全幅の写真、下にタブ。 */
+:root{--bg:#0b0e13;--surface:#141922;--surface2:#1b2230;--ink:#f3f5f8;--muted:#9ba7b8;--line:#263040;--accent:#ff5a1f;--on-accent:#150a05;--display:'Dela Gothic One','Hiragino Sans','Yu Gothic',sans-serif;--num:'Barlow Condensed','Arial Narrow',sans-serif;--body:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.7;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0;line-height:1.25}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<style>
+#app{max-width:440px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:var(--bg)}
+main{flex:1;padding-bottom:92px}
+.view[hidden]{display:none}
+.pad{padding:0 20px}
+.note{margin:16px 20px 0;padding:10px 14px;border:1px dashed var(--line);border-radius:10px;font-size:13px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:14px 22px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:16px;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:12px 16px;font-size:15px;min-height:44px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.eyebrow{font-family:var(--num);font-weight:700;letter-spacing:.28em;font-size:13px;color:var(--accent);text-transform:uppercase}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 9px;color:var(--muted)}
+.page-head{padding:30px 20px 10px}
+.page-head h2{font-size:28px}
+.page-head p{margin:8px 0 0;color:var(--muted);font-size:14px}
+.list{display:flex;flex-direction:column;gap:12px;padding:0 20px}
+</style>
+
+<main>
+<!-- ホーム -->
+<section class="view" id="v-home">
+<style>
+.hero{position:relative;background:var(--surface)}
+.hero img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:52% 50%}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 2%,rgba(11,14,19,.86) 30%,rgba(11,14,19,0) 68%)}
+.hero-copy{position:absolute;left:20px;right:20px;bottom:18px}
+.hero-copy h1{font-size:44px;margin:6px 0 10px;letter-spacing:.02em}
+.hero-copy p{margin:0;color:#d5dbe4;font-size:15px}
+.cta{display:flex;gap:10px;padding:18px 20px 0}
+.cta .btn{flex:1}
+.sec-title{margin:34px 20px 12px;font-size:20px}
+.auto-sub{margin:0 20px 12px;color:var(--muted);font-size:14px}
+.seg{display:flex;gap:8px;margin:0 20px 14px;flex-wrap:wrap}
+.kmsel{margin:0 20px 14px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.kmsel label{font-size:14px;color:var(--muted)}.kmsel label b{font-family:var(--num);font-size:28px;color:var(--accent);margin:0 2px}
+.kmsel input{width:100%;accent-color:var(--accent);margin:8px 0 2px}
+.kmscale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}.kmcount{margin-top:6px;font-size:13px;color:var(--ink)}
+.seg-b{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;cursor:pointer;font-size:14px}
+.hw-b{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:11px 14px;min-height:44px;cursor:pointer;font-size:14px}
+.hw-b[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+.seg-b[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+#auto-result{margin-top:14px}.roul{margin:0 20px 12px;padding:18px 12px;border:1px solid var(--line);text-align:center;font-size:22px;min-height:64px;display:flex;align-items:center;justify-content:center}.roul[hidden]{display:none}#hwx{display:none!important}.calh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 6px;font-size:14px}.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:12px}.calg b{color:var(--muted);font-weight:400}.calg span{padding:6px 0;border-radius:8px}.calg span.on{background:var(--accent);color:#fff;font-weight:700}.calg span.today{outline:1px solid var(--muted)}.rmemo{flex-basis:100%;display:grid;gap:6px;margin-top:6px}.rmemo input[type=text]{width:100%;box-sizing:border-box;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:14px}.rthumb{width:72px;height:72px;object-fit:cover;border-radius:8px}.rmemo[hidden]{display:none}
+</style>
+<div class="wxtop" id="wxtop">
+  <select id="tb-place" aria-label="場所"></select>
+  <button type="button" class="tbmain" id="tb-main" aria-label="気温を更新"><span class="tbt" id="tb-t">--℃</span><span class="tbw" id="tb-w">気温を取っています</span></button>
+  <span class="tbs" id="tb-s"></span>
+</div>
+<div class="hero">
+  <img id="hero-img" src="images/hero.jpg" width="1400" height="788" alt="ホームの写真（バイク）">
+  <div class="herobtns"><button type="button" id="ph-change" class="herobtn">写真を変える</button><button type="button" id="ph-reset" class="herobtn" hidden>もとの写真</button></div>
+  <input type="file" id="ph-file" accept="image/*" hidden>
+  <div class="phmsg" id="ph-msg" role="status"></div>
+  <div class="hero-shade"></div>
+  <div class="hero-copy">
+    <div class="eyebrow">Hokkaido Touring</div>
+    <div class="titlerow">
+      <h1>俺の道</h1>
+      <div class="whoside" id="who-box" hidden>
+        <span class="whol-t" id="who-ttl">いま見ている人</span>
+        <div class="whol" id="who-list"></div>
+      </div>
+    </div>
+    <p>北海道を走る、俺の記録。</p>
+  </div>
+</div>
+
+<div class="box" id="runbox" style="margin-top:16px">
+  <h3>いま走ってる</h3>
+  <p class="wxsub">「走ってるぜ!」を押すと、友達に、走り中・コース・だいたいの場所(数km四方)が出ます。現在地の許可を聞かれます。「帰った」か、6時間で消えます。</p>
+  <label class="loccheck"><input type="checkbox" id="loc-on"> 居場所も、友達に見せる</label>
+  <div class="maps" style="margin:0"><button class="btn sm" id="run-start" type="button">走ってるぜ!</button><button class="btn sm ghost" id="run-stop" type="button" hidden>帰った</button></div>
+  <div id="loc-body" hidden style="margin-top:10px">
+    <p class="wxsub">地図アプリで、現在地を共有して、リンクをコピーします。戻ると、自動で友達に出ます。見えるのは、招待した友達だけ。「帰った」か、6時間で消えます。自宅の近くでは、始めないでください。</p>
+    <div class="maps" style="margin:0 0 8px"><button class="btn sm ghost" id="loc-paste" type="button">自動で出ないとき: リンクを出す</button></div>
+    <div class="nickrow"><input id="loc-url" type="url" inputmode="url" maxlength="300" placeholder="それでもだめなら、ここに貼る" autocomplete="off"><button class="btn sm ghost" id="loc-send" type="button">出す</button></div>
+    <div class="wxsub" id="loc-msg" role="status"></div>
+  </div>
+  <div id="run-list" aria-live="polite" style="margin-top:10px"></div>
+</div>
+<div class="box" id="gobox" style="margin-top:16px">
+  <h3>今から走ろうぜ</h3>
+  <p class="wxsub">出る時間を選んで、「走ろうぜ!」を押します。いま見ている友達に、知らせが出ます。LINEでも誘えます。</p>
+  <div class="wxsel"><label>出る時間 <select id="go-when"><option value="0">今すぐ</option><option value="1">1時間後</option><option value="2">2時間後</option></select></label></div>
+  <div class="maps" style="margin:0"><button class="btn sm" id="go-btn" type="button">走ろうぜ!</button><button class="btn sm ghost" id="go-cancel" type="button">やめる</button><a class="btn sm ghost" id="go-line" href="#" target="_blank" rel="noopener">LINEで誘う</a></div>
+  <div id="go-list" aria-live="polite" style="margin-top:10px"></div>
+</div>
+<div class="box" id="hwx" style="margin-top:16px">
+  <h3>天気と雨雲チェック</h3>
+  <p class="wxsub">場所と、日と時刻を選びます。その場所の天気と気温が出ます。</p>
+  <div class="wxsel"><label>場所 <select id="hwx-course"></select></label></div>
+  <div class="wxsel">
+    <label>日 <select id="hwx-day"><option value="0">今日</option><option value="1">明日</option></select></label>
+    <label>時刻 <select id="hwx-hour"><option value="6">6時</option><option value="7">7時</option><option value="8">8時</option><option value="9" selected>9時</option><option value="10">10時</option><option value="11">11時</option><option value="12">12時</option></select></label>
+  </div>
+  <div class="maps" style="margin:0"><button class="btn sm" id="hwx-go" type="button">天気と気温を調べる</button><a class="btn sm ghost" href="https://www.jma.go.jp/bosai/nowc/" target="_blank" rel="noopener">雨雲の動きを見る</a></div>
+  <div id="hwx-out" aria-live="polite"></div>
+</div>
+<div class="box" id="ran-box">
+  <h3>走った記録</h3>
+  <div class="ransum" id="ran-sum"></div>
+  <ul class="ranl" id="ran-list"></ul>
+  <p class="wxsub" style="margin:8px 0 0" id="ran-note">このスマホの中にだけ残ります。</p>
+  <div id="share-box" hidden style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+    <div class="subh">みんなの記録</div>
+    <p class="wxsub">ニックネームを登録すると、あなたの記録が、このページを見る友達にも見えます。本名は、使わないでください。</p>
+    <div class="nickrow"><input id="nick" type="text" maxlength="12" placeholder="ニックネーム(12文字まで)" autocomplete="off"><button class="btn sm" id="nick-save" type="button">登録</button></div>
+    <div class="wxsub" id="nick-msg"></div>
+    <ul class="ranl sharel" id="share-list"></ul>
+  </div>
+</div>
+
+<p class="note">試作版です。コースの名前や説明は、仮のサンプルです。</p>
+</section>
+
+<!-- コース一覧 -->
+<section class="view" id="v-courses" hidden>
+<style>
+.card{display:flex;gap:14px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 14px;cursor:pointer;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card .km{flex:0 0 78px;border-right:1px solid var(--line);padding-right:12px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.card .km .rt{font-size:11px;color:var(--muted);letter-spacing:.1em}
+.card .km .n{font-family:var(--num);font-weight:700;font-size:46px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.card .km .u{font-family:var(--num);font-weight:600;font-size:15px;color:var(--ink);letter-spacing:.12em}
+.card .info{flex:1;min-width:0}
+.card .area{font-size:11px;letter-spacing:.14em;color:var(--muted);font-weight:700}
+.card .name{font-family:var(--display);font-size:18px;margin:2px 0 4px;line-height:1.3}
+.card .sum{font-size:13px;color:var(--muted);line-height:1.55}
+.card .meta{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.t1{--tc:#3ddc97}.t2{--tc:#ffc23d}.t3{--tc:#ff4d5e}
+.card[data-tier]{border-left:5px solid var(--tc)}
+.card[data-tier] .km .n{color:var(--tc)}
+.chip.stay{color:#ff4d5e;border-color:#ff4d5e;font-weight:700}
+.stayn{margin:0 20px 12px;padding:10px 12px;border:1px solid #ff4d5e;border-left:5px solid #ff4d5e;border-radius:10px;color:#ff4d5e;font-weight:700;font-size:14px}
+.chip.tier{color:var(--tc);border-color:var(--tc);font-weight:700}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:0 20px 12px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--tc)}
+</style>
+<div class="page-head"><div class="eyebrow">Courses</div><h2 style="margin-top:6px">コース一覧</h2><p>札幌から出発するコースです。400km以上は、日帰り不可です。</p></div>
+<h2 class="sec-title" id="auto-title">おまかせコース</h2>
+<p class="auto-sub">押すたびに、前と違うコースを出します。</p>
+<div class="kmsel">
+  <label for="km-max">往復の距離 <b id="km-val">500</b>km まで</label>
+  <input type="range" id="km-max" min="30" max="500" step="10" value="500">
+  <div class="kmscale"><span>30</span><span>500km</span></div>
+  <div class="kmcount" id="km-count"></div>
+</div>
+<div class="roul" id="roul" hidden></div>
+<div class="pad"><button class="btn" id="auto-btn" style="width:100%">ルーレットを回す</button></div>
+<div class="pad" id="auto-result" aria-live="polite"></div>
+<div class="legend"><span class="t1"><i></i>近場 〜170km</span><span class="t2"><i></i>ふつう 171〜225km</span><span class="t3"><i></i>ロング 226km〜</span></div>
+<div class="list" id="course-list"></div>
+</section>
+
+<!-- コース詳細 -->
+<section class="view" id="v-detail" hidden>
+<style>
+.back{margin:18px 14px 0;background:none;border:0;color:var(--muted);cursor:pointer;padding:8px 6px;font-size:15px}
+.d-head{padding:6px 20px 0}
+.d-name{font-size:32px;margin:6px 0 8px}
+.d-sum{margin:0 0 18px;color:var(--muted)}
+.stats{display:flex;gap:10px;margin:0 20px 24px}
+.stat{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat span{display:block;font-size:11px;letter-spacing:.1em;color:var(--muted)}
+.stat b{display:block;font-family:var(--num);font-size:30px;font-weight:700;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
+.stat b.acc{color:var(--accent)}
+.stat b small{font-size:14px;font-weight:600;margin-left:2px}
+.stat b.jp{font-family:var(--body);font-size:16px;line-height:1.7}
+.sub{margin:0 20px 10px;font-size:13px;letter-spacing:.14em;color:var(--muted);font-weight:700}
+.spots{list-style:none;margin:0 20px 22px;padding:0;border-left:2px solid var(--accent)}
+.spots li{position:relative;padding:4px 0 16px 20px}
+.spots li::before{content:"";position:absolute;left:-7px;top:11px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.maps{display:flex;gap:10px;flex-wrap:wrap;margin:0 20px 8px}
+</style>
+<button class="back" data-go="courses">← コース一覧にもどる</button>
+<div class="d-head">
+  <div class="eyebrow" id="d-area"></div>
+  <h2 class="d-name" id="d-name"></h2>
+  <p class="d-sum" id="d-sum"></p>
+  <div class="stayn" id="d-stay" hidden>日帰り不可のコースです。泊まりで走る計画にしてください。</div>
+</div>
+<div class="stats">
+  <div class="stat"><span>往復の距離</span><b class="acc"><i id="d-kmn" style="font-style:normal"></i><small>km</small></b></div>
+  <div class="stat"><span>走る時間</span><b class="jp" id="d-time"></b></div>
+</div>
+<h3 class="sub" style="font-family:var(--body)">立ち寄りポイント</h3>
+<p class="note" style="margin:0 20px 10px">立ち寄り候補です。営業時間や休みは、行く前に確認してください。</p>
+<ol class="spots" id="d-spots"></ol>
+<div class="maps"><button class="btn sm ghost" id="d-ran" type="button">走った!に記録する</button></div>
+<h3 class="sub" style="font-family:var(--body)">道の選び方</h3>
+<div class="seg" role="group" aria-label="高速道路を使うか">
+  <button class="hw-b" data-hw="0" aria-pressed="true" type="button">高速を使う</button>
+  <button class="hw-b" data-hw="1" aria-pressed="false" type="button">下道(高速を避ける)</button>
+  <button class="hw-b" data-hw="2" aria-pressed="false" type="button">コースの町をたどる</button>
+</div>
+<p class="note" style="margin:0 20px 12px">地図のボタンに反映されます。「コースの町をたどる」は、このコースの町を順に通る道を出します。景色のよさまでは、地図では選べません。実際の時間と距離は、地図で確認してください。</p>
+<div class="maps">
+  <a class="btn sm" id="d-here" href="#" target="_blank" rel="noopener">今いる場所から地図で見る</a>
+  <a class="btn sm ghost" id="d-sapporo" href="#" target="_blank" rel="noopener">札幌駅から地図で見る</a>
+</div>
+<p class="note" style="margin-bottom:20px">出発地は札幌です。距離と時間は、大まかな目安です。地図のボタンは、このコースの目的地までの道を出します。休憩の時間は入っていません。天気は、「ホーム」で見られます。ガソリンスタンドやバイク屋は、「休憩・補給」のタブから探せます。</p>
+</section>
+
+<!-- 休憩・補給 -->
+<section class="view" id="v-shop" hidden>
+<style>
+.nearh{font-size:12px;letter-spacing:.1em;color:var(--muted);font-weight:700;margin:10px 0 6px}.neargrid{display:flex;gap:8px;flex-wrap:wrap}.neargrid .btn{flex:0 0 auto}
+.stfilter{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 12px}.stf{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;font-family:inherit;min-height:36px;cursor:pointer}.stf.on{background:#ff5a1f;border-color:#ff5a1f;color:#fff}
+.stlist{display:grid;gap:10px;padding:0 20px 8px}
+.sti{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.sth{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:10px 14px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.sth .k{flex:0 0 auto;font-size:11px;font-weight:700;border-radius:6px;padding:1px 8px;color:#0b0e13}
+.k.eki{background:#5ad18f}.k.gas{background:#ffc23d}.k.shop{background:#7cc4ff}
+.sth .tt{flex:1 1 auto;min-width:0}.sth .ar{font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:700}.sth .nm{font-size:16px;font-weight:700;line-height:1.35}
+.sth .bc{flex:0 0 auto;width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s;margin:0 4px 3px 0}
+.sth[aria-expanded=true] .bc{transform:rotate(-135deg);margin:3px 4px 0 0}
+.stb{padding:0 16px 14px}.stb[hidden]{display:none}
+.stb p{margin:0 0 8px;font-size:14px;line-height:1.7;color:#d5dbe4}
+.stb ul{margin:0 0 10px;padding-left:18px;font-size:14px;line-height:1.7;color:#d5dbe4}
+.stb .pk{font-size:14px;margin-bottom:10px;color:#d5dbe4}.stb .pk b{color:#5ad18f}
+.stb .adr{font-size:13px;color:var(--muted);margin-bottom:10px}
+.stb .actions{display:flex;gap:10px;flex-wrap:wrap}
+.shop{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.shop .area{font-size:11px;letter-spacing:.14em;color:var(--muted);font-weight:700}
+.shop .name{font-family:var(--display);font-size:20px;margin:2px 0 6px}
+.shop .sum{font-size:14px;color:var(--muted)}
+.shop .meta{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.shop .actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+</style>
+<div class="page-head"><div class="eyebrow">Rest &amp; Fuel</div><h2 style="margin-top:6px">休憩・補給</h2></div>
+<div class="box nearbox" id="nearbox" style="margin:0 20px 14px">
+  <h3>いまの場所の近く</h3>
+  <div class="neargrid" id="near-food"><a class="btn sm" href="https://www.google.com/maps/search/?api=1&amp;query=%E3%82%AC%E3%82%BD%E3%83%AA%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89" target="_blank" rel="noopener">ガソリンスタンド</a></div>
+  <label class="loccheck" style="margin-top:6px"><input type="checkbox" id="near-park" checked> 駐車場があるお店</label>
+</div>
+<div class="nearh" style="padding:0 20px">立ち寄り場所</div>
+<div class="stlist" id="st-list"></div>
+<p class="note">住所や営業時間は、行く前に確認してください。</p>
+</section>
+
+<!-- 安心 -->
+<section class="view" id="v-safety" hidden>
+<style>
+.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 20px 14px}
+.box h3{font-size:17px;margin-bottom:6px}
+.wxsel{display:flex;gap:14px;margin-bottom:10px;flex-wrap:wrap}.wxsel label{font-size:14px;color:var(--muted)}.wxsel select{margin-left:6px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:15px}
+.caut{list-style:none;margin:0 20px 14px;padding:0;display:grid;gap:8px}
+.caut li{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--lc);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.55}
+.caut li b{flex:0 0 auto;font-size:12px;color:var(--lc);border:1px solid var(--lc);border-radius:6px;padding:0 8px;margin-top:2px}
+.caut .l2{--lc:#ff4d5e}.caut .l1{--lc:#ffc23d}
+.rainv{margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--rc);border-left:5px solid var(--rc);font-size:14px;font-weight:700;color:var(--rc)}
+.wxrow .r.rc{font-weight:700}
+.wxsub{font-size:13px;color:var(--muted);margin-bottom:10px}
+.wxrow{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.wxrow b{font-size:15px}.wxrow .t{font-family:var(--num);font-size:26px;font-weight:700;color:var(--accent);text-align:right;font-variant-numeric:tabular-nums}
+.wxrow .d{font-size:13px;color:var(--muted)}.wxrow .r{font-size:13px;color:var(--muted);text-align:right}
+#wx-out,#hwx-out{margin-top:10px}#wx-out .src,#hwx-out .src{font-size:12px;color:var(--muted);margin-top:8px}#wx-out a,#hwx-out a{color:var(--ink)}
+.ranl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.ranl li{display:flex;gap:10px;font-size:14px;border-top:1px solid var(--line);padding-top:6px}.ranl li b{font-family:var(--num);color:var(--accent);min-width:48px}
+.ransum{font-size:15px}.ransum b{font-family:var(--num);font-size:28px;color:var(--accent)}
+.wxsel select{max-width:100%;min-height:44px}
+.gate{position:fixed;inset:0;z-index:50;background:rgba(11,14,19,.97);display:flex;align-items:center;justify-content:center;padding:20px}
+.gate[hidden]{display:none}.gate .box{max-width:360px;width:100%;margin:0}.gate h2{font-family:var(--display);font-size:26px;margin-bottom:8px}
+.herobtns{position:absolute;top:12px;left:12px;display:flex;gap:8px;z-index:2}.herobtn{border:1px solid rgba(255,255,255,.45);background:rgba(11,14,19,.62);color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;font-family:inherit;min-height:32px;cursor:pointer}.herobtn[hidden]{display:none}.phmsg{position:absolute;top:50px;left:12px;right:12px;z-index:2;font-size:12px;color:#ffd9c9;text-shadow:0 1px 3px #000}
+.subh{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}
+.runitem{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:14px;padding:4px 0}.runitem b{font-weight:700}.runbadge{font-size:11px;font-weight:700;color:#0b0e13;background:#ff5a1f;border-radius:999px;padding:1px 8px;margin-left:2px}
+.bhead{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}.bhead .bt{flex:1 1 auto}.bhead .bs{font-size:12px;font-weight:700;color:#ff5a1f}.bhead .bc{flex:0 0 auto;width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s;margin:0 4px 3px 0}.bhead[aria-expanded=true] .bc{transform:rotate(-135deg);margin:3px 4px 0 0}.bbody{margin-top:6px}.bbody[hidden]{display:none}.box.fold h3{margin:0}
+.locbox{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.loccheck{display:flex;gap:8px;align-items:center;font-size:14px;min-height:36px}.loccheck input{width:20px;height:20px;accent-color:#ff5a1f}.runlink{color:#ff5a1f;font-weight:700;text-decoration:underline}
+.btn[hidden],button[hidden]{display:none!important}
+.wxtop{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;background:rgba(11,14,19,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}.wxtop select{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:14px;min-height:36px}.tbmain{display:flex;align-items:baseline;gap:8px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;min-height:36px}.tbt{font-family:var(--num);font-size:28px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}.tbw{font-size:14px}.tbs{flex:1 1 100%;font-size:12px;color:var(--muted)}.tbs:empty{display:none}
+.titlerow{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.titlerow h1{flex:0 0 auto}.whoside{flex:1 1 auto;min-width:0;max-width:62%;display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-bottom:12px}.whoside[hidden]{display:none}.whol-t{font-size:11px;letter-spacing:.08em;color:#d5dbe4;font-weight:700}
+.whol{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-top:0}.whomore{border:1px solid #6b7686;background:rgba(20,25,34,.7);color:#d5dbe4;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;min-height:28px}.whoside.open .whol{max-height:34vh;overflow:auto}.whoc{border:1px solid var(--pc);color:var(--pc);background:rgba(11,14,19,.6);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;display:inline-flex;gap:6px;align-items:center}.whoc i{width:8px;height:8px;border-radius:50%;background:var(--pc);display:inline-block}
+.goitem{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;border-top:1px solid var(--line);padding:8px 0;font-size:15px}.goitem b{font-size:16px}
+.goitem small{color:var(--muted);font-size:13px}
+.nickrow{display:flex;gap:8px;margin:8px 0}.nickrow input{flex:1;min-width:0;min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:16px}
+.sharel li{flex-wrap:wrap}.sharel li b{min-width:0;color:var(--ink)}.sharel .me{color:var(--accent)}
+.box p{margin:6px 0;font-size:14px;color:var(--muted)}
+.steps{margin:8px 0 0;padding-left:1.4em;font-size:15px}
+.steps li{margin:4px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.checks{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.checks label{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer}
+.checks input{width:20px;height:20px;margin:0;accent-color:var(--accent)}
+</style>
+<div class="page-head"><div class="eyebrow">Safety</div><h2 style="margin-top:6px">安心</h2><p>困ったときと、出発前の確認です。</p></div>
+<div class="box nearbox" id="safe-near" data-nofold="1">
+  <h3>いまの場所の近く</h3>
+  <div class="neargrid">
+    <a class="btn sm mapq" data-q="病院" href="#">病院</a>
+    <a class="btn sm ghost mapq" data-q="薬局" href="#">薬局</a>
+    <a class="btn sm ghost mapq" data-q="交番" href="#">交番</a>
+  </div>
+</div>
+
+<div class="box">
+  <h3>故障や事故のとき</h3>
+  <ol class="steps">
+    <li>後ろの車に気をつけて、道の端の安全な場所にバイクを止めます。</li>
+    <li>けが人がいるときや、事故のときは、119と110に電話します。</li>
+    <li>バイクが動かないだけなら、ロードサービスを呼びます。</li>
+    <li>地図アプリで今いる場所を見て、近くの目印も一緒に伝えます。</li>
+  </ol>
+  <div class="row">
+    <a class="btn sm" href="tel:110">警察 110</a>
+    <a class="btn sm" href="tel:119">救急・消防 119</a>
+    <a class="btn sm ghost" href="tel:0570008139">JAF 0570-00-8139</a>
+  </div>
+  <p>JAFは、携帯電話なら #8139 でもつながります。24時間、年中無休です。通話料はかかります。電話のボタンをおしても開かないときは、番号を見て自分でかけてください。</p>
+</div>
+
+<div class="box">
+  <h3>けん引・ロードサービス</h3>
+  <p>バイクが動かないときは、ロードサービスにけん引をたのみます。JAFのほかに、バイクの保険や、クレジットカードに付いているサービスがある場合もあります。</p>
+  <p>JAFは、会員かどうかで、かかる費用が大きく違います。</p>
+  <p>出発前に、自分の保険のロードサービスの電話番号を、スマホに入れておくと安心です。高速道路では、道ばたの非常電話を使います。</p>
+</div>
+
+<div class="box">
+  <h3>出発前のチェック</h3>
+  <div class="checks">
+    <label for="k1"><input type="checkbox" id="k1">タイヤの空気と溝</label>
+    <label for="k2"><input type="checkbox" id="k2">ブレーキ</label>
+    <label for="k3"><input type="checkbox" id="k3">チェーンとオイル</label>
+    <label for="k4"><input type="checkbox" id="k4">ライトとウインカー</label>
+    <label for="k5"><input type="checkbox" id="k5">ガソリンを入れた</label>
+    <label for="k6"><input type="checkbox" id="k6">免許証と、保険の書類</label>
+    <label for="k7"><input type="checkbox" id="k7">雨具と、あたたかい服</label>
+    <label for="k8"><input type="checkbox" id="k8">スマホの充電と、モバイルバッテリー</label>
+  </div>
+</div>
+
+<div class="box">
+  <h3>北海道を走るときの注意</h3>
+  <p>朝や夕方、夜は、シカやキツネが道に出てくることがあります。霧や急な雨、朝晩の寒さにも注意してください。冬は道が凍るので、走らないでください。</p>
+</div>
+<p class="note" style="margin-bottom:20px">この画面は一般的な目安です。実際の状況は、天気や道路の情報で確認してください。</p>
+</section>
+</main>
+
+<style>
+nav{position:sticky;bottom:0;display:flex;background:rgba(20,25,34,.96);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;padding:8px 4px;cursor:pointer;color:var(--muted);font-size:11px;font-weight:700;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button[aria-current="page"]{color:var(--accent)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<div class="gate" id="gate" hidden>
+  <div class="box">
+    <h2>俺の道</h2>
+    <p class="wxsub">見るには、ニックネームを入れてください。本名は、使わないでください。</p>
+    <div class="nickrow"><input id="gate-nick" type="text" maxlength="12" placeholder="ニックネーム(12文字まで)" autocomplete="off"><button class="btn sm" id="gate-ok" type="button">はいる</button></div>
+    <div class="wxsub" id="gate-msg"></div>
+  </div>
+</div>
+<nav aria-label="メインメニュー">
+  <button data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</button>
+  <button data-go="courses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>コース</button>
+  <button data-go="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M7 8h6M15 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>休憩・補給</button>
+  <button data-go="safety"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 9v6M9 12h6"/></svg>安心</button>
+</nav>
+</div>
+
+<script>
+/* 友達に送るリンクのアドレス。公開したら、ここだけを新しいアドレスに変える。 */
+var APP_URL='https://claude.ai/artifact/P4txkd2wAmQagb1i6o5wHc';
+var courses=[
+ {id:'otaru',dest:'積丹岬',q:'小樽',name:'小樽・積丹コース',area:'後志エリア',km:'約230km',time:'約6時間',
+  summary:'運河の街から、海沿いの道を走るコース。',
+  spots:['小樽運河で休憩', '天狗山ロープウェイ(小樽の夜景)', '余市のウイスキー蒸溜所(見学だけ。運転する日はお酒を飲まない)', '道の駅 スペース・アップルよいち', '積丹方面の海沿いの道', '島武意海岸', '神威岬(歩いて行く岬)']},
+ {id:'shikotsu',dest:'支笏湖',q:'支笏湖',name:'支笏湖・定山渓コース',area:'道央エリア',km:'約150km',time:'約4時間',
+  summary:'澄んだ湖と、渓谷沿いの温泉街をめぐるコース。',
+  spots:['定山渓温泉街の足湯', '渓谷沿いの道', '支笏湖畔で休憩', '山線鉄橋(支笏湖の近く)', '丸駒温泉', '道の駅 サーモンパーク千歳']},
+ {id:'niseko',dest:'ニセコ町',q:'ニセコ',name:'ニセコ・羊蹄山コース',area:'後志エリア',km:'約230km',time:'約6時間',
+  summary:'羊蹄山を望みながら、湧き水と温泉に立ち寄るコース。',
+  spots:['中山峠(名物のあげいも)', '羊蹄山を望む道', 'ふきだし公園の湧き水で給水', '道の駅 真狩フラワーセンター', '道の駅 ニセコビュープラザ', 'ニセコの温泉でひと休み']},
+ {id:'toya',dest:'洞爺湖',q:'洞爺湖',name:'洞爺湖・有珠山コース',area:'胆振エリア',km:'約230km',time:'約6時間',
+  summary:'大きな湖のまわりを走って、温泉街で休むコース。',
+  spots:['中山峠(名物のあげいも)', '洞爺湖畔で休憩', 'サイロ展望台', '昭和新山', '有珠山ロープウェイ', '道の駅 とうや湖']},
+ {id:'shiraoi',dest:'登別温泉',q:'白老',name:'白老・登別コース',area:'胆振エリア',km:'約220km',time:'約6時間',
+  summary:'白老でお肉を補給して、登別の温泉街まで足をのばすコース。',
+  spots:['苫小牧から海沿いの道', '道の駅 しらおい', 'ウポポイ(民族共生象徴空間)', '白老牛を食べる(おいしい肉屋さん 白老店)', '登別温泉の地獄谷', '登別温泉街で休憩']},
+ {id:'yubari',dest:'夕張市 シューパロ湖',q:'夕張',name:'夕張・シューパロ湖コース',area:'空知エリア',km:'約150km',time:'約4時間',
+  summary:'山あいの湖と、炭鉱の歴史が残る街を走るコース。',
+  spots:['長沼で休憩', '夕張メロード(道の駅)', '石炭の歴史を見る(夕張の博物館)', 'シューパロ湖', '山あいの道で休憩']},
+ {id:'yoichi',dest:'赤井川村',q:'余市',name:'余市・赤井川コース',area:'後志エリア',km:'約160km',time:'約4時間',
+  summary:'海沿いの道から、山あいのカルデラへ上がるコース。',
+  spots:['余市の海沿いの道', 'ニッカウヰスキー余市蒸溜所(見学だけ。運転する日はお酒を飲まない)', '赤井川カルデラの景色', '山あいの道で休憩', '道の駅 スペース・アップルよいち']},
+ {id:'takino',dest:'国営滝野すずらん丘陵公園',q:'滝野すずらん丘陵公園',name:'滝野すずらん丘陵公園コース',area:'札幌エリア',km:'約30km',time:'約1時間',
+  summary:'札幌の南へ、短く走って、広い公園で休むコース。',
+  spots:['国道453号を南へ', '国営滝野すずらん丘陵公園で休憩', '公園の中の広場でのんびり']},
+ {id:'furano',dest:'美瑛町',q:'美瑛',name:'富良野・美瑛コース',area:'上川エリア',km:'約300km',time:'約8時間',
+  summary:'丘の景色が続く、富良野から美瑛をめぐるコース。',
+  spots:['富良野で休憩', 'ファーム富田', '四季彩の丘', '美瑛の丘の道', '青い池(美瑛)', '旭川まわりで帰る']},
+ {id:'rumoi',dest:'留萌市',q:'留萌',name:'増毛・留萌コース',area:'留萌エリア',km:'約280km',time:'約7時間',
+  summary:'日本海の海沿いを、北へ走るコース。',
+  spots:['石狩から海沿いの道', '増毛の町で休憩', '国稀酒造(見学だけ。運転する日はお酒を飲まない)', '黄金岬(留萌)', '道の駅 おびら鰊番屋', '留萌で折り返し']},
+ {id:'muroran',dest:'地球岬',q:'室蘭',name:'室蘭・地球岬コース',area:'胆振エリア',km:'約280km',time:'約7時間',
+  summary:'太平洋沿いを走って、室蘭の岬まで行くコース。',
+  spots:['苫小牧から海沿いの道', '登別で休憩', '白鳥大橋', '室蘭の焼き鳥', '道の駅 みたら室蘭', '地球岬の景色']},
+ {id:'obihiro',dest:'帯広市',q:'帯広',name:'帯広コース',area:'十勝エリア',km:'約380km',time:'約10時間',
+  summary:'山をこえて、十勝の広い道を走るコース。',
+  spots:['日勝峠をこえる', '清水町で休憩', '道の駅 ガーデンスパ十勝川温泉', 'ばんえい競馬(帯広)', '帯広の豚丼で食事']},
+ {id:'ishikari',dest:'石狩市厚田区',q:'石狩',name:'石狩・厚田コース',area:'石狩エリア',km:'約100km',time:'約3時間',
+  summary:'札幌の北へ、海沿いの町を短く走るコース。',
+  spots:['石狩浜','石狩灯台','道の駅 石狩 あいろーど厚田','厚田の海沿いの道']},
+ {id:'otarucity',dest:'小樽運河',q:'小樽',name:'小樽まちなかコース',area:'後志エリア',km:'約90km',time:'約3時間',
+  summary:'札幌から小樽へ。運河と、坂の町を歩いて楽しむコース。',
+  spots:['小樽運河','寿司屋通り','天狗山ロープウェイ','小樽の海沿いの道']},
+ {id:'jozankei',dest:'定山渓温泉',q:'定山渓',name:'定山渓・豊平峡コース',area:'札幌エリア',km:'約80km',time:'約2時間',
+  summary:'札幌の南の渓谷へ、短く走って温泉で休むコース。',
+  spots:['国道230号を南へ','定山渓温泉の足湯','豊平峡ダム']}
+];
+var views=['home','courses','detail','shop','safety'];
+var tabOf={home:'home',courses:'courses',detail:'courses',shop:'shop',safety:'safety'};
+var noHw=0;
+function dirUrl(dest,origin){
+  var u='https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(dest);
+  if(noHw===1){u+='&avoid=highways'}
+  if(noHw===2){var l=(typeof WXP!=='undefined'&&WXP[current.id])||[];var w=l.slice(0,-1).map(function(x){return x[0].replace(/\(.*\)/,'')+' 北海道'});if(w.length){u+='&waypoints='+encodeURIComponent(w.join('|'))}}
+  if(origin){u+='&origin='+encodeURIComponent(origin)}
+  return u;
+}
+function mapUrl(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)}
+document.querySelectorAll('.mapq').forEach(function(a){
+  a.href=mapUrl(a.dataset.q);a.target='_blank';a.rel='noopener';
+});
+function show(name){
+  views.forEach(function(v){document.getElementById('v-'+v).hidden=(v!==name)});
+  document.querySelectorAll('nav button').forEach(function(b){
+    if(b.dataset.go===tabOf[name]){b.setAttribute('aria-current','page')}else{b.removeAttribute('aria-current')}
+  });
+  window.scrollTo(0,0);
+}
+function wxUrl(c){return 'https://www.google.com/search?q='+encodeURIComponent(c.dest+' 天気')}
+var RAIN_URL='https://www.jma.go.jp/bosai/nowc/';
+var WXLL={otaru:[43.33,140.35],shikotsu:[42.77,141.33],niseko:[42.80,140.69],toya:[42.60,140.83],shiraoi:[42.50,141.15],yubari:[43.06,141.97],yoichi:[43.14,140.80]};
+var WXC={0:'快晴',1:'晴れ',2:'晴れ時々くもり',3:'くもり',45:'霧',48:'霧',51:'小雨',53:'小雨',55:'雨',56:'みぞれ',57:'みぞれ',61:'雨',63:'雨',65:'強い雨',66:'みぞれ',67:'みぞれ',71:'雪',73:'雪',75:'大雪',77:'雪',80:'にわか雨',81:'にわか雨',82:'激しい雨',85:'雪',86:'雪',95:'雷雨',96:'雷雨',99:'雷雨'};
+var WXP={
+ otaru:[['小樽',43.19,141.00],['余市',43.19,140.79],['積丹岬',43.33,140.35]],
+ shikotsu:[['定山渓',42.97,141.16],['支笏湖',42.77,141.33]],
+ niseko:[['中山峠',42.83,141.07],['京極(ふきだし公園)',42.86,140.90],['ニセコ',42.80,140.69]],
+ toya:[['中山峠',42.83,141.07],['洞爺湖温泉',42.57,140.82]],
+ shiraoi:[['苫小牧',42.63,141.61],['白老',42.55,141.35],['登別温泉',42.50,141.15]],
+ yubari:[['長沼',42.99,141.67],['夕張',43.06,141.97],['シューパロ湖',43.07,142.00]],
+ yoichi:[['余市',43.19,140.79],['赤井川',43.08,140.83]],
+ takino:[['滝野すずらん丘陵公園',42.93,141.42]],
+ ishikari:[['石狩',43.17,141.32],['厚田',43.40,141.43]],
+ otarucity:[['小樽',43.19,141.00]],
+ jozankei:[['定山渓',42.97,141.16]],
+ furano:[['富良野',43.34,142.38],['美瑛',43.59,142.47]],
+ rumoi:[['石狩',43.17,141.32],['増毛',43.86,141.53],['留萌',43.94,141.64]],
+ muroran:[['苫小牧',42.63,141.61],['登別',42.41,141.11],['地球岬',42.31,140.98]],
+ obihiro:[['清水',43.00,142.89],['帯広',42.92,143.20]],
+ sounkyo:[['旭川',43.77,142.36],['上川',43.85,142.77],['層雲峡',43.72,142.95]],
+ erimo:[['苫小牧',42.63,141.61],['静内',42.34,142.37],['襟裳岬',41.93,143.25]]};
+function wxPts(c){
+  var l=WXP[c.id]||[[c.dest,43.06,141.35]];
+  var r=[{n:'札幌(出発)',a:43.06,b:141.35}];
+  l.forEach(function(x,i){r.push({n:x[0]+(i===l.length-1?'(ゴール)':''),a:x[1],b:x[2]})});
+  return r;
+}
+function rainCol(n){return n>=60?'#ff4d5e':(n>=30?'#ffc23d':'#3ddc97')}
+function wxShow(rows,note,srcs,outEl){
+  var out=outEl;if(!out)return;out.textContent='';
+  rows.forEach(function(r){
+    var d=document.createElement('div');d.className='wxrow';
+    var n=document.createElement('b');n.textContent=(r.at?r.at+' ':'')+r.place;
+    var t=document.createElement('div');t.className='t';t.textContent=(r.now!=null&&r.now!==''?r.now+'℃':'-');
+    var w=document.createElement('div');w.className='d';w.textContent=(r.weather||'')+'  最高'+(r.max==='-'||r.max==null||r.max===''?'-':r.max+'℃')+' / 最低'+(r.min==='-'||r.min==null||r.min===''?'-':r.min+'℃')+(r.est?'(近くの値から推定)':'');
+    var q=document.createElement('div');q.className='r';q.textContent=(r.rain!=null&&r.rain!==''?'雨の確率 '+r.rain+'%':'');if(r.rain!=null&&r.rain!==''){q.className='r rc';q.style.color=rainCol(Number(r.rain))}
+    d.appendChild(n);d.appendChild(t);d.appendChild(w);d.appendChild(q);out.appendChild(d);
+  });
+  var mx=-1;rows.forEach(function(r){var n=Number(r.rain);if(r.rain!=null&&r.rain!==''&&!isNaN(n)&&n>mx)mx=n});
+  if(mx>=0){var rv=document.createElement('div');rv.className='rainv';rv.style.setProperty('--rc',rainCol(mx));
+    rv.textContent=mx>=60?'雨の心配が大きいです。日を変えるか、別のコースにすることも考えてください。(最大 '+mx+'%)':(mx>=30?'雨が降るかもしれません。雨具と、すべりやすい路面に備えてください。(最大 '+mx+'%)':'いまのところ、雨の心配は少ないです。(最大 '+mx+'%)');
+    out.appendChild(rv)}
+  var cold=rows.some(function(r){return r.now!=null&&r.now!==''&&Number(r.now)<=3});
+  if(cold){var wn=document.createElement('div');wn.className='src';wn.style.cssText='color:#ff4d5e;font-weight:700;font-size:14px;margin-top:10px';wn.textContent='3℃以下の場所があります。路面が凍るおそれがあります。この温度では、走らないでください。';out.appendChild(wn)}
+  var p=document.createElement('div');p.className='src';p.textContent=note;out.appendChild(p);
+  (srcs||[]).slice(0,3).forEach(function(x){
+    if(!x||!/^https?:\/\//.test(x.url))return;
+    var a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener';a.textContent=x.title||x.url;
+    var l=document.createElement('div');l.className='src';l.appendChild(a);out.appendChild(l);
+  });
+}
+function wxTimes(c,hour){
+  var tot=parseFloat((c.time.match(/[0-9.]+/)||['5'])[0])||5,out=tot/2,n=wxPts(c).length;
+  var r=[];for(var i=0;i<n;i++)r.push(hour+out*i/(n-1));return r;
+}
+function hm(h){var m=Math.round((h%1)*60/10)*10,hh=Math.floor(h);if(m>=60){hh++;m=0}return hh+':'+(m<10?'0':'')+m}
+function wxDirect(pts,times,day){
+  var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},5000);
+  var u='https://api.open-meteo.com/v1/forecast?latitude='+pts.map(function(x){return x.a}).join(',')+'&longitude='+pts.map(function(x){return x.b}).join(',')+'&hourly=temperature_2m,weather_code,precipitation_probability,wind_speed_10m&wind_speed_unit=ms&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo&forecast_days=2';
+  return fetch(u,{signal:ac.signal}).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error('http');return r.json()}).then(function(j){
+    if(!Array.isArray(j))j=[j];
+    return j.map(function(x,i){
+      var k=day*24+Math.min(23,Math.round(times[i]));
+      return {place:pts[i].n,at:hm(times[i]),now:Math.round(x.hourly.temperature_2m[k]),weather:WXC[x.hourly.weather_code[k]]||'くもり',max:Math.round(x.daily.temperature_2m_max[day]),min:Math.round(x.daily.temperature_2m_min[day]),rain:x.hourly.precipitation_probability[k],wind:(x.hourly.wind_speed_10m?Math.round(x.hourly.wind_speed_10m[k]):null)};
+    });
+  });
+}
+function wxRunFor(c,day,hour,btn,out,place){
+  var pts=place||wxPts(c),times=place?[hour]:wxTimes(c,hour);
+  btn.disabled=true;out.textContent='調べています。少し待ってください。';
+  wxDirect(pts,times,day).then(function(rows){
+    wxShow(rows,'Open-Meteoの予報です。通る時刻は目安です。更新: '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}),[],out);
+  }).catch(function(){
+    out.textContent='いまは、天気を取ってこられませんでした。「雨雲の動きを見る」のボタンを使ってください。';
+  }).then(function(){btn.disabled=false});
+}
+function kmNum(c){return parseInt(c.km.replace(/\D/g,''),10)}
+function tierOf(c){var n=kmNum(c);return n<=170?1:(n<=225?2:3)}
+var TIERN={1:'近場',2:'ふつう',3:'ロング'};
+function cardHtml(c){
+  var t=tierOf(c);return '<button class="card t'+t+'" data-tier="'+t+'" data-course="'+c.id+'"><div class="km"><span class="rt">往復</span><span class="n">'+kmNum(c)+'</span><span class="u">km</span></div><div class="info"><div class="area">'+c.area+'</div><div class="name">'+c.name+'</div><div class="sum">'+c.summary+'</div><div class="cwx" id="cw-'+c.id+'" style="font-size:12px;font-weight:700;margin:3px 0"></div><div class="meta"><span class="chip tier">'+TIERN[t]+'</span><span class="chip">'+c.time+'</span>'+(kmNum(c)>=400?'<span class="chip stay">日帰り不可</span>':'')+'</div></div></button>';
+}
+var maxKm=500;
+function renderList(){
+  var l=courses.map(function(c,i){return {c:c,i:i}}).filter(function(x){return kmNum(x.c)<=maxKm}).sort(function(a,b){return kmNum(a.c)-kmNum(b.c)||a.i-b.i});
+  document.getElementById('course-list').innerHTML=l.map(function(x){return cardHtml(x.c)}).join('');
+  document.getElementById('km-count').textContent=l.length+'コースが、あてはまります。';if(typeof listWx==='function')listWx();
+}
+renderList();
+var current=courses[0];
+function openCourse(id){
+  current=courses.filter(function(c){return c.id===id})[0]||courses[0];
+  document.getElementById('d-area').textContent=current.area;
+  document.getElementById('d-name').textContent=current.name;
+  document.getElementById('d-sum').textContent=current.summary;
+  document.getElementById('d-kmn').textContent=kmNum(current);
+  document.getElementById('d-stay').hidden=kmNum(current)<400;
+  document.getElementById('d-kmn').parentNode.style.color=['','#3ddc97','#ffc23d','#ff4d5e'][tierOf(current)];
+  document.getElementById('d-time').textContent=current.time;
+  document.getElementById('d-spots').innerHTML=current.spots.map(function(s){return '<li>'+s+'</li>'}).join('');
+  document.getElementById('d-here').href=dirUrl(current.dest,'');
+  document.getElementById('d-sapporo').href=dirUrl(current.dest,'札幌駅');
+  updRanBtn();
+  var _m=document.getElementById('d-ranmsg');if(_m)_m.textContent='';
+  courseTemp(current);
+  show('detail');
+}
+document.addEventListener('click',function(e){
+  var card=e.target.closest('[data-course]');
+  if(card){openCourse(card.dataset.course);return}
+  var go=e.target.closest('[data-go]');
+  if(go){show(go.dataset.go)}
+});
+
+/* おまかせコース: 距離を選んで、前に出たコースをさけてランダムに選ぶ */
+var HIST_KEY='tour_hist_v1',hist=[];
+try{hist=JSON.parse(localStorage.getItem(HIST_KEY)||'[]')}catch(e){hist=[]}
+function saveHist(){try{localStorage.setItem(HIST_KEY,JSON.stringify(hist))}catch(e){}}
+document.querySelectorAll('.hw-b').forEach(function(b){
+  b.addEventListener('click',function(){
+    noHw=parseInt(b.dataset.hw,10)||0;
+    document.querySelectorAll('.hw-b').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+    document.getElementById('d-here').href=dirUrl(current.dest,'');
+    document.getElementById('d-sapporo').href=dirUrl(current.dest,'札幌駅');
+  });
+});
+(function(){
+  var sel=document.getElementById('hwx-course');
+  var PL=[['札幌',43.06,141.35]],seenP={'札幌':1};
+  Object.keys(WXP).forEach(function(k){WXP[k].forEach(function(x){var nm=x[0].replace(/\(.*\)/,'');if(!seenP[nm]){seenP[nm]=1;PL.push([nm,x[1],x[2]])}})});
+  PL.forEach(function(x,i){var o=document.createElement('option');o.value=i;o.textContent=x[0];sel.appendChild(o)});
+  document.getElementById('hwx-go').addEventListener('click',function(){
+    var pl=PL[parseInt(sel.value,10)||0];
+    wxRunFor(null,parseInt(document.getElementById('hwx-day').value,10)||0,parseInt(document.getElementById('hwx-hour').value,10)||9,document.getElementById('hwx-go'),document.getElementById('hwx-out'),[{n:pl[0],a:pl[1],b:pl[2]}]);
+  });
+})();
+var RAN_KEY='tour_ran_v1',ran={};
+try{ran=JSON.parse(localStorage.getItem(RAN_KEY)||'{}')||{}}catch(e){ran={}}
+function saveRan(){try{localStorage.setItem(RAN_KEY,JSON.stringify(ran))}catch(e){}}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function renderRan(){
+  var ids=Object.keys(ran).filter(function(id){return courses.some(function(c){return c.id===id})});
+  var total=0;ids.forEach(function(id){var c=courses.filter(function(k){return k.id===id})[0];total+=kmNum(c)});
+  var sum=document.getElementById('ran-sum');sum.textContent='';
+  if(!ids.length){sum.textContent='まだ、記録がありません。走ったら、「コース」のタブの詳細で、「走った!に記録する」を押します。'}
+  else{
+    var b=document.createElement('b');b.textContent=ids.length;sum.appendChild(b);
+    sum.appendChild(document.createTextNode(' 回。往復の合計は、約'+total+'kmです。'));
+  }
+  var ul=document.getElementById('ran-list');ul.textContent='';
+  ids.sort(function(a,b){return String(ran[b]).localeCompare(String(ran[a]))}).slice(0,8).forEach(function(id){
+    var c=courses.filter(function(k){return k.id===id})[0];
+    var li=document.createElement('li');var d=document.createElement('b');d.textContent=String(ran[id]).slice(5).replace('-','/');
+    var t=document.createElement('span');t.textContent='約'+kmNum(c)+'km';
+    li.appendChild(d);li.appendChild(t);ul.appendChild(li);
+  });
+}
+function updRanBtn(){
+  var b=document.getElementById('d-ran'),on=!!ran[current.id];
+  b.textContent=on?'✓ 記録ずみ':'走った!に記録する';
+  b.className=on?'btn sm':'btn sm ghost';
+  b.style.background=on?'#2fbf71':'';b.style.borderColor=on?'#2fbf71':'';b.style.color=on?'#0b0e13':'';
+  var c=document.getElementById('d-rancancel');
+  if(!c){c=document.createElement('button');c.id='d-rancancel';c.type='button';c.className='btn sm ghost';c.textContent='取り消す';b.parentNode.appendChild(c);
+    c.addEventListener('click',function(){
+      if(!ran[current.id])return;
+      delete ran[current.id];saveRan();renderRan();updRanBtn();
+      var m=document.getElementById('d-ranmsg');if(m)m.textContent='記録を取り消しました。';
+      try{pushMine()}catch(e){}
+    })}
+  c.hidden=!on;
+}
+document.getElementById('d-ran').addEventListener('click',function(){
+  var msg=document.getElementById('d-ranmsg');
+  if(!msg){msg=document.createElement('p');msg.id='d-ranmsg';msg.className='wxsub';msg.style.margin='0 20px 8px';document.getElementById('d-ran').parentNode.insertAdjacentElement('afterend',msg)}
+  try{
+    if(ran[current.id]){msg.textContent='もう記録ずみです。';return}
+    ran[current.id]=todayStr();
+    saveRan();renderRan();updRanBtn();
+    msg.textContent=ran[current.id]?'記録しました。ホームの「走った記録」に出ます。':'記録を取り消しました。';
+  }catch(e){msg.textContent='うまく動きませんでした。('+(e&&e.message?e.message:e)+')'}
+  try{pushMine()}catch(e){}
+});
+var MEMO_KEY='tour_ranmemo_v1',memo={};
+try{memo=JSON.parse(localStorage.getItem(MEMO_KEY)||'{}')||{}}catch(e){memo={}}
+function saveMemo(){try{localStorage.setItem(MEMO_KEY,JSON.stringify(memo));return true}catch(e){return false}}
+var calY=new Date().getFullYear(),calM=new Date().getMonth();
+function ranIds(){return Object.keys(ran).filter(function(id){return courses.some(function(c){return c.id===id})})}
+function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function renderCal(){
+  var box=document.getElementById('cal');if(!box)return;box.textContent='';
+  var ids=ranIds(),pre=calY+'-'+('0'+(calM+1)).slice(-2)+'-',days={},tot=0,cnt=0;
+  ids.forEach(function(id){var d=String(ran[id]);if(d.indexOf(pre)===0){days[parseInt(d.slice(8,10),10)]=1;cnt++;tot+=kmNum(courses.filter(function(c){return c.id===id})[0])}});
+  var h=mk('div','calh'),pb=mk('button','btn sm ghost','前の月'),nb=mk('button','btn sm ghost','次の月'),tt=mk('b','',calY+'年'+(calM+1)+'月 '+cnt+'回 約'+tot+'km');
+  pb.type='button';nb.type='button';
+  pb.onclick=function(){calM--;if(calM<0){calM=11;calY--}renderCal()};
+  nb.onclick=function(){calM++;if(calM>11){calM=0;calY++}renderCal()};
+  h.appendChild(pb);h.appendChild(tt);h.appendChild(nb);box.appendChild(h);
+  var g=mk('div','calg');
+  '日月火水木金土'.split('').forEach(function(w){g.appendChild(mk('b','',w))});
+  var first=new Date(calY,calM,1).getDay(),dim=new Date(calY,calM+1,0).getDate(),now=new Date();
+  for(var i=0;i<first;i++)g.appendChild(mk('span'));
+  for(var d=1;d<=dim;d++){var s=mk('span','',String(d));if(days[d])s.className='on';if(now.getFullYear()===calY&&now.getMonth()===calM&&now.getDate()===d)s.className+=' today';g.appendChild(s)}
+  box.appendChild(g);
+}
+function shrinkPhoto(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',0.7))};im.onerror=function(){cb('')};im.src=r.result};r.onerror=function(){cb('')};r.readAsDataURL(file)}
+function renderMemos(){
+  var ids=ranIds().sort(function(a,b){return String(ran[b]).localeCompare(String(ran[a]))}).slice(0,8),lis=document.querySelectorAll('#ran-list li');
+  ids.forEach(function(id,i){
+    var li=lis[i];if(!li)return;li.style.flexWrap='wrap';li.style.alignItems='center';var mm=memo[id]||{};
+    if(mm.p&&/^data:image\/jpeg;base64,/.test(mm.p)){var im=mk('img','rthumb');im.src=mm.p;im.alt='';li.appendChild(im)}
+    if(mm.m)li.appendChild(mk('span','',mm.m));
+    var eb=mk('button','btn sm ghost','一言・写真');eb.type='button';li.appendChild(eb);
+    var ed=mk('div','rmemo'),inp=mk('input');ed.hidden=true;inp.type='text';inp.maxLength=60;inp.placeholder='一言';inp.value=mm.m||'';
+    var fl=mk('input');fl.type='file';fl.accept='image/*';
+    var sv=mk('button','btn sm','保存'),ms=mk('span','wxsub'),pend='';sv.type='button';
+    ed.appendChild(inp);ed.appendChild(fl);ed.appendChild(sv);ed.appendChild(ms);
+    eb.onclick=function(){ed.hidden=!ed.hidden};
+    fl.onchange=function(){if(fl.files&&fl.files[0]){shrinkPhoto(fl.files[0],function(u){pend=u;ms.textContent=u?'写真を選びました。保存を押します。':'写真を読めませんでした。'})}};
+    sv.onclick=function(){var o=memo[id]||{};o.m=inp.value.slice(0,60);if(pend)o.p=pend;memo[id]=o;if(!saveMemo()){ms.textContent='保存できませんでした。';return}renderRan()};
+    li.appendChild(ed);
+  });
+}
+(function(){
+  var ul=document.getElementById('ran-list');if(!ul||document.getElementById('ran-reset'))return;
+  var w=mk('div','');w.id='ran-reset';w.style.cssText='display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px';
+  var rb=mk('button','btn sm ghost','リセット');rb.type='button';rb.style.cssText='font-size:12px;opacity:.7';
+  var q=mk('span','wxsub','本当に、全部消しますか?');q.hidden=true;
+  var yes=mk('button','btn sm','消す');yes.type='button';yes.hidden=true;yes.style.background='#ff4d5e';yes.style.borderColor='#ff4d5e';yes.style.color='#fff';
+  var no=mk('button','btn sm ghost','やめる');no.type='button';no.hidden=true;
+  function ask(on){q.hidden=!on;yes.hidden=!on;no.hidden=!on;rb.hidden=on}
+  rb.onclick=function(){ask(true)};no.onclick=function(){ask(false)};
+  yes.onclick=function(){ran={};memo={};saveRan();saveMemo();ask(false);renderRan();updRanBtn();try{pushMine()}catch(e){}};
+  var ln=mk('a','btn sm','LINEで友達に送る');ln.id='ran-line';ln.target='_blank';ln.rel='noopener';ln.href='#';ln.style.marginRight='auto';ln.hidden=true;w.appendChild(ln);
+  [q,yes,no,rb].forEach(function(x){w.appendChild(x)});
+  ul.parentNode.insertBefore(w,ul.nextSibling);
+})();
+(function(){
+  var hw=document.getElementById('hwx');if(!hw||document.getElementById('app-send'))return;
+  var d=mk('div','');d.id='app-send';d.style.cssText='margin:14px 20px 24px';
+  var a=mk('a','btn','LINEで、このアプリを友達に送る');a.id='app-line';a.target='_blank';a.rel='noopener';a.style.cssText='display:block;text-align:center';
+  a.href='https://line.me/R/msg/text/?'+encodeURIComponent('俺の道: 北海道をバイクで走るアプリ。\n'+APP_URL);
+  d.appendChild(a);hw.parentNode.insertBefore(d,hw.nextSibling);
+})();
+function wxColor(s){s=String(s||'');if(/雨|雪|みぞれ|雷/.test(s))return '#5cc8ff';var m=s.search(/晴|曇|くもり/);if(m<0)return '';return s.charAt(m)==='晴'?'#ff9f1c':'#9aa3b2'}
+function tcol(v){return isNaN(v)?'':v<0?'#5cc8ff':'#ff9f1c'}
+function windCol(v){return isNaN(v)?'#9aa3b2':v>=15?'#ff4d5e':v>=10?'#ff8c42':v>=5?'#ffc23d':'#3ddc97'}
+function wxCols(s){var out=[],re=/(晴)|(曇|くもり)|(雨|雪|みぞれ|雷)/g,m;while((m=re.exec(s))){var c=m[1]?'#ff9f1c':m[2]?'#9aa3b2':'#5cc8ff';if(out.indexOf(c)<0)out.push(c)}return out.length>2?[out[0],out[out.length-1]]:out}
+function wxPaint(el,s){
+  var c=wxCols(String(s||''));
+  el.style.display='';el.style.background='';el.style.webkitBackgroundClip='';el.style.backgroundClip='';el.style.webkitTextFillColor='';
+  if(!c.length){el.style.color='';return}
+  if(c.length===1){el.style.color=c[0];return}
+  el.style.background='linear-gradient(100deg,'+c[0]+' 50%,'+c[1]+' 50%)';el.style.webkitBackgroundClip='text';el.style.backgroundClip='text';el.style.webkitTextFillColor='transparent';el.style.color='transparent';el.style.display='inline-block';
+}
+var CWX_KEY='tour_cwx_v1',cwx={};
+try{cwx=JSON.parse(localStorage.getItem(CWX_KEY)||'{}')||{}}catch(e){cwx={}}
+function courseTemp(c){
+  var box=document.getElementById('d-wx');
+  if(!box){var st=document.querySelector('.stats');if(!st)return;box=mk('div','stat');box.id='d-wx';box.style.margin='-12px 20px 24px';st.parentNode.insertBefore(box,st.nextSibling)}
+  var l=WXP[c.id];if(!l||!l.length){box.hidden=true;return}box.hidden=false;
+  var p=l[l.length-1],pt=[{n:p[0],a:p[1],b:p[2]}],hr=new Date(Date.now()+(new Date().getTimezoneOffset()+540)*60000).getHours();
+  function paint(r,note){
+    if(current.id!==c.id)return;
+    box.textContent='';box.appendChild(mk('span','','目的地の気温('+p[0].replace(/\(.*\)/,'')+')'));
+    var n=(r.now==null||r.now===''||isNaN(r.now))?'--':r.now;
+    var wb=mk('b','jp',n+'℃ '),wk=mk('span','',r.weather||'');wb.style.color=wxCols(String(r.weather||''))[0]||'';wxPaint(wk,r.weather);wb.appendChild(wk);box.appendChild(wb);
+    box.appendChild(mk('div','wxsub','今日 最高'+(r.max==null?'-':r.max)+'℃ / 最低'+(r.min==null?'-':r.min)+'℃  雨 '+(r.rain==null||r.rain===''?'-':r.rain+'%')+(note||'')));
+  }
+  function save(r,src){cwx[c.id]={t:Date.now(),r:r,src:src};try{localStorage.setItem(CWX_KEY,JSON.stringify(cwx))}catch(e){}}
+  var ch=cwx[c.id];
+  if(ch&&ch.r&&ch.r.wind!==undefined&&Date.now()-ch.t<30*60000){paint(ch.r,'');return}
+  box.textContent='';box.appendChild(mk('span','','目的地の気温'));box.appendChild(mk('b','jp','調べています…'));
+  wxDirect(pt,[hr],0).then(function(rows){var r=rows[0];save(r,'direct');paint(r,'')}).catch(function(){
+    if(current.id!==c.id)return;
+    if(ch){paint(ch.r,'  (前回の値)')}else{box.textContent='';box.appendChild(mk('span','','目的地の気温'));box.appendChild(mk('b','jp','取れませんでした'))}
+  });
+}
+
+var _lwBusy=false;
+function fillCw(id,r){
+  var e=document.getElementById('cw-'+id);if(!e)return;e.textContent='';
+  var n=(r.now==null||r.now===''||isNaN(r.now))?'--':r.now,rn=parseFloat(r.rain);
+  var a=mk('span','',n+'℃ '),w=mk('span','',r.weather||''),c=wxCols(String(r.weather||''));
+  a.style.color=c[0]||'';wxPaint(w,r.weather);e.appendChild(a);e.appendChild(w);
+  var q=mk('span','','  ☔ '+(isNaN(rn)?'--':Math.round(rn)+'%'));q.style.color=(!isNaN(rn)&&rn>=30)?'#5cc8ff':'#9aa3b2';e.appendChild(q);var wv=parseFloat(r.wind),wq=mk('span','','  💨 '+(isNaN(wv)?'--':Math.round(wv)+'m/s'));wq.style.color=windCol(wv);e.appendChild(wq);
+}
+function listWx(){
+  if(!cwx||!CWX_KEY)return;
+  var cards=document.querySelectorAll('#course-list .card'),need=[];
+  Array.prototype.forEach.call(cards,function(el){
+    var id=el.getAttribute('data-course'),l=WXP[id];if(!l||!l.length)return;
+    var ch=cwx[id];
+    if(ch&&ch.r){fillCw(id,ch.r)}
+    if(!(ch&&ch.r&&ch.r.wind!==undefined&&Date.now()-ch.t<30*60000))need.push(id);
+  });
+  if(!need.length||_lwBusy)return;
+  _lwBusy=true;
+  var hr=new Date(Date.now()+(new Date().getTimezoneOffset()+540)*60000).getHours();
+  function pts(ids){return ids.map(function(id){var l=WXP[id],p=l[l.length-1];return {n:p[0],a:p[1],b:p[2]}})}
+  function put(ids,rows,src){ids.forEach(function(id,i){var r=rows[i];if(!r)return;cwx[id]={t:Date.now(),r:r,src:src};fillCw(id,r)});try{localStorage.setItem(CWX_KEY,JSON.stringify(cwx))}catch(e){}}
+  wxDirect(pts(need),need.map(function(){return hr}),0).then(function(rows){put(need,rows,'direct')}).catch(function(){}).then(function(){_lwBusy=false});
+}
+listWx();
+
+(function(){
+  var list=document.getElementById('st-list');if(!list||document.getElementById('eki-all-btn'))return;
+  var ALL={"道央":[["みかさ","三笠市"],["スタープラザ芦別","芦別市"],["望羊中山","喜茂別町"],["いわない","岩内町"],["サンフラワー北竜","北竜町"],["みついし","新ひだか町"],["よってけ!島牧","島牧村"],["ハウスヤルビ奈井江","奈井江町"],["オスコイ!かもえない","神恵内村"],["マオイの丘公園","長沼町"],["樹海ロード日高","日高町"],["そうべつ情報館i(アイ)","壮瞥町"],["ニセコビュープラザ","ニセコ町"],["サラブレッドロード新冠","新冠町"],["田園の里うりゅう","雨竜町"],["みたら室蘭","室蘭市"],["スペース・アップルよいち","余市町"],["うたしないチロルの湯","歌志内市"],["くろまつない","黒松内町"],["たきかわ","滝川市"],["つるぬま","浦臼町"],["だて歴史の杜","伊達市"],["ライスランドふかがわ","深川市"],["230ルスツ","留寿都村"],["らんこし・ふるさとの丘","蘭越町"],["とようら","豊浦町"],["むかわ四季の館","むかわ町"],["サーモンパーク千歳","千歳市"],["花ロードえにわ","恵庭市"],["シェルプラザ・港","蘭越町"],["真狩フラワーセンター","真狩村"],["鐘のなるまち・ちっぷべつ","秩父別町"],["あぷた","洞爺湖町"],["名水の郷きょうごく","京極町"],["みなとま〜れ寿都","寿都町"],["とうや湖","洞爺湖町"],["ウトナイ湖","苫小牧市"],["しんしのつ","新篠津村"],["夕張メロード","夕張市"],["あかいがわ","赤井川村"],["北欧の風 道の駅とうべつ","当別町"],["石狩「あいろーど厚田」","石狩市"],["あびら D51ステーション","安平町"],["275つきがた","月形町"],["ふるびらたらこミュージアム","古平町"]],"道南":[["江差","江差町"],["あっさぶ","厚沢部町"],["てっくいランド大成","せたな町"],["YOU・遊・もり","森町"],["ルート229元和台","乙部町"],["上ノ国もんじゅ","上ノ国町"],["しりうち","知内町"],["横綱の里ふくしま","福島町"],["なとわ・えさん","函館市"],["つど〜る・プラザ・さわら","森町"],["北前船 松前","松前町"],["縄文ロマン 南かやべ","函館市"],["みそぎの郷 きこない","木古内町"],["しかべ間歇泉公園","鹿部町"],["なないろ・ななえ","七飯町"]],"道北":[["南ふらの","南富良野町"],["びふか","美深町"],["えんべつ富士見","遠別町"],["おといねっぷ","音威子府村"],["おびら鰊番屋","小平町"],["マリーンアイランド岡島","枝幸町"],["ピンネシリ","中頓別町"],["とうま","当麻町"],["ほっと♡はぼろ","羽幌町"],["さるふつ公園","猿払村"],["森と湖の里ほろかない","幌加内町"],["あさひかわ","旭川市"],["自然体感しむかっぷ","占冠村"],["なかがわ","中川町"],["てしお","天塩町"],["ひがしかわ「道草館」","東川町"],["えほんのさとけんぶち","剣淵町"],["風Wとままえ","苫前町"],["びえい「丘のくら」","美瑛町"],["☆ロマン街道しょさんべつ","初山別村"],["もち米の里☆なよろ","名寄市"],["わっかない","稚内市"],["びえい「白金ビルケ」","美瑛町"],["北オホーツクはまとんべつ","浜頓別町"],["るもい","留萌市"],["羊のまち 侍・しべつ","士別市"]],"オホーツク":[["かみゆうべつ温泉チューリップの湯","湧別町"],["まるせっぷ","遠軽町"],["オホーツク紋別","紋別市"],["おんねゆ温泉","北見市"],["おこっぺ","興部町"],["香りの里たきのうえ","滝上町"],["サロマ湖","佐呂間町"],["愛ランド湧別","湧別町"],["おうむ","雄武町"],["にしおこっぺ花夢","西興部村"],["はなやか(葉菜野花)小清水","小清水町"],["ぐるっとパノラマ美幌峠","美幌町"],["メルヘンの丘めまんべつ","大空町"],["あいおい","津別町"],["しらたき","遠軽町"],["うとろ・シリエトク","斜里町"],["しゃり","斜里町"],["パパスランドさっつる","清里町"],["流氷街道網走","網走市"],["ノンキーランド ひがしもこと","大空町"],["遠軽 森のオホーツク","遠軽町"]],"十勝":[["忠類","幕別町"],["おとふけ","音更町"],["なかさつない","中札内村"],["ピア21しほろ","士幌町"],["さらべつ","更別村"],["オーロラタウン93りくべつ","陸別町"],["コスモール大樹","大樹町"],["しかおい","鹿追町"],["あしょろ銀河ホール21","足寄町"],["うりまく","鹿追町"],["しほろ温泉","士幌町"],["ステラ★ほんべつ","本別町"],["うらほろ","浦幌町"],["かみしほろ","上士幌町"],["ガーデンスパ十勝川温泉","音更町"]],"釧路・根室":[["しらぬか恋問","白糠町"],["摩周温泉","弟子屈町"],["厚岸グルメパーク","厚岸町"],["阿寒丹頂の里","釧路市"],["スワン44ねむろ","根室市"],["知床・らうす","羅臼町"],["おだいとう","別海町"]]};
+  var wrap=document.createElement('div');wrap.style.cssText='padding:0 20px 12px';
+  var btn=document.createElement('button');btn.type='button';btn.id='eki-all-btn';btn.className='btn';btn.style.width='100%';
+  var total=0;Object.keys(ALL).forEach(function(k){total+=ALL[k].length});
+  btn.textContent='道の駅を、全道ぜんぶ見る('+total+'駅)';btn.setAttribute('aria-expanded','false');
+  var panel=document.createElement('div');panel.hidden=true;panel.style.cssText='margin-top:10px';
+  var inp=document.createElement('input');inp.type='search';inp.placeholder='名前や町で、しぼる';inp.style.cssText='width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid #2a3140;background:#11151c;color:#e8ecf2;font-size:15px;margin-bottom:8px';
+  inp.style.display='none';panel.appendChild(inp);
+  var rows=[],heads=[];var TW={"三笠市":[43.24,141.87],"芦別市":[43.52,142.19],"喜茂別町":[42.8,140.98],"岩内町":[42.98,140.52],"北竜町":[43.72,141.87],"新ひだか町":[42.34,142.37],"島牧村":[42.7,140.08],"奈井江町":[43.4,141.87],"神恵内村":[43.17,140.47],"長沼町":[43.0,141.67],"日高町":[42.55,142.07],"壮瞥町":[42.55,140.93],"ニセコ町":[42.8,140.68],"新冠町":[42.35,142.47],"雨竜町":[43.7,141.9],"室蘭市":[42.32,140.98],"余市町":[43.19,140.79],"歌志内市":[43.48,142.05],"黒松内町":[42.67,140.3],"滝川市":[43.57,141.9],"浦臼町":[43.45,141.8],"伊達市":[42.47,140.87],"深川市":[43.72,142.05],"留寿都村":[42.76,140.84],"蘭越町":[42.81,140.52],"豊浦町":[42.58,140.72],"むかわ町":[42.58,141.93],"千歳市":[42.82,141.65],"恵庭市":[42.88,141.57],"真狩村":[42.78,140.8],"秩父別町":[43.78,141.92],"洞爺湖町":[42.58,140.8],"京極町":[42.87,140.92],"寿都町":[42.8,140.23],"苫小牧市":[42.63,141.6],"新篠津村":[43.21,141.5],"夕張市":[43.06,141.97],"赤井川村":[43.09,140.84],"当別町":[43.22,141.52],"石狩市":[43.17,141.32],"安平町":[42.88,141.8],"月形町":[43.33,141.65],"古平町":[43.27,140.57],"江差町":[41.87,140.13],"厚沢部町":[41.93,140.23],"せたな町":[42.35,139.95],"森町":[42.1,140.58],"乙部町":[41.95,140.12],"上ノ国町":[41.8,140.1],"知内町":[41.52,140.47],"福島町":[41.48,140.25],"函館市":[41.77,140.73],"松前町":[41.43,140.11],"木古内町":[41.68,140.43],"鹿部町":[41.97,140.98],"七飯町":[41.88,140.69],"南富良野町":[43.23,142.46],"美深町":[44.47,142.33],"遠別町":[44.72,141.78],"音威子府村":[44.73,142.27],"小平町":[44.02,141.65],"枝幸町":[44.94,142.58],"中頓別町":[44.98,142.28],"当麻町":[43.83,142.48],"羽幌町":[44.36,141.7],"猿払村":[45.33,142.12],"幌加内町":[44.02,142.43],"旭川市":[43.77,142.37],"占冠村":[43.0,142.4],"中川町":[44.81,142.08],"天塩町":[44.88,141.73],"東川町":[43.7,142.52],"剣淵町":[44.1,142.38],"苫前町":[44.32,141.65],"美瑛町":[43.59,142.47],"初山別村":[44.55,141.8],"名寄市":[44.35,142.47],"稚内市":[45.42,141.67],"浜頓別町":[45.1,142.36],"留萌市":[43.93,141.63],"士別市":[44.18,142.4],"湧別町":[44.2,143.55],"遠軽町":[44.03,143.53],"紋別市":[44.35,143.35],"北見市":[43.8,143.89],"興部町":[44.47,143.1],"滝上町":[44.12,143.08],"佐呂間町":[44.02,143.83],"雄武町":[44.58,142.96],"西興部村":[44.35,142.93],"小清水町":[43.85,144.45],"美幌町":[43.83,144.1],"大空町":[43.91,144.15],"津別町":[43.68,144.02],"斜里町":[43.91,144.67],"清里町":[43.83,144.72],"網走市":[44.02,144.27],"幕別町":[42.9,143.33],"音更町":[43.0,143.17],"中札内村":[42.69,143.15],"士幌町":[43.17,143.23],"更別村":[42.59,143.18],"陸別町":[43.47,143.73],"大樹町":[42.5,143.16],"鹿追町":[43.1,143.08],"足寄町":[43.25,143.55],"本別町":[43.12,143.62],"浦幌町":[42.81,143.67],"上士幌町":[43.25,143.3],"白糠町":[43.05,144.08],"弟子屈町":[43.49,144.46],"厚岸町":[43.05,144.85],"釧路市":[42.98,144.38],"根室市":[43.33,145.58],"羅臼町":[44.02,145.18],"別海町":[43.39,145.12]},OV={"石狩「あいろーど厚田」":[43.34,141.43],"なとわ・えさん":[41.8,141.17],"縄文ロマン 南かやべ":[41.93,140.98],"びえい「白金ビルケ」":[43.46,142.62],"おんねゆ温泉":[43.75,143.52],"ぐるっとパノラマ美幌峠":[43.66,144.13],"ノンキーランド ひがしもこと":[43.78,144.3],"うとろ・シリエトク":[44.07,144.99],"忠類":[42.62,143.28],"ガーデンスパ十勝川温泉":[43.05,143.31],"阿寒丹頂の里":[43.12,144.12],"おだいとう":[43.58,145.28]};function co(n,t){return OV[n]||TW[t]||null}
+  Object.keys(ALL).forEach(function(k){
+    var h=document.createElement('div');h.textContent=k+'('+ALL[k].length+')';h.style.cssText='font-weight:800;color:#ff5a1f;margin:12px 0 4px;font-size:14px';panel.appendChild(h);
+    var g={h:h,items:[]};heads.push(g);
+    ALL[k].forEach(function(x){
+      var a=document.createElement('a');a.target='_blank';a.rel='noopener';
+      var q='道の駅 '+x[0].replace(/[☆★♡]/g,'')+' '+x[1];
+      a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+      a.style.cssText='display:flex;justify-content:space-between;gap:8px;padding:9px 12px;margin-bottom:4px;background:#161b24;border:1px solid #232a37;border-radius:10px;color:#e8ecf2;text-decoration:none;font-size:14px';
+      var n=document.createElement('span');n.textContent=x[0];var t=document.createElement('span');t.textContent=x[1];t.style.color='#9aa3b2';t.style.flex='none';var ds=document.createElement('b');ds.style.cssText='margin-left:8px;color:#ff9f1c';t.appendChild(ds);
+      a.appendChild(n);a.appendChild(t);panel.appendChild(a);
+      var r={a:a,s:(x[0]+x[1]+k).toLowerCase(),c:co(x[0],x[1]),ds:ds,km:1e9,k:k};rows.push(r);g.items.push(r);
+    });
+  });
+  var nt=document.createElement('p');nt.textContent='名前を押すと、地図が開きます。駅の数や名前は、変わることがあります。';nt.style.cssText='font-size:12px;color:#9aa3b2;margin:8px 0 0';panel.appendChild(nt);
+  inp.addEventListener('input',function(){
+    var v=inp.value.trim().toLowerCase();
+    rows.forEach(function(r){r.a.style.display=((!reg||r.k===reg)&&(!v||r.s.indexOf(v)>=0))?'flex':'none'});
+    heads.forEach(function(g){var any=g.items.some(function(r){return r.a.style.display!=='none'});g.h.style.display=(any&&!byDist)?'':'none'});
+  });
+  btn.addEventListener('click',function(){var o=panel.hidden;panel.hidden=!o;btn.setAttribute('aria-expanded',o?'true':'false');btn.textContent=o?'道の駅を、とじる':'道の駅を、全道ぜんぶ見る('+total+'駅)'});
+  var here=null,byDist=false,sb=document.createElement('button');sb.type='button';sb.className='btn sm ghost';sb.textContent='近い順に並べる';sb.style.cssText='margin-bottom:8px';sb.hidden=true;
+  var msg=document.createElement('div');msg.style.cssText='font-size:12px;color:#9aa3b2;margin-bottom:8px';
+  panel.insertBefore(sb,inp.nextSibling);panel.insertBefore(msg,sb);
+  var reg='',chipBox=document.createElement('div');chipBox.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px';var chipBtns=[];
+  [['','ぜんぶ']].concat(Object.keys(ALL).map(function(k){return [k,k+'('+ALL[k].length+')']})).forEach(function(p){
+    var c=document.createElement('button');c.type='button';c.textContent=p[1];c.style.cssText='padding:12px 14px;border-radius:12px;border:1px solid #2a3140;background:#161b24;color:#e8ecf2;font-size:15px;font-weight:700;min-height:46px';
+    c.addEventListener('click',function(){reg=p[0];chipBtns.forEach(function(b){var on=b.k===reg;b.el.style.background=on?'#ff5a1f':'#161b24';b.el.style.borderColor=on?'#ff5a1f':'#2a3140';b.el.style.color=on?'#fff':'#e8ecf2'});inp.dispatchEvent(new Event('input'))});
+    chipBtns.push({k:p[0],el:c});chipBox.appendChild(c);
+  });
+  chipBtns[0].el.style.background='#ff5a1f';chipBtns[0].el.style.borderColor='#ff5a1f';chipBtns[0].el.style.color='#fff';
+  sb.style.cssText='margin:0 0 10px;width:100%;padding:12px;font-size:15px;min-height:46px';
+  panel.insertBefore(chipBox,msg);
+  function hav(a,b,c,d){var p=Math.PI/180,dl=(d-b)*p,dp=(c-a)*p,h=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(a*p)*Math.cos(c*p)*Math.sin(dl/2)*Math.sin(dl/2);return 2*6371*Math.asin(Math.sqrt(h))}
+  function showD(){rows.forEach(function(r){if(here&&r.c){r.km=Math.round(hav(here.la,here.lo,r.c[0],r.c[1])*1.3);r.ds.textContent='約'+r.km+'km'}else{r.km=1e9;r.ds.textContent=''}})}
+  function layout(){
+    if(byDist){heads.forEach(function(g){g.h.style.display='none'});rows.slice().sort(function(a,b){return a.km-b.km}).forEach(function(r){panel.insertBefore(r.a,nt)})}
+    else{heads.forEach(function(g){g.h.style.display='';panel.insertBefore(g.h,nt);g.items.forEach(function(r){panel.insertBefore(r.a,nt)})})}
+    inp.dispatchEvent(new Event('input'));
+  }
+  function locate(){
+    if(!navigator.geolocation){msg.textContent='この端末では、現在地が使えません。';return}
+    msg.textContent='現在地を調べています…';
+    navigator.geolocation.getCurrentPosition(function(p){here={la:p.coords.latitude,lo:p.coords.longitude};showD();sb.hidden=false;msg.textContent='現在地から、道のりの目安です(まっすぐの距離の約1.3倍)。町の中心からの、おおよその値です。';if(byDist)layout()},function(){msg.textContent='現在地が取れません。下の町を押すと、そこからの距離が出ます。';mp(msg.parentNode,function(la,lo){here={la:la,lo:lo};showD();sb.hidden=false;msg.textContent='選んだ町からの、道のりの目安です(まっすぐの距離の約1.3倍)。';if(byDist)layout()},msg)},{enableHighAccuracy:false,timeout:8000,maximumAge:300000});
+  }
+  sb.addEventListener('click',function(){byDist=!byDist;sb.textContent=byDist?'地域ごとに戻す':'近い順に並べる';layout()});
+  btn.addEventListener('click',function(){if(!panel.hidden&&!here)locate()});
+  wrap.appendChild(btn);wrap.appendChild(panel);list.parentNode.insertBefore(wrap,list);
+})();
+
+(function(){var s=document.createElement('style');s.textContent='#runbox .loccheck,#loc-body{display:none!important}';document.head.appendChild(s)})();
+var _oc0=openCourse;openCourse=function(id){_oc0(id);try{window.__lastCourse={name:current.name,id:current.id,t:Date.now()}}catch(e){}};
+function exTxt(ex){ex=ex||{};var a=[];if(typeof ex.course==='string'&&ex.course)a.push(ex.course.slice(0,24));if(typeof ex.area==='string'&&ex.area)a.push(ex.area.slice(0,20));return a.length?' / '+a.join(' / '):''}
+function areaName(la,lo){
+  var best='',bd=1e9,L=[['札幌',43.06,141.35]];
+  Object.keys(WXP).forEach(function(k){WXP[k].forEach(function(x){L.push([x[0].replace(/\(.*\)/,''),x[1],x[2]])})});
+  L.forEach(function(x){var dy=(x[1]-la)*111,dx=(x[2]-lo)*111*Math.cos(la*Math.PI/180),d=Math.sqrt(dx*dx+dy*dy);if(d<bd){bd=d;best=x[0]}});
+  return bd<60?best+'のあたり':'道内のどこか';
+}
+(function(){
+  var rb=document.getElementById('run-start');if(!rb)return;
+  rb.addEventListener('click',function(){setTimeout(function(){
+    if(!runActive())return;
+    var lc=window.__lastCourse;
+    if(lc&&Date.now()-lc.t<RUN_MS)runState.course=lc.name;runState.cid=lc.id;
+    saveRun();
+    if(roomRef){roomRef.presence({run:runState}).catch(function(){})}
+    renderRun(lastPeers);
+    if(!navigator.geolocation)return;
+    try{navigator.geolocation.getCurrentPosition(function(p){
+      if(!runActive())return;
+      var la=Math.round(p.coords.latitude*20)/20,lo=Math.round(p.coords.longitude*20)/20;
+      runState.area=areaName(p.coords.latitude,p.coords.longitude);
+      runState.loc='https://www.google.com/maps/search/?api=1&query='+la+'%2C'+lo;
+      saveRun();
+      if(roomRef){roomRef.presence({run:runState}).catch(function(){})}
+      renderRun(lastPeers);renderWho(whoLast);
+    },function(){var rbx=document.getElementById('runbox');if(rbx&&runActive())mp(rbx,function(la,lo){if(!runActive())return;runState.area=areaName(la,lo);runState.loc='https://www.google.com/maps/search/?api=1&query='+la+'%2C'+lo;saveRun();if(roomRef){roomRef.presence({run:runState}).catch(function(){})}renderRun(lastPeers);renderWho(whoLast)})},{timeout:8000,maximumAge:60000,enableHighAccuracy:false})}catch(e){}
+  },0)});
+})();
+
+(function(){
+ var JK='tour_join_v1',jn=null;try{jn=JSON.parse(localStorage.getItem(JK))}catch(e){}
+ if(jn&&Date.now()-jn.t>7200000)jn=null;
+ function save(){try{jn?localStorage.setItem(JK,JSON.stringify(jn)):localStorage.removeItem(JK)}catch(e){}}
+ function push(){if(roomRef)roomRef.presence({join:jn||null}).catch(function(){})}
+ var _rr0=renderRun;
+ renderRun=function(peers){_rr0(peers);try{post(peers)}catch(e){}};
+ function post(peers){
+  document.querySelectorAll('#run-list .runitem').forEach(function(it){
+   var b=it.querySelector('b');if(!b)return;
+   var me=/\(あなた\)$/.test(b.textContent),nm=b.textContent.replace(/\(あなた\)$/,'');
+   var who=[];
+   (peers||[]).forEach(function(p){
+    var j=p.presence&&p.presence.join,n=p.presence&&typeof p.presence.nick==='string'?p.presence.nick.slice(0,12):'';
+    if(!p.isMe&&j&&typeof j==='object'&&j.to===nm&&typeof j.t==='number'&&Date.now()-j.t<7200000&&n&&who.indexOf(n)<0)who.push(n)
+   });
+   if(who.length){var s=document.createElement('div');s.className='wxsub';s.style.color='#3ddc97';s.textContent='🏍 '+who.join('、')+'が、合流しにくるよ';it.appendChild(s)}
+   if(!me){
+    var on=!!(jn&&jn.to===nm),bt=document.createElement('button');
+    bt.type='button';bt.className='btn sm'+(on?'':' ghost');bt.textContent=on?'合流中(やめる)':'今から合流するよ';
+    bt.style.cssText='display:block;margin-top:6px;min-height:44px';
+    bt.onclick=function(){jn=on?null:{to:nm,t:Date.now()};save();push();renderRun(lastPeers)};
+    it.appendChild(bt)
+   }
+  });
+ }
+ renderRun(lastPeers);
+})();
+
+(function(){
+ var _rw0=renderWho;
+ renderWho=function(peers){
+  _rw0(peers);
+  try{
+   var info={};
+   (peers||[]).forEach(function(p){
+    if(p.kind!=='viewer'||!p.presence)return;
+    var n=typeof p.presence.nick==='string'?p.presence.nick.slice(0,12):'',r=p.presence.run;
+    if(!n||!r||typeof r!=='object'||typeof r.t!=='number'||Date.now()-r.t>=RUN_MS)return;
+    var a=[];if(typeof r.course==='string'&&r.course)a.push(r.course.slice(0,24));if(typeof r.area==='string'&&r.area)a.push(r.area.slice(0,20));
+    if(a.length)info[n]=a.join(' / ')
+   });
+   document.querySelectorAll('#who-list .whoc').forEach(function(c){
+    var t=c.querySelector('span');if(!t)return;
+    var nm=t.textContent.replace(/\(あなた\)/,'').replace(/ (走り中|休憩中)$/,'');
+    if(!info[nm])return;
+    var sm=document.createElement('small');sm.style.cssText='display:block;font-size:11px;font-weight:600;opacity:.85';sm.textContent=info[nm];t.appendChild(sm);
+   });
+  }catch(e){}
+ };
+})();
+(function(){
+ function tick(){
+  if(!runActive()||document.hidden||!navigator.geolocation||!runState.loc)return;
+  try{navigator.geolocation.getCurrentPosition(function(p){
+   if(!runActive())return;
+   var la=Math.round(p.coords.latitude*20)/20,lo=Math.round(p.coords.longitude*20)/20;
+   try{var _dl=WXP[runState.cid],_dp=_dl&&_dl[_dl.length-1];if(_dp){var _dy=(_dp[1]-p.coords.latitude)*111,_dx=(_dp[2]-p.coords.longitude)*111*Math.cos(p.coords.latitude*Math.PI/180);window.__near=Math.sqrt(_dx*_dx+_dy*_dy)<30}else window.__near=false}catch(e){window.__near=false}
+   var ar=areaName(p.coords.latitude,p.coords.longitude),lk='https://www.google.com/maps/search/?api=1&query='+la+'%2C'+lo;
+   if(ar===runState.area&&lk===runState.loc)return;
+   runState.area=ar;runState.loc=lk;saveRun();
+   if(roomRef){roomRef.presence({run:runState}).catch(function(){})}
+   renderRun(lastPeers);renderWho(whoLast);
+  },function(){},{timeout:10000,maximumAge:window.__near?20000:240000,enableHighAccuracy:false})}catch(e){}
+ }
+ window.__locTick=tick;
+ (function lp(){setTimeout(function(){tick();lp()},window.__near?60000:300000)})();
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(tick,1500)});
+})();
+(function(){
+  var cl=document.getElementById('course-list');if(!cl)return;
+  var OUT=[[141.94,45.52],[142.4,45.2],[142.58,44.94],[143.35,44.35],[144.27,44.02],[144.67,43.92],[145.0,44.07],[145.32,44.35],[145.19,44.02],[145.1,43.65],[145.3,43.6],[145.58,43.33],[145.82,43.38],[144.85,43.05],[144.38,42.98],[144.07,42.95],[143.32,42.28],[143.25,41.93],[142.93,42.12],[142.37,42.33],[141.61,42.63],[140.97,42.32],[140.57,42.10],[141.18,41.80],[140.73,41.77],[140.10,41.43],[140.12,41.87],[139.85,42.45],[140.22,42.80],[140.5,42.98],[140.35,43.33],[141.0,43.2],[141.5,43.85],[141.63,43.93],[141.7,44.38],[141.65,45.4]];
+  function X(lo){return Math.round((lo-139.6)*72.8)}function Y(la){return Math.round((45.75-la)*100)}
+  var tabs=document.createElement('div');tabs.style.cssText='display:flex;gap:8px;margin:0 0 12px';
+  function tb(t){var b=document.createElement('button');b.type='button';b.className='btn sm ghost';b.style.cssText='flex:1;min-height:46px';b.textContent=t;return b}
+  var bl=tb('一覧'),bm=tb('地図');tabs.appendChild(bl);tabs.appendChild(bm);
+  var mapBox=document.createElement('div');mapBox.id='course-map';mapBox.hidden=true;mapBox.style.cssText='background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:12px';
+  cl.parentNode.insertBefore(tabs,cl);cl.parentNode.insertBefore(mapBox,cl);
+  var mode='list';
+  function setMode(m){mode=m;cl.hidden=(m==='map');mapBox.hidden=(m!=='map');
+    bl.className='btn sm'+(m==='list'?'':' ghost');bm.className='btn sm'+(m==='map'?'':' ghost');bl.style.cssText=bm.style.cssText='flex:1;min-height:46px'}
+  bl.addEventListener('click',function(){setMode('list')});bm.addEventListener('click',function(){setMode('map');build()});
+  var NS='http://www.w3.org/2000/svg';
+  function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+  function build(){
+    mapBox.textContent='';
+    var W=470,H=500,svg=el('svg',{viewBox:'0 0 '+W+' '+H,width:'100%'},mapBox);svg.style.display='block';
+    el('polygon',{points:OUT.map(function(p){return X(p[0])+','+Y(p[1])}).join(' '),fill:'#1a2230',stroke:'#3a475c','stroke-width':'2','stroke-linejoin':'round'},svg);
+    var sx=X(141.35),sy=Y(43.06);
+    var st=el('text',{x:sx,y:sy+4,'text-anchor':'middle','font-size':'18',fill:'#9aa3b2'},svg);st.textContent='★';
+    var st2=el('text',{x:sx,y:sy+22,'text-anchor':'middle','font-size':'12',fill:'#9aa3b2'},svg);st2.textContent='札幌';
+    var cols=['','#3ddc97','#ffc23d','#ff4d5e'],n=0,used=[];
+    courses.filter(function(c){return kmNum(c)<=maxKm}).forEach(function(c){
+      var l=WXP[c.id];if(!l||!l.length)return;var p=l[l.length-1];
+      var x=X(p[2]),y=Y(p[1]);
+      used.forEach(function(u){if(Math.abs(u[0]-x)<10&&Math.abs(u[1]-y)<10){y+=11}});used.push([x,y]);
+      var g=el('g',{style:'cursor:pointer'},svg);
+      el('circle',{cx:x,cy:y,r:'16',fill:'transparent'},g);
+      el('circle',{cx:x,cy:y,r:'7',fill:cols[tierOf(c)]||'#ff5a1f',stroke:'#0b0e13','stroke-width':'2'},g);
+      g.addEventListener('click',function(){openCourse(c.id)});
+      var t=el('text',{x:x+11,y:y+4,'font-size':'12','font-weight':'700',fill:'#e8ecf2',stroke:'#0b0e13','stroke-width':'3','paint-order':'stroke'},g);
+      t.textContent=String(c.name).replace(/コース$/,'').slice(0,9);n++;
+    });
+    var cap=document.createElement('div');cap.className='wxsub';cap.style.margin='6px 4px 2px';
+    cap.textContent='色は距離です。緑 170km以内、黄 225kmまで、赤 それより遠い。ピンは目的地のあたり。押すとコースが開きます。(だいたいの形です)';
+    mapBox.appendChild(cap);
+  }
+  var _rl0=renderList;renderList=function(){_rl0();if(mode==='map')build()};
+  setMode('list');
+})();
+function mp(box,cb,after){
+
+  var old=box.querySelector('.mpbox');if(old)old.remove();
+  var d=document.createElement('div');d.className='mpbox';d.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:14px;border:2px solid #ff5a1f;border-radius:14px;background:rgba(255,90,31,.08)';var hd=document.createElement('div');hd.style.cssText='flex-basis:100%;font-weight:800;font-size:15px';hd.textContent='📍 いま近い町を、1つ押してください';d.appendChild(hd);
+  [['札幌',43.06,141.35],['千歳',42.82,141.65],['苫小牧',42.63,141.61],['小樽',43.19,141.00],['室蘭',42.32,140.97],['函館',41.77,140.73],['旭川',43.77,142.37],['帯広',42.92,143.20],['釧路',42.98,144.38],['網走',44.02,144.27],['稚内',45.41,141.67]].forEach(function(c){
+    var b=document.createElement('button');b.type='button';b.className='btn sm ghost';b.style.minHeight='46px';b.textContent=c[0];
+    b.addEventListener('click',function(){d.remove();cb(c[1],c[2],c[0])});d.appendChild(b)
+  });
+  if(after&&after.parentNode===box)box.insertBefore(d,after.nextSibling);else box.appendChild(d);
+}
+function updRanLine(){
+  var a=document.getElementById('ran-line');if(!a)return;
+  var ids=ranIds().sort(function(x,y){return String(ran[y]).localeCompare(String(ran[x]))});
+  a.hidden=!ids.length;if(!ids.length)return;
+  var tot=0;ids.forEach(function(id){tot+=kmNum(courses.filter(function(c){return c.id===id})[0])});
+  var lc=courses.filter(function(c){return c.id===ids[0]})[0];
+  var t=(nick||'俺')+'の走った記録: '+ids.length+'回、往復の合計 約'+tot+'km。さいごに: '+String(ran[ids[0]]).slice(5).replace('-','/')+' '+lc.name+'\n'+APP_URL;
+  a.href='https://line.me/R/msg/text/?'+encodeURIComponent(t);
+}
+var _rr=renderRan;renderRan=function(){_rr();renderMemos();updRanLine();var bs=document.getElementById('ran-box-sum');if(bs){var bn=ranIds().length;bs.textContent=bn?(bn+'回'):''}};
+renderRan();
+var NICK_KEY='tour_nick_v1',nick='',cloudDb=null,myId=null,loadedOwn=false;
+try{nick=localStorage.getItem(NICK_KEY)||''}catch(e){nick=''}
+function pushMine(){
+  if(!cloudDb||!myId||!nick)return;
+  cloudDb.doc('rides/'+myId).set({nick:nick,ran:ran,updated:Date.now()}).then(function(){setMsg('友達と共有しました。')},function(){setMsg('共有に失敗しました。あとで、もう一度ためしてください。')});
+}
+function setMsg(t){document.getElementById('nick-msg').textContent=t}
+function renderShare(docs){
+  var ul=document.getElementById('share-list');ul.textContent='';
+  var rows=[];
+  docs.forEach(function(d){
+    var v=d.data()||{};var r=v.ran&&typeof v.ran==='object'?v.ran:{};
+    var ids=Object.keys(r).filter(function(id){return courses.some(function(c){return c.id===id})});
+    rows.push({id:d.id,nick:String(v.nick||'').slice(0,12)||'なまえなし',n:ids.length,r:r,ids:ids});
+  });
+  rows.sort(function(a,b){return b.n-a.n});
+  if(!rows.length){var e=document.createElement('li');e.textContent='まだ、だれも登録していません。';ul.appendChild(e);return}
+  rows.forEach(function(x){
+    var li=document.createElement('li');
+    var b=document.createElement('b');b.textContent=x.nick+(x.id===myId?'(あなた)':'');b.style.color=nickColor(x.nick);
+    var t=document.createElement('span');
+    var last=x.ids.sort(function(a,b){return String(x.r[b]).localeCompare(String(x.r[a]))})[0];
+    if(last){var c=courses.filter(function(k){return k.id===last})[0];t.textContent=x.n+'回。さいごに: '+String(x.r[last]).slice(5).replace('-','/')}
+    else{t.textContent='まだ、走った記録がありません'}
+    li.appendChild(b);li.appendChild(t);ul.appendChild(li);
+  });
+}
+function nickColor(t){var h=0;t=String(t);for(var i=0;i<t.length;i++){h=(h*31+t.charCodeAt(i))%360}return 'hsl('+h+',80%,64%)'}
+var roomRef=null;
+function syncNick(){
+  
+document.getElementById('nick').value=nick;updLine();
+  if(roomRef){roomRef.presence({nick:nick}).catch(function(){})}
+}
+function setNick(v){
+  nick=v;try{localStorage.setItem(NICK_KEY,nick)}catch(e){}
+  syncNick();document.getElementById('gate').hidden=true;
+}
+var RUN_MS=6*3600000,runState=null;
+try{var _r=JSON.parse(localStorage.getItem('tour_run_v1')||'null');if(_r&&typeof _r.t==='number')runState=_r}catch(e){}
+function okLoc(u){
+  if(typeof u!=='string'||u.length>300)return '';
+  try{
+    var x=new URL(u);if(x.protocol!=='https:')return '';
+    var h=x.hostname.toLowerCase(),pa=x.pathname;
+    var ok=h==='maps.app.goo.gl'||h==='maps.google.com'||h==='maps.apple.com'||h==='line.me'||h==='maps.apple'||
+      ((h==='www.google.com'||h==='google.com')&&pa.indexOf('/maps')===0)||(h==='goo.gl'&&pa.indexOf('/maps')===0);
+    return ok?x.href:'';
+  }catch(e){return ''}
+}
+function runActive(){return !!(runState&&Date.now()-runState.t<RUN_MS)}
+function saveRun(){try{if(runActive())localStorage.setItem('tour_run_v1',JSON.stringify(runState));else localStorage.removeItem('tour_run_v1')}catch(e){}}
+function renderRun(peers){
+  var box=document.getElementById('run-list');box.textContent='';var n=0,seen={};
+  function add(name,t,me,loc,rest,ex){
+    var key=name+'|'+t;if(seen[key])return;seen[key]=1;n++;
+    var d=document.createElement('div');d.className='runitem';
+    var b=document.createElement('b');b.textContent=name+(me?'(あなた)':'');b.style.color=nickColor(name);
+    var sp=document.createElement('span');var dt=new Date(t);
+    sp.textContent=dt.getHours()+'時'+('0'+dt.getMinutes()).slice(-2)+'分から、'+(rest?'休憩中':'走り中')+exTxt(ex);
+    d.appendChild(b);d.appendChild(sp);
+    var lk=okLoc(loc);if(lk){var a=document.createElement('a');a.className='runlink';a.href=lk;a.target='_blank';a.rel='noopener noreferrer';a.textContent='地図で追う';d.appendChild(a)}
+    box.appendChild(d);
+  }
+  (peers||[]).forEach(function(p){
+    if(p.kind!=='viewer'||!p.presence)return;var r=p.presence.run;var nm=typeof p.presence.nick==='string'?p.presence.nick.slice(0,12):'';
+    if(!r||typeof r!=='object'||!nm||typeof r.t!=='number'||Date.now()-r.t>=RUN_MS)return;
+    add(nm,r.t,p.isMe,r.loc,r.rest,r);
+  });
+  if(runActive()&&!roomRef)add(nick||'俺',runState.t,true,runState.loc,runState.rest,runState);
+  if(!n){var e=document.createElement('span');e.className='wxsub';e.textContent='いまは、走っている人は、いません。';box.appendChild(e)}
+  var lb=document.getElementById('loc-body'),lo=document.getElementById('loc-on');if(lb&&lo)lb.hidden=!(lo.checked&&runActive());
+  var rs=document.getElementById('runbox-sum');if(rs)rs.textContent=n?('走り中 '+n+'人'):'';
+  document.getElementById('run-start').hidden=runActive();
+  document.getElementById('run-stop').hidden=!runActive();
+  var rb=document.getElementById('run-rest');if(rb){rb.hidden=!runActive();rb.textContent=(runState&&runState.rest)?'走りに戻る':'休憩中'}
+}
+(function(){
+  document.getElementById('run-start').addEventListener('click',function(){
+    runState={t:Date.now()};saveRun();
+    if(document.getElementById('loc-on').checked){window.__waitLoc=true;try{window.open('https://www.google.com/maps','_blank','noopener')}catch(e){}}
+    if(roomRef){roomRef.presence({run:runState}).catch(function(){})}
+    renderRun(lastPeers);renderWho(whoLast);
+  });
+  var _rrb=document.getElementById('run-rest');if(_rrb)_rrb.addEventListener('click',function(){
+    if(!runActive())return;
+    if(runState.rest){delete runState.rest}else{runState.rest=true}
+    saveRun();
+    if(roomRef){roomRef.presence({run:runState}).catch(function(){})}
+    renderRun(lastPeers);renderWho(whoLast);
+  });
+  document.getElementById('run-stop').addEventListener('click',function(){
+    runState=null;saveRun();
+    if(roomRef){roomRef.presence({run:null}).catch(function(){})}
+    lurl.value='';lon.checked=false;lbody.hidden=true;lmsg.textContent='';waitLoc=false;
+    renderRun(lastPeers);renderWho(whoLast);
+  });
+  var lon=document.getElementById('loc-on'),lbody=document.getElementById('loc-body'),lmsg=document.getElementById('loc-msg'),lurl=document.getElementById('loc-url');
+  lon.checked=false;
+  lon.addEventListener('change',function(){
+    lmsg.textContent='';if(!lon.checked)waitLoc=false;
+    if(!lon.checked&&runState&&runState.loc){delete runState.loc;saveRun();if(roomRef)roomRef.presence({run:runState}).catch(function(){});}
+    renderRun(lastPeers);
+  });
+  Object.defineProperty(window,'__waitLoc',{get:function(){return waitLoc},set:function(v){waitLoc=v},configurable:true});
+  var waitLoc=false;
+  function autoLoc(){
+    if(!waitLoc||!runActive()||runState.loc)return;
+    if(!(navigator.clipboard&&navigator.clipboard.readText))return;
+    navigator.clipboard.readText().then(function(t){
+      var u=okLoc((t||'').replace(/^\s+|\s+$/g,''));
+      if(u&&waitLoc&&runActive()&&!runState.loc){lurl.value=u;waitLoc=false;sendLoc()}
+    }).catch(function(){});
+  }
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(autoLoc,300)});
+  window.addEventListener('focus',function(){setTimeout(autoLoc,300)});
+  function sendLoc(){
+    if(!runActive()){lmsg.textContent='先に、「走ってるぜ!」を押してください。';return}
+    var u=okLoc(lurl.value.replace(/^\s+|\s+$/g,''));
+    if(!u){lmsg.textContent='このリンクは使えません。地図アプリの共有リンクを貼ってください。';return}
+    runState.loc=u;saveRun();
+    if(roomRef){roomRef.presence({run:runState}).then(function(){lmsg.textContent='友達に、出しました。'}).catch(function(){lmsg.textContent='出せませんでした。'})}
+    else lmsg.textContent='この画面だけに出しました。友達には、まだ出ません。';
+    renderRun(lastPeers);
+  }
+  document.getElementById('loc-send').addEventListener('click',sendLoc);
+  document.getElementById('loc-paste').addEventListener('click',function(){
+    if(!runActive()){lmsg.textContent='先に、「走ってるぜ!」を押してください。';return}
+    if(navigator.clipboard&&navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(t){lurl.value=(t||'').replace(/^\s+|\s+$/g,'');sendLoc()}).catch(function(){lmsg.textContent='コピーを読めませんでした。下の欄に貼って、「出す」を押してください。'});
+    }else{lmsg.textContent='下の欄に貼って、「出す」を押してください。'}
+  });
+  renderRun([]);setInterval(function(){if(runState&&!runActive()){runState=null;saveRun();if(roomRef)roomRef.presence({run:null}).catch(function(){})}renderRun(lastPeers);renderWho(whoLast)},60000);
+})();
+
+var whoAll=false,whoLast=[];
+function renderWho(peers){
+  whoLast=peers;
+  var box=document.getElementById('who-list');box.textContent='';var seen={},list=[];
+  peers.forEach(function(p){
+    if(p.kind!=='viewer')return;
+    var n=p.presence&&typeof p.presence.nick==='string'?p.presence.nick.slice(0,12):'';
+    if(!n)return;
+    var key=(p.by||p.peer)+'|'+n;if(seen[key])return;seen[key]=1;
+    var rr=p.presence&&p.presence.run;list.push({n:n,me:!!p.isMe,run:!!(rr&&typeof rr==='object'&&typeof rr.t==='number'&&Date.now()-rr.t<RUN_MS),rest:!!(rr&&rr.rest)});
+  });
+  list.sort(function(a,b){return (b.me?1:0)-(a.me?1:0)});
+  var ttl=document.getElementById('who-ttl');if(ttl)ttl.textContent='いま見ている人 '+list.length+'人';
+  if(!list.length){var e=document.createElement('span');e.className='wxsub';e.textContent='いまは、だれも見ていません。';box.appendChild(e);return}
+  var LIM=4,shown=whoAll?list:list.slice(0,LIM);
+  shown.forEach(function(x){
+    var c=document.createElement('span');c.className='whoc';c.style.setProperty('--pc',nickColor(x.n));
+    var d=document.createElement('i');var t=document.createElement('span');t.textContent=x.n+(x.me?'(あなた)':'')+(x.run?(x.rest?' 休憩中':' 走り中'):'');
+    c.appendChild(d);c.appendChild(t);box.appendChild(c);
+  });
+  if(list.length>LIM){
+    var m=document.createElement('button');m.type='button';m.className='whomore';
+    m.textContent=whoAll?'とじる':'ほか'+(list.length-LIM)+'人';
+    m.addEventListener('click',function(){whoAll=!whoAll;renderWho(whoLast)});
+    box.appendChild(m);
+  }
+}
+var lastPeers=[],goState=null,PAGE_URL=APP_URL;
+function goWhenText(g){var d=g.at-Date.now();if(d<=5*60000)return '今から';var t=new Date(g.at);return t.getHours()+':'+('0'+t.getMinutes()).slice(-2)+'ごろ出発'}
+function goCourse(id){return courses.filter(function(c){return c.id===id})[0]}
+function goText(){
+  var c=null;var w=parseInt(document.getElementById('go-when').value,10)||0;
+  return (nick||'俺')+': '+(w?w+'時間後に':'今から')+'走ろうぜ!'+(c?'('+c.name+')':'')+'\n'+PAGE_URL;
+}
+function updLine(){document.getElementById('go-line').href='https://line.me/R/msg/text/?'+encodeURIComponent(goText())}
+function renderGo(peers){
+  var box=document.getElementById('go-list');box.textContent='';var seen={},n=0;
+  function add(name,g,me){
+    var key=name+'|'+g.t;if(seen[key])return;seen[key]=1;n++;
+    var d=document.createElement('div');d.className='goitem';
+    var b=document.createElement('b');b.textContent=name+(me?'(あなた)':'');b.style.color=nickColor(name);
+    var t=document.createElement('span');var c=goCourse(g.c);
+    t.textContent=goWhenText(g)+'、走ろうぜ!'+(c?' '+c.name+'(約'+kmNum(c)+'km)':'');
+    d.appendChild(b);d.appendChild(t);box.appendChild(d);
+  }
+  (peers||[]).forEach(function(p){
+    if(p.kind!=='viewer'||!p.presence)return;var g=p.presence.go;var nm=typeof p.presence.nick==='string'?p.presence.nick.slice(0,12):'';
+    if(!g||typeof g!=='object'||!nm||typeof g.t!=='number'||Date.now()-g.t>3*3600000)return;
+    add(nm,{c:typeof g.c==='string'?g.c:'',at:Number(g.at)||g.t,t:g.t},p.isMe);
+  });
+  if(goState&&!roomRef&&Date.now()-goState.t<3*3600000)add(nick||'俺',goState,true);
+  if(!n){var e=document.createElement('span');e.className='wxsub';e.textContent='いまは、走ろうぜの知らせは、ありません。';box.appendChild(e)}
+}
+(function(){
+  ['go-when'].forEach(function(id){document.getElementById(id).addEventListener('change',updLine)});
+  document.getElementById('go-btn').addEventListener('click',function(){
+    var w=parseInt(document.getElementById('go-when').value,10)||0;
+    goState={c:'',at:Date.now()+w*3600000,t:Date.now()};
+    if(roomRef){roomRef.presence({go:goState}).catch(function(){})}
+    renderGo(lastPeers);
+  });
+  document.getElementById('go-cancel').addEventListener('click',function(){
+    goState=null;if(roomRef){roomRef.presence({go:null}).catch(function(){})}
+    renderGo(lastPeers);
+  });
+  updLine();renderGo([]);setInterval(function(){renderGo(lastPeers)},60000);
+})();
+document.getElementById('nick').value=nick;
+document.getElementById('gate-ok').addEventListener('click',function(){
+  var v=document.getElementById('gate-nick').value.replace(/^\s+|\s+$/g,'').slice(0,12);
+  if(!v){document.getElementById('gate-msg').textContent='ニックネームを入れてください。';return}
+  setNick(v);pushMine();
+});
+document.getElementById('nick-save').addEventListener('click',function(){
+  var v=document.getElementById('nick').value.replace(/^\s+|\s+$/g,'').slice(0,12);
+  if(!v){setMsg('ニックネームを入れてください。');return}
+  setNick(v);
+  setMsg('登録しています。');pushMine();
+});
+document.getElementById('km-max').addEventListener('input',function(){
+  maxKm=parseInt(this.value,10)||500;
+  document.getElementById('km-val').textContent=maxKm;
+  renderList();
+});
+function pickCourse(){
+  var pool=courses.filter(function(c){
+    var n=kmNum(c);
+    return n<=maxKm;
+  });
+  var fresh=pool.filter(function(c){return hist.indexOf(c.id)<0});
+  if(!fresh.length){
+    hist=hist.filter(function(id){return !pool.some(function(c){return c.id===id})});
+    fresh=pool;
+  }
+  var c=fresh[Math.floor(Math.random()*fresh.length)];
+  hist.push(c.id);saveHist();
+  return c;
+}
+var tierSel=0,spinning=false;
+function inTier(c){var n=kmNum(c);if(n>maxKm)return false;return true}
+function runAuto(){
+  if(spinning)return;
+  var pool=courses.filter(inTier);
+  var rl=document.getElementById('roul'),res=document.getElementById('auto-result'),btn=document.getElementById('auto-btn');
+  rl.hidden=false;
+  if(!pool.length){rl.className='roul';rl.textContent='none';res.innerHTML='';return}
+  var fresh=pool.filter(function(c){return hist.indexOf(c.id)<0});
+  if(!fresh.length){hist=hist.filter(function(id){return !pool.some(function(c){return c.id===id})});fresh=pool}
+  var win=fresh[Math.floor(Math.random()*fresh.length)];
+  hist.push(win.id);saveHist();
+  spinning=true;btn.disabled=true;res.innerHTML='';rl.className='roul spin';
+  var steps=22,i=0;
+  (function tick(){
+    if(i>=steps){rl.className='roul';rl.textContent=win.name;res.innerHTML=cardHtml(win);btn.textContent='もう一度まわす';btn.disabled=false;spinning=false;return}
+    var c=(i===steps-1)?win:pool[Math.floor(Math.random()*pool.length)];
+    rl.textContent=c.name;i++;
+    setTimeout(tick,60+i*i*0.9);
+  })();
+}
+document.getElementById('auto-btn').addEventListener('click',runAuto);
+show('home');
+
+(function(){
+  var img=document.getElementById('hero-img'),f=document.getElementById('ph-file'),
+      chg=document.getElementById('ph-change'),rst=document.getElementById('ph-reset'),msg=document.getElementById('ph-msg');
+  var ORIG=img.getAttribute('src'),KEY='tour_photo_v1';
+  function say(t){msg.textContent=t||''}
+  function apply(u){img.src=u;img.removeAttribute('width');img.removeAttribute('height');rst.hidden=false}
+  try{var sv=localStorage.getItem(KEY);if(sv&&sv.indexOf('data:image/')===0)apply(sv)}catch(e){}
+  chg.addEventListener('click',function(){f.click()});
+  rst.addEventListener('click',function(){
+    img.src=ORIG;rst.hidden=true;say('');
+    try{localStorage.removeItem(KEY)}catch(e){}
+  });
+  f.addEventListener('change',function(){
+    var file=f.files&&f.files[0];f.value='';
+    if(!file)return;
+    if(!/^image\//.test(file.type)){say('写真のファイルを選んでください。');return}
+    say('写真を読んでいます…');
+    var fr=new FileReader();
+    fr.onerror=function(){say('写真を読めませんでした。')};
+    fr.onload=function(){
+      var im=new Image();
+      im.onerror=function(){say('この写真は、開けませんでした。ほかの写真を選んでください。')};
+      im.onload=function(){
+        var W=900,sc=Math.min(1,W/im.naturalWidth),w=Math.round(im.naturalWidth*sc),h=Math.round(im.naturalHeight*sc);
+        var c=document.createElement('canvas');c.width=w;c.height=h;
+        c.getContext('2d').drawImage(im,0,0,w,h);
+        var u=c.toDataURL('image/jpeg',0.82);
+        apply(u);
+        try{localStorage.setItem(KEY,u);say('変えました。この端末に、保存しました。')}
+        catch(e){say('変えました。ただ、保存できないので、開き直すと、もとに戻ります。')}
+      };
+      im.src=fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+})();
+
+(function(){
+  var ids=['runbox','gobox','hwx','ran-box'];
+  ids.forEach(function(id){
+    var box=document.getElementById(id);if(!box)return;
+    var h=box.querySelector('h3');if(!h)return;
+    var title=h.textContent;
+    var body=document.createElement('div');body.className='bbody';body.hidden=true;body.id=id+'-body';
+    var n=h.nextSibling;while(n){var nx=n.nextSibling;body.appendChild(n);n=nx}
+    box.appendChild(body);
+    var b=document.createElement('button');b.type='button';b.className='bhead';b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',body.id);
+    var t=document.createElement('span');t.className='bt';t.textContent=title;
+    var sm=document.createElement('span');sm.className='bs';sm.id=id+'-sum';
+    var c=document.createElement('span');c.className='bc';c.setAttribute('aria-hidden','true');
+    b.appendChild(t);b.appendChild(sm);b.appendChild(c);
+    h.textContent='';h.appendChild(b);box.classList.add('fold');
+    if(id==='ran-box'){
+      if(typeof renderRan==='function')renderRan();
+      body.hidden=false;b.setAttribute('aria-expanded','true');
+      c.style.display='none';b.style.cursor='default';b.removeAttribute('aria-controls');var hr0=document.querySelector('.hero');if(hr0&&hr0.parentNode){var rf=hr0;['gobox','runbox','ran-box'].forEach(function(i2){var b2=document.getElementById(i2);if(b2){hr0.parentNode.insertBefore(b2,rf.nextSibling);rf=b2}})}
+    }
+    if(id!=='ran-box')b.addEventListener('click',function(){
+      var open=body.hidden;body.hidden=!open;b.setAttribute('aria-expanded',open?'true':'false');
+    });
+  });
+})();
+
+(function(){
+  var MAPQ='https://www.google.com/maps/search/?api=1&query=';
+  var ST=[
+   {k:'eki',area:'当別町',name:'北欧の風 道の駅とうべつ',park:'あり(道の駅には、駐車場があります)',sum:'札幌の市街地から、いちばん近い道の駅です。',pts:['国道337号ぞいです。','北欧風の建物が目じるしです。','カフェや、持ち帰りのお店、パンやお菓子があります。'],q:'道の駅 北欧の風 とうべつ'},
+   {k:'eki',area:'石狩市',name:'道の駅 あいろーど厚田',park:'あり(無料)',sum:'日本海が見わたせる、3階建ての道の駅です。',adr:'石狩市厚田区厚田98-2',pts:['国道231号(オロロンライン)ぞいです。','上の階の展望から、日本海が見えます。夕日がきれいと言われています。','厚田産のそば粉の十割そばや、ニシンそばが名物です。','冬は、一部のお店が休みです。'],q:'道の駅 石狩 あいろーど厚田'},
+   {k:'eki',area:'千歳市',name:'道の駅 サーモンパーク千歳',park:'あり(道の駅には、駐車場があります)',sum:'サケが帰ってくる川のそばにある道の駅です。',pts:['サケのふるさと千歳水族館が、となりにあります。','レストランやフードコート、野菜の直売所があります。','新千歳空港から、車で10分ほどです。'],q:'道の駅 サーモンパーク千歳'},
+   {k:'eki',area:'苫小牧市',name:'道の駅 ウトナイ湖',park:'あり(約80台)',sum:'ウトナイ湖のほとりにある道の駅です。野鳥が集まります。',pts:['展望台から、湖と野鳥が見えます。','シマエナガのグッズが、300種類以上あります。','新千歳空港から、車で15分ほどです。'],q:'道の駅 ウトナイ湖'},
+   {k:'eki',area:'喜茂別町',name:'道の駅 望羊中山',park:'あり(道の駅には、駐車場があります)',sum:'中山峠のてっぺんにある道の駅です。羊蹄山が見えます。',adr:'虻田郡喜茂別町字川上345',pts:['国道230号ぞいです。札幌の市街地から、約45kmです。','展望台から、羊蹄山が見えます。','名物は「あげいも」です。あんドーナツや、中山チキンもあります。'],q:'道の駅 望羊中山'},
+   {k:'eki',area:'留寿都村',name:'道の駅 230ルスツ',park:'あり(道の駅には、駐車場があります)',sum:'地元の野菜が、たくさん並ぶ道の駅です。',adr:'虻田郡留寿都村留寿都127',pts:['国道230号ぞいです。','農産物の直売所と、ピザのお店があります。','ルスツ豚の豚丼が食べられます。長いもが人気です。'],q:'道の駅 230ルスツ'},
+   {k:'eki',area:'夕張市',name:'道の駅 夕張メロード',park:'あり(道の駅には、駐車場があります)',sum:'新夕張駅のとなりにある道の駅です。',adr:'夕張市紅葉山526-19',pts:['夕張ICから、約1.5kmです。','夕張メロンのバウムクーヘンや、「たんどら」が名物です。'],q:'道の駅 夕張メロード'},
+   {k:'shop',area:'白老町',name:'おいしい肉屋さん 白老店',park:'行く前に、お店に確認してください',sum:'白老町は、ブランド和牛「白老牛」で知られる町です。',adr:'白老町大町3丁目1-5',pts:['営業時間:毎日 10:00〜18:00(地図サービスの情報です)'],q:'',map:'https://www.google.com/maps/search/?api=1&query=42.5524291%2C141.357863&query_place_id=ChIJPd-iVB9tdV8Rhr2lhBxunCE',tel:'+819015356011'}
+  ];
+  var KN={eki:'道の駅',gas:'ガソリン',shop:'お店'};
+  var list=document.getElementById('st-list');
+  if(!list)return;
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  ST.forEach(function(d,i){
+    var it=el('div','sti');it.setAttribute('data-k',d.k);
+    var h=el('button','sth');h.type='button';h.setAttribute('aria-expanded','false');h.setAttribute('aria-controls','stb'+i);
+    h.appendChild(el('span','k '+d.k,KN[d.k]));
+    var tt=el('span','tt');tt.appendChild(el('div','ar',d.area+(d.park&&d.park.indexOf('あり')===0?'  P あり':'')));tt.appendChild(el('div','nm',d.name));h.appendChild(tt);
+    var c=el('span','bc');c.setAttribute('aria-hidden','true');h.appendChild(c);
+    var b=el('div','stb');b.id='stb'+i;b.hidden=true;
+    b.appendChild(el('p','',d.sum));
+    if(d.pts&&d.pts.length){var ul=el('ul');d.pts.forEach(function(x){ul.appendChild(el('li','',x))});b.appendChild(ul)}
+    if(d.adr)b.appendChild(el('div','adr','住所: '+d.adr));
+    if(d.park){var pk=el('div','pk');pk.appendChild(el('b','','駐車場: '));pk.appendChild(document.createTextNode(d.park));b.appendChild(pk)}
+    var ac=el('div','actions');
+    var m=el('a','btn sm',d.k==='gas'?'現在地の近くを探す':'地図を開く');m.href=d.map||(MAPQ+encodeURIComponent(d.q));m.target='_blank';m.rel='noopener';ac.appendChild(m);
+    if(d.tel){var t=el('a','btn sm ghost','電話する');t.href='tel:'+d.tel;ac.appendChild(t)}
+    b.appendChild(ac);
+    h.addEventListener('click',function(){var o=b.hidden;b.hidden=!o;h.setAttribute('aria-expanded',o?'true':'false')});
+    it.appendChild(h);it.appendChild(b);list.appendChild(it);
+  });
+})();
+
+(function(){
+  var MAPQ='https://www.google.com/maps/search/?api=1&query=';
+  var parkOn=document.getElementById('near-park');
+  var links=[];
+  function fill(id,arr,park){
+    var box=document.getElementById(id);if(!box)return;
+    arr.forEach(function(x){
+      var a=document.createElement('a');a.className='btn sm ghost';a.textContent=x[0];
+      a.target='_blank';a.rel='noopener';box.appendChild(a);links.push({a:a,q:x[1],park:park});
+    });
+  }
+  function upd(){links.forEach(function(l){l.a.href=MAPQ+encodeURIComponent(l.q+(l.park&&parkOn&&parkOn.checked?' 駐車場あり':''))})}
+  fill('near-food',[['ラーメン','ラーメン'],['定食','定食'],['そば・うどん','そば うどん'],['カレー','カレー'],['海鮮・寿司','海鮮 寿司']],true);
+  fill('near-food',[['カフェ','カフェ'],['お肉屋さん','精肉店'],['温泉','温泉'],['お土産','お土産'],['コンビニ','コンビニ'],['バイク屋','バイクショップ']],false);
+  if(parkOn)parkOn.addEventListener('change',upd);
+  upd();
+})();
+
+(function(){
+  var sec=document.getElementById('v-safety');if(!sec)return;
+  var boxes=sec.querySelectorAll('.box');var n=0;
+  Array.prototype.forEach.call(boxes,function(box,i){
+    if(box.getAttribute('data-nofold'))return;
+    var h=box.querySelector('h3');if(!h||h.parentNode!==box)return;
+    var title=h.textContent;n++;
+    var body=document.createElement('div');body.className='bbody';body.id='sf-body'+i;
+    var x=h.nextSibling;while(x){var nx=x.nextSibling;body.appendChild(x);x=nx}
+    box.appendChild(body);
+    var open=(title.indexOf('故障')===0);
+    body.hidden=!open;
+    var bt=document.createElement('button');bt.type='button';bt.className='bhead';bt.setAttribute('aria-expanded',open?'true':'false');bt.setAttribute('aria-controls',body.id);
+    var t=document.createElement('span');t.className='bt';t.textContent=title;
+    var c=document.createElement('span');c.className='bc';c.setAttribute('aria-hidden','true');
+    bt.appendChild(t);bt.appendChild(c);h.textContent='';h.appendChild(bt);box.classList.add('fold');
+    bt.addEventListener('click',function(){var o=body.hidden;body.hidden=!o;bt.setAttribute('aria-expanded',o?'true':'false')});
+  });
+})();
+
+(function(){
+  var sel=document.getElementById('tb-place');if(!sel)return;
+  var PL=[['札幌',43.06,141.35]],seen={'札幌':1};
+  Object.keys(WXP).forEach(function(k){WXP[k].forEach(function(x){var nm=x[0].replace(/\(.*\)/,'');if(!seen[nm]){seen[nm]=1;PL.push([nm,x[1],x[2]])}})});
+  var og=document.createElement('option');og.value='gps';og.textContent='現在地(自動)';sel.appendChild(og);
+  PL.forEach(function(x,i){var o=document.createElement('option');o.value=i;o.textContent=x[0];sel.appendChild(o)});
+  var KEY='tour_tbplace_v1';
+  sel.value='gps';
+  try{var sv=localStorage.getItem(KEY);if(sv==='gps')sel.value='gps';else if(sv!==null){var n=parseInt(sv,10);if(n>=0&&n<PL.length)sel.value=n}}catch(e){}
+  var t=document.getElementById('tb-t'),w=document.getElementById('tb-w'),sm=document.getElementById('tb-s'),last=0,busy=false,failed=false,CK='tour_tb_v1',cache=null,note='',gpsPos=null;
+  try{cache=JSON.parse(localStorage.getItem(CK)||'null')}catch(e){cache=null}
+  function jstHour(){return new Date(Date.now()+(new Date().getTimezoneOffset()+540)*60000).getHours()}
+  function clk(ts){var d=new Date(ts);return d.getHours()+':'+('0'+d.getMinutes()).slice(-2)}
+  function paint(r,ts,src,stale){
+    t.textContent=(typeof r.now==='number'||/^-?\d+$/.test(String(r.now)))?r.now+'℃':'--℃';w.textContent=r.weather||'';var _wc=wxCols(String(r.weather||''));t.style.color=tcol(parseFloat(r.now));wxPaint(w,r.weather);
+    sm.textContent='雨 '+(r.rain==null||r.rain===''?'-':r.rain+'%')+'  💨 風 '+(r.wind==null||r.wind===''||isNaN(r.wind)?'-':Math.round(r.wind)+'m/s')+'  最高'+(r.max==null?'-':r.max)+'℃ / 最低'+(r.min==null?'-':r.min)+'℃  更新 '+clk(ts)+(r.est?'  (近くの値から推定)':'')+(stale?'  (前回の値。いまは更新できません)':'')+(note?'  '+note:'');(function(){var dt0=(new Date().getMonth()+1)+'月'+new Date().getDate()+'日';sm.innerHTML='<span style="color:#c9b8ff;font-weight:700">'+dt0+'</span>  '+sm.innerHTML;var wv=parseFloat(r.wind),tok='💨 風 '+(isNaN(wv)?'-':Math.round(wv)+'m/s');sm.innerHTML=sm.innerHTML.replace(tok,'<span style="color:'+windCol(wv)+';font-weight:700">'+tok+'</span>');[['最高',r.max],['最低',r.min]].forEach(function(p){var v=parseFloat(p[1]);if(isNaN(v))return;var t=p[0]+p[1]+'℃';sm.innerHTML=sm.innerHTML.replace(t,'<span style="color:'+tcol(v)+';font-weight:700">'+t+'</span>')});var rv=parseFloat(r.rain),rt='☔ 雨 '+(r.rain==null||r.rain===''?'-':r.rain+'%');sm.innerHTML=sm.innerHTML.replace(rt,'<span style="color:'+((!isNaN(rv)&&rv>=30)?'#5cc8ff':'#9aa3b2')+';font-weight:700">'+rt+'</span>')})();
+  }
+  function save(pl,r,src){cache={p:pl[0],t:Date.now(),r:r,src:src};try{localStorage.setItem(CK,JSON.stringify(cache))}catch(e){}}
+  function nearest(la,lo){
+    var best=null,bd=1e9;PL.forEach(function(x){var dy=(x[1]-la)*111,dx=(x[2]-lo)*111*Math.cos(la*Math.PI/180),d=Math.sqrt(dx*dx+dy*dy);if(d<bd){bd=d;best=x}});
+    return best&&bd<60?best[0]:'';
+  }
+  function getPos(){
+    if(gpsPos&&Date.now()-gpsPos.t<10*60000)return Promise.resolve(gpsPos);
+    return new Promise(function(res,rej){
+      if(!navigator.geolocation){rej({code:0});return}
+      try{navigator.geolocation.getCurrentPosition(function(p){
+        var la=Math.round(p.coords.latitude*100)/100,lo=Math.round(p.coords.longitude*100)/100;
+        gpsPos={a:la,b:lo,t:Date.now()};res(gpsPos);
+      },function(e){rej({code:e&&e.code||0})},{timeout:8000,maximumAge:600000,enableHighAccuracy:false})}catch(e){rej({code:0})}
+    });
+  }
+  function resolvePlace(){
+    if(sel.value!=='gps'){var x=PL[parseInt(sel.value,10)||0];note='';return Promise.resolve([x[0],x[1],x[2]])}
+    return getPos().then(function(g){
+      note='';var nb=nearest(g.a,g.b);return ['現在地'+(nb?'('+nb+'の近く)':''),g.a,g.b];
+    }).catch(function(e){
+      note='現在地は取れませんでした。札幌を出しています。';
+      if(e&&e.code!==3){sel.value='0';try{localStorage.setItem(KEY,'0')}catch(x){}}
+      return [PL[0][0],PL[0][1],PL[0][2]];
+    });
+  }
+  function load(){
+    if(busy)return;busy=true;
+    resolvePlace().then(function(pl){
+      var pt=[{n:pl[0],a:pl[1],b:pl[2]}],hr=jstHour();
+      var cached=cache&&cache.p===pl[0]?cache:null;
+      return wxDirect(pt,[hr],0).then(function(rows){
+        var r=rows[0];failed=false;last=Date.now();paint(r,last,'direct');save(pl,r,'direct');
+      }).catch(function(){
+        if(cached){failed=false;paint(cached.r,cached.t,cached.src,true)}
+        else{failed=true;t.textContent='--℃';w.textContent='取れませんでした。押すと、天気の欄を開きます。';sm.textContent=note}
+      });
+    }).then(function(){busy=false});
+  }
+  (function(){if(cache&&Date.now()-cache.t<6*3600000){paint(cache.r,cache.t,cache.src,false);last=cache.t}})();
+  sel.addEventListener('change',function(){
+    try{localStorage.setItem(KEY,sel.value)}catch(e){}
+    t.textContent='--℃';w.textContent='';sm.textContent='';last=0;gpsPos=null;note='';load();
+  });
+  document.getElementById('tb-main').addEventListener('click',function(){
+    last=0;gpsPos=null;load();return;
+    var hb=document.querySelector('#hwx .bhead'),body=document.getElementById('hwx-body');
+    document.getElementById('hwx-course').value=sel.value==='gps'?'0':sel.value;
+    if(body&&body.hidden&&hb)hb.click();
+    document.getElementById('hwx-go').click();
+    var bx=document.getElementById('hwx');if(bx&&bx.scrollIntoView)bx.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&Date.now()-last>10*60000)load()});
+  setInterval(function(){if(document.visibilityState==='visible'&&Date.now()-last>29*60000)load()},60000);
+  if(Date.now()-last>29*60000||sel.value==='gps')load();
+})();
+</script>
+<script>
+/* 友達に見せる機能は、準備中。中身は残して、見えないようにする。 */
+(function(){
+  var s=document.createElement('style');
+  s.textContent='#runbox .bbody>*:not(.prep),#gobox .bbody>*:not(.prep){display:none!important}#runbox-sum,#gobox-sum{display:none}';
+  document.head.appendChild(s);
+  ['runbox','gobox'].forEach(function(id){
+    var body=document.getElementById(id+'-body');if(!body)return;
+    var p=document.createElement('p');p.className='wxsub prep';p.textContent='この機能は準備中です。';
+    body.insertBefore(p,body.firstChild);
+  });
+})();
+</script>
+</body></html>
