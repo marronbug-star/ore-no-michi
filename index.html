@@ -90,11 +90,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 
 <div class="box" id="runbox" style="margin-top:16px">
   <h3>いま走ってる</h3>
-  <p class="wxsub">「走ってるぜ!」を押すと、友達に、走り中・コース・だいたいの場所(数km四方)が出ます。現在地の許可を聞かれます。「帰った」か、6時間で消えます。</p>
+  <p class="wxsub">「走ってるぜ!」を押すと、友達に、走り中・コース・だいたいの場所(約100m単位)が出ます。現在地の許可を聞かれます。このページのリンクを知っている人には、見えます。「帰った」か、6時間で消えます。</p>
   <label class="loccheck"><input type="checkbox" id="loc-on"> 居場所も、友達に見せる</label>
   <div class="maps" style="margin:0"><button class="btn sm" id="run-start" type="button">走ってるぜ!</button><button class="btn sm ghost" id="run-stop" type="button" hidden>帰った</button></div>
   <div id="loc-body" hidden style="margin-top:10px">
-    <p class="wxsub">地図アプリで、現在地を共有して、リンクをコピーします。戻ると、自動で友達に出ます。見えるのは、招待した友達だけ。「帰った」か、6時間で消えます。自宅の近くでは、始めないでください。</p>
+    <p class="wxsub">地図アプリで、現在地を共有して、リンクをコピーします。戻ると、自動で友達に出ます。見えるのは、このリンクを知っている人だけ。「帰った」か、6時間で消えます。自宅の近くでは、始めないでください。</p>
     <div class="maps" style="margin:0 0 8px"><button class="btn sm ghost" id="loc-paste" type="button">自動で出ないとき: リンクを出す</button></div>
     <div class="nickrow"><input id="loc-url" type="url" inputmode="url" maxlength="300" placeholder="それでもだめなら、ここに貼る" autocomplete="off"><button class="btn sm ghost" id="loc-send" type="button">出す</button></div>
     <div class="wxsub" id="loc-msg" role="status"></div>
@@ -221,7 +221,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <a class="btn sm" id="d-here" href="#" target="_blank" rel="noopener">今いる場所から地図で見る</a>
   <a class="btn sm ghost" id="d-sapporo" href="#" target="_blank" rel="noopener">札幌駅から地図で見る</a>
 </div>
-<p class="note" style="margin-bottom:20px">出発地は札幌です。距離と時間は、大まかな目安です。地図のボタンは、このコースの目的地までの道を出します。休憩の時間は入っていません。天気は、「ホーム」で見られます。ガソリンスタンドやバイク屋は、「道の駅と補給」のタブから探せます。</p>
+<p class="note" style="margin-bottom:20px">出発地は札幌です。距離と時間は、大まかな目安です。地図のボタンは、このコースの目的地までの道を出します。休憩の時間は入っていません。天気は、「ホーム」で見られます。ガソリンスタンドやバイク屋は、「補給」のタブから探せます。</p>
 </section>
 
 <!-- 休憩・補給 -->
@@ -250,7 +250,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .shop .meta{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
 .shop .actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
 </style>
-<div class="page-head"><div class="eyebrow">Rest &amp; Fuel</div><h2 style="margin-top:6px">道の駅と補給</h2></div>
+<div class="page-head"><div class="eyebrow">Fuel &amp; Food</div><h2 style="margin-top:6px">補給</h2></div>
 <div class="box nearbox" id="nearbox" style="margin:0 20px 14px">
   <h3>いまの場所の近く</h3>
   <div class="neargrid" id="near-food"><a class="btn sm" href="https://www.google.com/maps/search/?api=1&amp;query=%E3%82%AC%E3%82%BD%E3%83%AA%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89" target="_blank" rel="noopener">ガソリンスタンド</a></div>
@@ -261,7 +261,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <p class="note">住所や営業時間は、行く前に確認してください。</p>
 </section>
 
-<!-- 安心 -->
+<!-- 道の駅 -->
 <section class="view" id="v-safety" hidden>
 <style>
 .box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 20px 14px}
@@ -304,58 +304,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .checks label{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer}
 .checks input{width:20px;height:20px;margin:0;accent-color:var(--accent)}
 </style>
-<div class="page-head"><div class="eyebrow">Safety</div><h2 style="margin-top:6px">安心</h2><p>困ったときと、出発前の確認です。</p></div>
-<div class="box nearbox" id="safe-near" data-nofold="1">
-  <h3>いまの場所の近く</h3>
-  <div class="neargrid">
-    <a class="btn sm mapq" data-q="病院" href="#">病院</a>
-    <a class="btn sm ghost mapq" data-q="薬局" href="#">薬局</a>
-    <a class="btn sm ghost mapq" data-q="交番" href="#">交番</a>
-  </div>
-</div>
-
-<div class="box">
-  <h3>故障や事故のとき</h3>
-  <ol class="steps">
-    <li>後ろの車に気をつけて、道の端の安全な場所にバイクを止めます。</li>
-    <li>けが人がいるときや、事故のときは、119と110に電話します。</li>
-    <li>バイクが動かないだけなら、ロードサービスを呼びます。</li>
-    <li>地図アプリで今いる場所を見て、近くの目印も一緒に伝えます。</li>
-  </ol>
-  <div class="row">
-    <a class="btn sm" href="tel:110">警察 110</a>
-    <a class="btn sm" href="tel:119">救急・消防 119</a>
-    <a class="btn sm ghost" href="tel:0570008139">JAF 0570-00-8139</a>
-  </div>
-  <p>JAFは、携帯電話なら #8139 でもつながります。24時間、年中無休です。通話料はかかります。電話のボタンをおしても開かないときは、番号を見て自分でかけてください。</p>
-</div>
-
-<div class="box">
-  <h3>けん引・ロードサービス</h3>
-  <p>バイクが動かないときは、ロードサービスにけん引をたのみます。JAFのほかに、バイクの保険や、クレジットカードに付いているサービスがある場合もあります。</p>
-  <p>JAFは、会員かどうかで、かかる費用が大きく違います。</p>
-  <p>出発前に、自分の保険のロードサービスの電話番号を、スマホに入れておくと安心です。高速道路では、道ばたの非常電話を使います。</p>
-</div>
-
-<div class="box">
-  <h3>出発前のチェック</h3>
-  <div class="checks">
-    <label for="k1"><input type="checkbox" id="k1">タイヤの空気と溝</label>
-    <label for="k2"><input type="checkbox" id="k2">ブレーキ</label>
-    <label for="k3"><input type="checkbox" id="k3">チェーンとオイル</label>
-    <label for="k4"><input type="checkbox" id="k4">ライトとウインカー</label>
-    <label for="k5"><input type="checkbox" id="k5">ガソリンを入れた</label>
-    <label for="k6"><input type="checkbox" id="k6">免許証と、保険の書類</label>
-    <label for="k7"><input type="checkbox" id="k7">雨具と、あたたかい服</label>
-    <label for="k8"><input type="checkbox" id="k8">スマホの充電と、モバイルバッテリー</label>
-  </div>
-</div>
-
-<div class="box">
-  <h3>北海道を走るときの注意</h3>
-  <p>朝や夕方、夜は、シカやキツネが道に出てくることがあります。霧や急な雨、朝晩の寒さにも注意してください。冬は道が凍るので、走らないでください。</p>
-</div>
-<p class="note" style="margin-bottom:20px">この画面は一般的な目安です。実際の状況は、天気や道路の情報で確認してください。</p>
+<div class="page-head"><div class="eyebrow">Roadside Stations</div><h2 style="margin-top:6px">道の駅</h2></div>
+<div id="eki-view"></div>
+<p class="note" style="margin-bottom:20px">住所や営業時間は、行く前に確認してください。</p>
 </section>
 </main>
 
@@ -376,8 +327,8 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;st
 <nav aria-label="メインメニュー">
   <button data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</button>
   <button data-go="courses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>コース</button>
-  <button data-go="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M7 8h6M15 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>道の駅と補給</button>
-  <button data-go="safety"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 9v6M9 12h6"/></svg>安心</button>
+  <button data-go="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M7 8h6M15 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>補給</button>
+  <button data-go="safety"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l1-5h14l1 5M5 10v9h14v-9M9 19v-5h6v5"/></svg>道の駅</button>
 </nav>
 </div>
 
@@ -951,20 +902,91 @@ function areaName(la,lo){
     var sx=X(141.35),sy=Y(43.06);
     var st=el('text',{x:sx,y:sy+4,'text-anchor':'middle','font-size':'18',fill:'#9aa3b2'},svg);st.textContent='★';
     var st2=el('text',{x:sx,y:sy+22,'text-anchor':'middle','font-size':'12',fill:'#9aa3b2'},svg);st2.textContent='札幌';
+    var items=[],vb={x:0,y:0,w:W,h:H};
+    var sel=null;svg.addEventListener('click',function(){if(sel){sel._t.setAttribute('display','none');sel=null}});
     var cols=['','#3ddc97','#ffc23d','#ff4d5e'],n=0,used=[];
     courses.filter(function(c){return kmNum(c)<=maxKm}).forEach(function(c){
       var l=WXP[c.id];if(!l||!l.length)return;var p=l[l.length-1];
       var x=X(p[2]),y=Y(p[1]);
       used.forEach(function(u){if(Math.abs(u[0]-x)<10&&Math.abs(u[1]-y)<10){y+=11}});used.push([x,y]);
       var g=el('g',{style:'cursor:pointer'},svg);
-      el('circle',{cx:x,cy:y,r:'16',fill:'transparent'},g);
-      el('circle',{cx:x,cy:y,r:'7',fill:cols[tierOf(c)]||'#ff5a1f',stroke:'#0b0e13','stroke-width':'2'},g);
-      g.addEventListener('click',function(){openCourse(c.id)});
-      var t=el('text',{x:x+11,y:y+4,'font-size':'12','font-weight':'700',fill:'#e8ecf2',stroke:'#0b0e13','stroke-width':'3','paint-order':'stroke'},g);
-      t.textContent=String(c.name).replace(/コース$/,'').slice(0,9);n++;
+      var ch=el('circle',{cx:x,cy:y,r:'16',fill:'transparent'},g);
+      var cv=el('circle',{cx:x,cy:y,r:'7',fill:cols[tierOf(c)]||'#ff5a1f',stroke:'#0b0e13','stroke-width':'2'},g);
+      var left=x>330,t=el('text',{x:left?x-11:x+11,y:y+4,'text-anchor':left?'end':'start','font-size':'13','font-weight':'700',fill:'#e8ecf2',stroke:'#0b0e13','stroke-width':'3','paint-order':'stroke',display:'none','pointer-events':'none'},g);
+      t.textContent=String(c.name).replace(/コース$/,'').slice(0,9);n++;items.push({ch:ch,cv:cv,t:t,x:x,left:left});
+      (function(g,t,id){
+        var ptype='mouse';
+        g.addEventListener('pointerdown',function(e){ptype=e.pointerType||'mouse'});
+        g.addEventListener('mouseenter',function(){if(ptype==='mouse'){svg.appendChild(g);t.setAttribute('display','inline')}});
+        g.addEventListener('mouseleave',function(){if(ptype==='mouse'&&sel!==g)t.setAttribute('display','none')});
+        g.addEventListener('click',function(e){
+          e.stopPropagation();
+          if(ptype==='mouse'){openCourse(id);return}
+          if(sel===g){openCourse(id);return}
+          if(sel)sel._t.setAttribute('display','none');
+          sel=g;g._t=t;svg.appendChild(g);t.setAttribute('display','inline');
+        });
+      })(g,t,c.id);
     });
+    function apply(){
+      var k=vb.w/W;svg.setAttribute('viewBox',vb.x+' '+vb.y+' '+vb.w+' '+vb.h);
+      items.forEach(function(it){
+        it.ch.setAttribute('r',16*k);it.cv.setAttribute('r',7*k);it.cv.setAttribute('stroke-width',2*k);
+        it.t.setAttribute('font-size',13*k);it.t.setAttribute('stroke-width',3*k);
+        it.t.setAttribute('x',parseFloat(it.cv.getAttribute('cx'))+(it.left?-11:11)*k);
+        it.t.setAttribute('y',parseFloat(it.cv.getAttribute('cy'))+4*k);
+      });
+    }
+    function clampVB(){
+      vb.w=Math.max(W/6,Math.min(W,vb.w));vb.h=vb.w*H/W;
+      vb.x=Math.max(0,Math.min(W-vb.w,vb.x));vb.y=Math.max(0,Math.min(H-vb.h,vb.y));
+    }
+    function zoomAt(f,fx,fy){ // fx,fy: 0..1 in current view
+      if(!isFinite(fx))fx=.5;if(!isFinite(fy))fy=.5;fx=Math.max(0,Math.min(1,fx));fy=Math.max(0,Math.min(1,fy));
+      var nx=vb.x+vb.w*fx,ny=vb.y+vb.h*fy;
+      vb.w=vb.w/f;vb.h=vb.w*H/W;clampVB();
+      vb.x=nx-vb.w*fx;vb.y=ny-vb.h*fy;clampVB();apply();
+    }
+    svg.style.touchAction='none';
+    svg.addEventListener('wheel',function(e){
+      e.preventDefault();var r=svg.getBoundingClientRect();
+      zoomAt(e.deltaY<0?1.25:0.8,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);
+    },{passive:false});
+    var ptrs={},dragMoved=false,startD=0,lastC=null;
+    function dist(){var a=Object.keys(ptrs).map(function(k){return ptrs[k]});return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}
+    svg.addEventListener('pointerdown',function(e){
+      ptrs[e.pointerId]={x:e.clientX,y:e.clientY};dragMoved=false;
+      if(Object.keys(ptrs).length===2)startD=dist();
+      lastC={x:e.clientX,y:e.clientY};
+    });
+    svg.addEventListener('pointermove',function(e){
+      if(!ptrs[e.pointerId])return;
+      var r=svg.getBoundingClientRect(),n=Object.keys(ptrs).length;
+      if(n===2){
+        ptrs[e.pointerId]={x:e.clientX,y:e.clientY};var d=dist();
+        if(startD>0&&Math.abs(d-startD)>2){
+          var a=Object.keys(ptrs).map(function(k){return ptrs[k]});
+          zoomAt(d/startD,((a[0].x+a[1].x)/2-r.left)/r.width,((a[0].y+a[1].y)/2-r.top)/r.height);
+          startD=d;dragMoved=true;
+        }
+        return;
+      }
+      var dx=e.clientX-lastC.x,dy=e.clientY-lastC.y;
+      if(!dragMoved&&Math.hypot(dx,dy)<8)return;
+      dragMoved=true;
+      if(vb.w<W){vb.x-=dx*vb.w/r.width;vb.y-=dy*vb.h/r.height;clampVB();apply()}
+      lastC={x:e.clientX,y:e.clientY};ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+    });
+    function up(e){delete ptrs[e.pointerId];startD=0;if(Object.keys(ptrs).length===1){var k=Object.keys(ptrs)[0];lastC={x:ptrs[k].x,y:ptrs[k].y}}}
+    svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+    svg.addEventListener('click',function(e){if(dragMoved){e.stopPropagation();e.preventDefault();dragMoved=false}},true);
+    var zb=document.createElement('div');zb.style.cssText='display:flex;gap:8px;margin:8px 0 0;justify-content:flex-end';
+    [['＋',function(){zoomAt(1.5,.5,.5)}],['－',function(){zoomAt(1/1.5,.5,.5)}],['全体',function(){vb={x:0,y:0,w:W,h:H};apply()}]].forEach(function(z){
+      var b=document.createElement('button');b.type='button';b.className='btn sm ghost';b.style.cssText='min-height:44px;min-width:56px';b.textContent=z[0];b.addEventListener('click',z[1]);zb.appendChild(b);
+    });
+    mapBox.appendChild(zb);
     var cap=document.createElement('div');cap.className='wxsub';cap.style.margin='6px 4px 2px';
-    cap.textContent='色は距離です。緑 170km以内、黄 225kmまで、赤 それより遠い。ピンは目的地のあたり。押すとコースが開きます。(だいたいの形です)';
+    cap.textContent='色は距離です。緑 170km以内、黄 225kmまで、赤 それより遠い。ピンは目的地のあたり。パソコンは、マウスを乗せると名前が出ます。スマホは、1回タップで名前、もう1回タップでコースが開きます。2本の指で広げると拡大、ホイールや「＋」「－」でも拡大できます。(だいたいの形です)';
     mapBox.appendChild(cap);
   }
   var _rl0=renderList;renderList=function(){_rl0();if(mode==='map')build()};
@@ -1582,6 +1604,106 @@ show('home');
     if(nick)pushMine();
   }).catch(function(){});
   }catch(e){}
+})();
+
+(function(){
+  var v=document.getElementById('eki-view'),l=document.getElementById('st-list');if(!v||!l)return;
+  var w=document.getElementById('eki-all-btn');if(w&&w.parentNode&&w.parentNode!==v)v.appendChild(w.parentNode);
+  var ek=l.querySelectorAll('.sti[data-k="eki"]');
+  if(ek.length){var nh=document.createElement('div');nh.className='nearh';nh.style.padding='0 20px';nh.textContent='おすすめの道の駅';v.appendChild(nh);
+    var nl=document.createElement('div');nl.className='stlist';Array.prototype.forEach.call(ek,function(e){nl.appendChild(e)});v.appendChild(nl)}
+  var hd=document.querySelector('#v-shop .nearh');if(hd)hd.textContent='立ち寄り場所(ガソリン・お店)';
+})();
+/* === 雨宿りボタン & 地震のお知らせ === */
+(function(){
+  var css=document.createElement('style');
+  css.textContent='.alertbar{margin:12px 20px;padding:14px 16px;border-radius:14px;border:2px solid;font-size:15px;line-height:1.5}'
+   +'.alertbar b{font-size:18px;display:block;margin-bottom:4px}'
+   +'.alertbar.rain{background:#10243a;border-color:#4aa3ff;color:#e6f2ff}'
+   +'.alertbar.quake{background:#3a1010;border-color:#ff5a4a;color:#ffe9e6}'
+   +'.alertbar .ab{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}'
+   +'.alertbar .ab a{flex:1;min-width:30%;text-align:center;padding:16px 8px;min-height:60px;box-sizing:border-box;border-radius:12px;background:#4aa3ff;color:#06121f;font-weight:700;text-decoration:none;font-size:16px}'
+   +'.alertbar small{display:block;margin-top:8px;opacity:.75;font-size:12px}';
+  document.head.appendChild(css);
+  var slots=[];
+  ['v-home','v-shop'].forEach(function(id){
+    var v=document.getElementById(id);if(!v)return;
+    var box=document.createElement('div');box.className='alertslot';box.style.position=id==='v-home'?'relative':'';
+    v.insertBefore(box,v.firstChild);slots.push(box);
+  });
+  var rainEl=null,quakeEl=null;
+  function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function render(){
+    slots.forEach(function(s,i){
+      while(s.firstChild)s.removeChild(s.firstChild);
+      if(quakeEl)s.appendChild(quakeEl.cloneNode(true));
+      if(rainEl)s.appendChild(rainEl.cloneNode(true));
+    });
+  }
+  function mapUrl(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)}
+  function setRain(pct,hr){
+    if(pct==null){rainEl=null;render();return}
+    var d=mk('div','alertbar rain');
+    d.appendChild(mk('b','', '☔ 雨が近いかも('+pct+'%)'));
+    d.appendChild(mk('span','', hr+'時ごろまでに雨の確率が高めです。屋根のある場所を、いまの場所の近くで探せます。'));
+    var ab=mk('div','ab');
+    [['道の駅','道の駅'],['コンビニ','コンビニ'],['ガソリンスタンド','スタンド']].forEach(function(x){
+      var a=mk('a','',x[1]);a.href=mapUrl(x[0]);a.target='_blank';a.rel='noopener';ab.appendChild(a)});
+    d.appendChild(ab);
+    d.appendChild(mk('small','','雨の予報は目安です。路面や空を見て判断してください。'));
+    rainEl=d;render();
+  }
+  var SC={10:'1',20:'2',30:'3',40:'4',45:'5弱',50:'5強',55:'6弱',60:'6強',70:'7'};
+  function setQuake(q){
+    if(!q){quakeEl=null;render();return}
+    var d=mk('div','alertbar quake');
+    d.appendChild(mk('b','','🌐 地震がありました(最大震度'+q.sc+')'));
+    d.appendChild(mk('span','',q.time+'ごろ ・ 震源:'+q.where+(q.tsunami?' ・ 津波に注意':'')+'。まず安全な場所に止まって、周りを見てください。'));
+    d.appendChild(mk('small','','気象庁の発表をもとにした「あとから知らせる」情報です。揺れの前に知らせる緊急地震速報は、スマホ本体の警報を使ってください。'));
+    quakeEl=d;render();
+  }
+  function jst(){return new Date(Date.now()+(new Date().getTimezoneOffset()+540)*60000)}
+  function p2(n){return ('0'+n).slice(-2)}
+  function checkRain(){
+    if(!navigator.geolocation)return;
+    var go=function(){
+      navigator.geolocation.getCurrentPosition(function(p){
+        var la=Math.round(p.coords.latitude*100)/100,lo=Math.round(p.coords.longitude*100)/100;
+        var u='https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&hourly=precipitation_probability&timezone=Asia%2FTokyo&forecast_days=2';
+        fetch(u).then(function(r){return r.json()}).then(function(j){
+          var t=j.hourly.time,pr=j.hourly.precipitation_probability,n=jst();
+          var key=n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate())+'T'+p2(n.getHours())+':00';
+          var k=t.indexOf(key);if(k<0){setRain(null);return}
+          var mx=-1,at=0;for(var i=k;i<=k+3&&i<pr.length;i++){if(pr[i]!=null&&pr[i]>mx){mx=pr[i];at=i}}
+          if(mx>=60)setRain(mx,parseInt(t[at].slice(11,13),10));else setRain(null);
+        }).catch(function(){})
+      },function(){},{timeout:8000,maximumAge:600000,enableHighAccuracy:false});
+    };
+    if(navigator.permissions&&navigator.permissions.query){
+      navigator.permissions.query({name:'geolocation'}).then(function(s){if(s.state==='granted')go()}).catch(function(){})
+    }
+  }
+  function checkQuake(){
+    fetch('https://api.p2pquake.net/v2/history?codes=551&limit=10').then(function(r){return r.json()}).then(function(a){
+      var now=Date.now(),hit=null;
+      for(var i=0;i<a.length;i++){
+        var e=a[i],q=e.earthquake;if(!q||!q.time)continue;
+        var t=new Date(q.time.replace(/\//g,'-').replace(' ','T')+'+09:00').getTime();
+        if(isNaN(t)||now-t>3*3600*1000)continue;
+        var ms=q.maxScale;if(ms==null||ms<40)continue;
+        var inH=(e.points||[]).some(function(p){return p.pref==='北海道'});
+        if(!inH)continue;
+        var d=new Date(t+(new Date().getTimezoneOffset()+540)*60000);
+        hit={sc:SC[ms]||String(ms),time:d.getHours()+':'+p2(d.getMinutes()),where:(q.hypocenter&&q.hypocenter.name)||'調査中',tsunami:q.domesticTsunami&&q.domesticTsunami!=='None'&&q.domesticTsunami!=='Unknown'&&q.domesticTsunami!=='Checking'};
+        break;
+      }
+      setQuake(hit);
+    }).catch(function(){})
+  }
+  function all(){checkRain();checkQuake()}
+  all();setInterval(all,15*60000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)all()});
+  window.__alertTest={setRain:setRain,setQuake:setQuake};
 })();
 </script>
 </body></html>
