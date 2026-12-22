@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>俺の道 管理</title>
+<style>
+body{margin:0;background:#0b0e13;color:#e8ecf2;font:16px/1.6 system-ui,sans-serif;padding:16px;max-width:640px;margin:auto}
+h1{font-size:22px}h2{font-size:18px;margin:24px 0 8px}
+input{font-size:18px;padding:12px;border-radius:10px;border:1px solid #3a4352;background:#151a22;color:#fff;width:100%;box-sizing:border-box;margin:6px 0}
+button{font-size:16px;min-height:52px;padding:0 16px;border-radius:12px;border:0;background:#ffb04a;color:#1a1000;font-weight:700;margin:6px 6px 6px 0}
+button.g{background:#2a3342;color:#e8ecf2}button.d{background:#ff5a4a;color:#fff}
+.row{background:#151a22;border:1px solid #2a3342;border-radius:12px;padding:12px;margin:8px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.row small{display:block;color:#9aa6b8;font-size:13px;word-break:break-all}
+.msg{color:#ffb04a;min-height:1.5em}
+.warn{font-size:13px;color:#9aa6b8}
+</style></head><body>
+<h1>俺の道 管理画面</h1>
+<div id="lock">
+  <p id="lock-t"></p>
+  <input id="pw" type="password" autocomplete="off" placeholder="合言葉">
+  <input id="pw2" type="password" autocomplete="off" placeholder="もう一度(はじめての設定のとき)" hidden>
+  <label style="display:block;margin:6px 0;font-size:16px"><input type="checkbox" id="show1" style="width:auto;margin-right:8px;transform:scale(1.4)">文字を見えるようにする</label>
+  <button id="pw-ok" type="button">入る</button>
+  <div class="msg" id="lock-m"></div>
+</div>
+<div id="main" hidden>
+  <div class="msg" id="msg"></div>
+  <button class="g" id="reload" type="button">読み直す</button>
+  <button class="d" id="stale" type="button">古い登録をまとめて消す(6時間より前)</button>
+  <h2>いま登録されている人(peers)</h2>
+  <div id="peers"></div>
+  <h2>走った記録(rides)</h2>
+  <div id="rides"></div>
+  <h2>合言葉を変える</h2>
+  <input id="np" type="password" autocomplete="off" placeholder="新しい合言葉">
+  <label style="display:block;margin:6px 0;font-size:16px"><input type="checkbox" id="show2" style="width:auto;margin-right:8px;transform:scale(1.4)">文字を見えるようにする</label>
+  <button class="g" id="np-ok" type="button">変える</button>
+  <p class="warn">合言葉は、このパソコン(このブラウザ)だけに覚えさせています。ほかの端末では、またはじめに設定します。<br>この合言葉は「見えにくくする」ためのものです。本当の鍵ではありません。</p>
+  <button class="g" id="out" type="button">閉じる</button>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+var CFG={apiKey:"AIzaSyDPtV8gpnP3pVAq5qth7baR8jywonzNaYU",authDomain:"ore-no-michi.firebaseapp.com",databaseURL:"https://ore-no-michi-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"ore-no-michi",storageBucket:"ore-no-michi.firebasestorage.app",messagingSenderId:"649008393115",appId:"1:649008393115:web:1179f09b1bcf053bfc0f3e"};
+var KEY='ore_admin_hash_v1',db=null;
+function $(i){return document.getElementById(i)}
+function hash(s){
+  if(window.crypto&&crypto.subtle){
+    return crypto.subtle.digest('SHA-256',new TextEncoder().encode('ore-no-michi:'+s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')});
+  }
+  return Promise.reject(new Error('nocrypto'));
+}
+var saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
+$('lock-t').textContent=saved?'合言葉を入れてください。':'はじめての設定です。自分だけの合言葉を、2回入れてください。(パスワードやカード番号は、入れないでください)';
+if(!saved)$('pw2').hidden=false;
+$('pw-ok').onclick=function(){
+  var p=$('pw').value;if(p.length<4){$('lock-m').textContent='4文字以上にしてください。';return}
+  if(!saved){
+    if(p!==$('pw2').value){$('lock-m').textContent='2回が、合っていません。';return}
+    hash(p).then(function(h){try{localStorage.setItem(KEY,h)}catch(e){}saved=h;open_()}).catch(function(){$('lock-m').textContent='この端末では使えません。'});
+  }else{
+    hash(p).then(function(h){if(h===saved)open_();else $('lock-m').textContent='合言葉が、ちがいます。'}).catch(function(){$('lock-m').textContent='この端末では使えません。'});
+  }
+};
+function open_(){
+  $('lock').hidden=true;$('main').hidden=false;$('pw').value='';$('pw2').value='';
+  if(!db){try{firebase.initializeApp(CFG);db=firebase.database()}catch(e){$('msg').textContent='データベースに、つながりません。';return}}
+  load();
+}
+function when(t){if(typeof t!=='number')return '-';var m=Math.round((Date.now()-t)/60000);if(m<1)return 'いま';if(m<60)return m+'分前';return Math.floor(m/60)+'時間前'}
+function row(parent,id,title,sub,path){
+  var d=document.createElement('div');d.className='row';
+  var l=document.createElement('div');var b=document.createElement('b');b.textContent=title;var s=document.createElement('small');s.textContent=sub;l.appendChild(b);l.appendChild(s);
+  var bt=document.createElement('button');bt.className='d';bt.textContent='消す';
+  bt.onclick=function(){if(!confirm(title+' を消しますか?(元には戻せません)'))return;
+    db.ref(path+'/'+id).remove().then(function(){$('msg').textContent='消しました。相手がアプリを開いていると、また出ることがあります。';load()}).catch(function(){$('msg').textContent='消せませんでした。'})};
+  d.appendChild(l);d.appendChild(bt);parent.appendChild(d);
+}
+var lastPeers={};
+function load(){
+  $('msg').textContent='読んでいます…';
+  Promise.all([db.ref('ore/peers').once('value'),db.ref('ore/rides').once('value')]).then(function(r){
+    var p=r[0].val()||{},rd=r[1].val()||{};lastPeers=p;
+    var pe=$('peers'),re=$('rides');pe.textContent='';re.textContent='';
+    var ids=Object.keys(p).sort(function(a,b){return (p[b].t||0)-(p[a].t||0)});
+    if(!ids.length)pe.textContent='いまは、だれもいません。';
+    ids.forEach(function(id){var x=p[id]||{};
+      var st=[];if(x.run)st.push('走り中');if(x.go)st.push('走ろうぜ');
+      row(pe,id,String(x.nick||'(名前なし)'),'最後に見えた: '+when(x.t)+(st.length?' / '+st.join('・'):'')+' / '+id,'ore/peers')});
+    var rids=Object.keys(rd);
+    if(!rids.length)re.textContent='記録は、ありません。';
+    rids.forEach(function(id){var x=rd[id]||{};row(re,id,String(x.nick||'(名前なし)'),'走ったコース: '+Object.keys(x.ran||{}).length+'件 / 更新: '+when(x.updated),'ore/rides')});
+    $('msg').textContent='';
+  }).catch(function(){$('msg').textContent='読めませんでした。'});
+}
+$('reload').onclick=load;
+function tg(cb,ids){$(cb).onchange=function(){var t=this.checked?'text':'password';ids.forEach(function(i){$(i).type=t})}}
+tg('show1',['pw','pw2']);tg('show2',['np']);
+$('stale').onclick=function(){
+  var ids=Object.keys(lastPeers).filter(function(id){return Date.now()-(lastPeers[id].t||0)>6*3600000});
+  if(!ids.length){$('msg').textContent='古い登録は、ありません。';return}
+  if(!confirm(ids.length+'件を消しますか?(元には戻せません)'))return;
+  Promise.all(ids.map(function(id){return db.ref('ore/peers/'+id).remove()})).then(function(){$('msg').textContent=ids.length+'件、消しました。';load()}).catch(function(){$('msg').textContent='消せませんでした。'});
+};
+$('np-ok').onclick=function(){var n=$('np').value;if(n.length<4){$('msg').textContent='4文字以上にしてください。';return}
+  hash(n).then(function(h){try{localStorage.setItem(KEY,h)}catch(e){}saved=h;$('np').value='';$('msg').textContent='合言葉を変えました。'})};
+$('out').onclick=function(){$('main').hidden=true;$('lock').hidden=false;$('lock-t').textContent='合言葉を入れてください。';$('pw2').hidden=true};
+</script></body></html>
