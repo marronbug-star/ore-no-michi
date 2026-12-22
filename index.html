@@ -1160,7 +1160,7 @@ function renderWho(peers){
     var rr=p.presence&&p.presence.run;list.push({n:n,me:!!p.isMe,run:!!(rr&&typeof rr==='object'&&typeof rr.t==='number'&&Date.now()-rr.t<RUN_MS),rest:!!(rr&&rr.rest)});
   });
   list.sort(function(a,b){return (b.me?1:0)-(a.me?1:0)});
-  var ttl=document.getElementById('who-ttl');if(ttl)ttl.textContent='いま見ている人 '+list.length+'人';
+  var ttl=document.getElementById('who-ttl');if(ttl){ttl.textContent='いま見ている人 '+list.length+'人';ttl.style.display=list.length>1?'':'none'}
   if(!list.length){var e=document.createElement('span');e.className='wxsub';e.textContent='いまは、だれも見ていません。';box.appendChild(e);return}
   var LIM=4,shown=whoAll?list:list.slice(0,LIM);
   shown.forEach(function(x){
@@ -1703,6 +1703,43 @@ show('home');
   all();setInterval(all,15*60000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)all()});
   window.__alertTest={setRain:setRain,setQuake:setQuake};
+})();
+/* === 走ろうぜ: 友達の画面の一番上にお知らせ === */
+(function(){
+  var css=document.createElement('style');
+  css.textContent='.lonely{margin:12px 20px;padding:16px;border-radius:14px;border:2px solid #ffb04a;background:#33230d;color:#fff1dc;font-size:16px;line-height:1.5}.lonely b{display:block;font-size:19px;margin-bottom:2px}';
+  document.head.appendChild(css);
+  var v=document.getElementById('v-home');if(!v)return;
+  var slot=document.createElement('div');slot.id='lonely-slot';
+  var first=v.querySelector('.alertslot');
+  if(first&&first.nextSibling)v.insertBefore(slot,first.nextSibling);else v.insertBefore(slot,v.firstChild);
+  var base=renderGo;
+  function show(peers){
+    while(slot.firstChild)slot.removeChild(slot.firstChild);
+    var seen={};
+    (peers||[]).forEach(function(p){
+      if(p.isMe||p.kind!=='viewer'||!p.presence)return;
+      var g=p.presence.go,nm=typeof p.presence.nick==='string'?p.presence.nick.slice(0,12):'';
+      if(!g||typeof g!=='object'||!nm||typeof g.t!=='number'||Date.now()-g.t>3*3600000)return;
+      var at=Number(g.at)||g.t;
+      if(Date.now()-at>30*60000)return;
+      if(seen[nm])return;seen[nm]=1;
+      var d=document.createElement('div');d.className='lonely';
+      var b=document.createElement('b');b.textContent=nm+'さんが寂しがっています';
+      var s=document.createElement('span');s.textContent=goWhenText({at:at,t:g.t})+'、走ろうぜ!';
+      d.appendChild(b);d.appendChild(s);slot.appendChild(d);
+    });
+  }
+  renderGo=function(peers){base(peers);try{show(peers)}catch(e){}};
+  window.__lonelyTest=function(peers){show(peers)};
+})();
+/* === ホームの一番下: 管理画面へのボタン === */
+(function(){
+  var v=document.getElementById('v-home');if(!v)return;
+  var w=document.createElement('div');w.style.cssText='padding:28px 20px 40px;text-align:center';
+  var a=document.createElement('a');a.href='admin.html';a.textContent='管理画面(自分用)';
+  a.style.cssText='display:inline-block;min-height:52px;line-height:52px;padding:0 22px;border-radius:12px;border:1px solid #3a4352;color:#9aa6b8;text-decoration:none;font-size:14px';
+  w.appendChild(a);v.appendChild(w);
 })();
 </script>
 </body></html>
