@@ -384,6 +384,17 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;st
 <script>
 /* 友達に送るリンクのアドレス。公開したら、ここだけを新しいアドレスに変える。 */
 var APP_URL='https://claude.ai/artifact/P4txkd2wAmQagb1i6o5wHc';
+/* Firebase の設定値。Firebase の画面の firebaseConfig の中身を、ここに貼る。
+   apiKey と databaseURL が空のままなら、友達の機能は「準備中」のまま。 */
+var FIREBASE_CONFIG={
+  apiKey: "AIzaSyDPtV8gpnP3pVAq5qth7baR8jywonzNaYU",
+  authDomain: "ore-no-michi.firebaseapp.com",
+  databaseURL: "https://ore-no-michi-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "ore-no-michi",
+  storageBucket: "ore-no-michi.firebasestorage.app",
+  messagingSenderId: "649008393115",
+  appId: "1:649008393115:web:1179f09b1bcf053bfc0f3e"
+};
 var courses=[
  {id:'otaru',dest:'積丹岬',q:'小樽',name:'小樽・積丹コース',area:'後志エリア',km:'約230km',time:'約6時間',
   summary:'運河の街から、海沿いの道を走るコース。',
@@ -832,7 +843,7 @@ function areaName(la,lo){
   rb.addEventListener('click',function(){setTimeout(function(){
     if(!runActive())return;
     var lc=window.__lastCourse;
-    if(lc&&Date.now()-lc.t<RUN_MS)runState.course=lc.name;runState.cid=lc.id;
+    if(lc&&Date.now()-lc.t<RUN_MS){runState.course=lc.name;runState.cid=lc.id}
     saveRun();
     if(roomRef){roomRef.presence({run:runState}).catch(function(){})}
     renderRun(lastPeers);
@@ -1120,7 +1131,7 @@ function renderWho(peers){
   whoLast=peers;
   var box=document.getElementById('who-list');box.textContent='';var seen={},list=[];
   peers.forEach(function(p){
-    if(p.kind!=='viewer')return;
+    if(p.kind!=='viewer'||p.away)return;
     var n=p.presence&&typeof p.presence.nick==='string'?p.presence.nick.slice(0,12):'';
     if(!n)return;
     var key=(p.by||p.peer)+'|'+n;if(seen[key])return;seen[key]=1;
@@ -1448,16 +1459,129 @@ show('home');
 })();
 </script>
 <script>
-/* 友達に見せる機能は、準備中。中身は残して、見えないようにする。 */
+/* 友達の機能(Firebase Realtime Database)。FIREBASE_CONFIG が空なら「準備中」のまま。 */
 (function(){
-  var s=document.createElement('style');
-  s.textContent='#runbox .bbody>*:not(.prep),#gobox .bbody>*:not(.prep){display:none!important}#runbox-sum,#gobox-sum{display:none}';
-  document.head.appendChild(s);
-  ['runbox','gobox'].forEach(function(id){
-    var body=document.getElementById(id+'-body');if(!body)return;
-    var p=document.createElement('p');p.className='wxsub prep';p.textContent='この機能は準備中です。';
-    body.insertBefore(p,body.firstChild);
-  });
+  var C=window.FIREBASE_CONFIG||FIREBASE_CONFIG;
+  var FB_ON=!!(C&&C.apiKey&&C.databaseURL);
+  if(!FB_ON){
+    /* 友達に見せる機能は、準備中。中身は残して、見えないようにする。 */
+    var s=document.createElement('style');
+    s.textContent='#runbox .bbody>*:not(.prep),#gobox .bbody>*:not(.prep){display:none!important}#runbox-sum,#gobox-sum{display:none}';
+    document.head.appendChild(s);
+    ['runbox','gobox'].forEach(function(id){
+      var body=document.getElementById(id+'-body');if(!body)return;
+      var p=document.createElement('p');p.className='wxsub prep';p.textContent='この機能は準備中です。';
+      body.insertBefore(p,body.firstChild);
+    });
+    return;
+  }
+  try{
+  var OLD=2*3600000,SDK='https://www.gstatic.com/firebasejs/10.14.1/',off=0;
+  function now(){return Date.now()+off}
+  function str(v,n){return typeof v==='string'?v.slice(0,n):''}
+  function num(v){return typeof v==='number'&&isFinite(v)?v:null}
+  function r05(x){return Math.round(x*20)/20}
+  function okId(v){return typeof v==='string'&&/^[a-z0-9_-]{1,20}$/.test(v)}
+  /* この端末の番号(でたらめな文字)。名前やメールではない。 */
+  var myKey='';try{myKey=localStorage.getItem('tour_fbid_v1')||''}catch(e){}
+  if(!/^[A-Za-z0-9_-]{16,32}$/.test(myKey)){
+    var cs='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',a=new Uint8Array(20);
+    try{crypto.getRandomValues(a)}catch(e){for(var k=0;k<20;k++)a[k]=Math.floor(Math.random()*256)}
+    myKey='';for(var i=0;i<20;i++)myKey+=cs.charAt(a[i]%cs.length);
+    try{localStorage.setItem('tour_fbid_v1',myKey)}catch(e){}
+  }
+  var jn0=null;try{jn0=JSON.parse(localStorage.getItem('tour_join_v1'))}catch(e){}
+  var me={nick:nick,run:runActive()?runState:null,go:goState,join:jn0},ref=null,TS=null;
+  /* 送る中身は、ニックネーム、コース名、0.05度に丸めた位置、時刻だけ。 */
+  function cleanRun(r){
+    if(!r||typeof r!=='object'||num(r.t)===null)return null;
+    var o={t:r.t};if(r.rest)o.rest=true;
+    var c=str(r.course,40);if(c)o.course=c;
+    if(okId(r.cid))o.cid=r.cid;
+    var ar=str(r.area,20);if(ar)o.area=ar;
+    var m=typeof r.loc==='string'&&r.loc.match(/[?&]query=(-?\d+(?:\.\d+)?)%2C(-?\d+(?:\.\d+)?)$/);
+    if(m){var la=r05(+m[1]),lo=r05(+m[2]);if(Math.abs(la)<=90&&Math.abs(lo)<=180){o.la=la;o.lo=lo}}
+    return o;
+  }
+  function cleanGo(g){
+    if(!g||typeof g!=='object'||num(g.t)===null)return null;
+    return {c:okId(g.c)?g.c:'',at:num(g.at)||g.t,t:g.t};
+  }
+  function cleanJoin(j){
+    if(!j||typeof j!=='object'||num(j.t)===null)return null;
+    var to=str(j.to,20);return to?{to:to,t:j.t}:null;
+  }
+  function body(){return {nick:str(me.nick,20),on:true,t:TS,run:cleanRun(me.run),go:cleanGo(me.go),join:cleanJoin(me.join)}}
+  var room={presence:function(p){
+    try{
+      Object.keys(p||{}).forEach(function(k){if(k in me)me[k]=p[k]});
+      if(!ref)return Promise.resolve();
+      return ref.set(body());
+    }catch(e){return Promise.reject(e)}
+  }};
+  /* 届いた中身を、画面の形に直す。2時間より古いものは出さない。 */
+  function toPeers(all){
+    var out=[],t0=now();
+    Object.keys(all||{}).forEach(function(id){
+      var v=all[id];if(!v||typeof v!=='object')return;
+      if(typeof v.t!=='number'||t0-v.t>OLD)return;
+      var n=str(v.nick,12);if(!n)return;
+      var r=null,g=null,j=null;
+      if(v.run&&typeof v.run==='object'&&num(v.run.t)!==null){
+        r={t:v.run.t,rest:!!v.run.rest,course:str(v.run.course,40),cid:okId(v.run.cid)?v.run.cid:'',area:str(v.run.area,20)};
+        if(num(v.run.la)!==null&&num(v.run.lo)!==null)r.loc='https://www.google.com/maps/search/?api=1&query='+r05(v.run.la)+'%2C'+r05(v.run.lo);
+      }
+      if(v.go&&typeof v.go==='object'&&num(v.go.t)!==null)g={c:okId(v.go.c)?v.go.c:'',at:num(v.go.at)||v.go.t,t:v.go.t};
+      if(v.join&&typeof v.join==='object'&&num(v.join.t)!==null&&typeof v.join.to==='string')j={to:str(v.join.to,12),t:v.join.t};
+      var mine=id===myKey;
+      out.push({peer:id,by:id,kind:'viewer',isMe:mine,away:!mine&&v.on!==true,presence:{nick:n,run:r,go:g,join:j}});
+    });
+    return out;
+  }
+  var lastAll=null;
+  function apply(){
+    if(!lastAll)return;
+    try{lastPeers=toPeers(lastAll);renderWho(lastPeers);renderGo(lastPeers);renderRun(lastPeers)}catch(e){}
+  }
+  function load(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+  var ready=(window.firebase&&window.firebase.database)?Promise.resolve():load(SDK+'firebase-app-compat.js').then(function(){return load(SDK+'firebase-database-compat.js')});
+  if(!nick)document.getElementById('gate').hidden=false;
+  ready.then(function(){
+    var app=(firebase.apps&&firebase.apps.length)?firebase.app():firebase.initializeApp(C);
+    var db=app.database();
+    TS=firebase.database.ServerValue.TIMESTAMP;
+    ref=db.ref('ore/peers/'+myKey);
+    db.ref('.info/serverTimeOffset').on('value',function(s){off=Number(s.val())||0},function(){});
+    db.ref('.info/connected').on('value',function(s){
+      if(s.val()!==true)return;
+      ref.onDisconnect().update({on:false}).then(function(){return ref.set(body())}).catch(function(){});
+    },function(){});
+    roomRef=room;
+    document.getElementById('who-box').hidden=false;
+    db.ref('ore/peers').on('value',function(s){lastAll=s.val()||{};apply()},function(){document.getElementById('who-box').hidden=true});
+    setInterval(apply,60000);
+    /* アプリを開いている間だけ、時刻を新しくする(5分ごと)。 */
+    function beat(){if(document.visibilityState==='visible'&&ref)ref.update({on:true,t:TS}).catch(function(){})}
+    setInterval(beat,300000);
+    document.addEventListener('visibilitychange',beat);
+    /* 走った記録(みんなの記録) */
+    cloudDb={doc:function(path){return {set:function(o){
+      try{
+        var src=o&&o.ran&&typeof o.ran==='object'?o.ran:{},r={};
+        Object.keys(src).forEach(function(k){if(okId(k)&&courses.some(function(c){return c.id===k})&&/^\d{4}-\d{2}-\d{2}$/.test(String(src[k])))r[k]=String(src[k])});
+        return db.ref('ore/'+path).set({nick:str(o.nick,20),ran:r,updated:TS});
+      }catch(e){return Promise.reject(e)}
+    }}}};
+    myId=myKey;
+    document.getElementById('share-box').hidden=false;
+    document.getElementById('ran-note').textContent='ニックネームを登録すると、友達と共有されます。';
+    db.ref('ore/rides').on('value',function(s){
+      var v=s.val()||{};
+      try{renderShare(Object.keys(v).filter(function(id){return v[id]&&typeof v[id]==='object'}).map(function(id){return {id:id,data:function(){return v[id]}}}))}catch(e){}
+    },function(){setMsg('共有の一覧を読めませんでした。')});
+    if(nick)pushMine();
+  }).catch(function(){});
+  }catch(e){}
 })();
 </script>
 </body></html>
