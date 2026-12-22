@@ -850,7 +850,7 @@ function areaName(la,lo){
     if(!navigator.geolocation)return;
     try{navigator.geolocation.getCurrentPosition(function(p){
       if(!runActive())return;
-      var la=Math.round(p.coords.latitude*20)/20,lo=Math.round(p.coords.longitude*20)/20;
+      var la=Math.round(p.coords.latitude*1000)/1000,lo=Math.round(p.coords.longitude*1000)/1000;
       runState.area=areaName(p.coords.latitude,p.coords.longitude);
       runState.loc='https://www.google.com/maps/search/?api=1&query='+la+'%2C'+lo;
       saveRun();
@@ -916,7 +916,7 @@ function areaName(la,lo){
   if(!runActive()||document.hidden||!navigator.geolocation||!runState.loc)return;
   try{navigator.geolocation.getCurrentPosition(function(p){
    if(!runActive())return;
-   var la=Math.round(p.coords.latitude*20)/20,lo=Math.round(p.coords.longitude*20)/20;
+   var la=Math.round(p.coords.latitude*1000)/1000,lo=Math.round(p.coords.longitude*1000)/1000;
    try{var _dl=WXP[runState.cid],_dp=_dl&&_dl[_dl.length-1];if(_dp){var _dy=(_dp[1]-p.coords.latitude)*111,_dx=(_dp[2]-p.coords.longitude)*111*Math.cos(p.coords.latitude*Math.PI/180);window.__near=Math.sqrt(_dx*_dx+_dy*_dy)<30}else window.__near=false}catch(e){window.__near=false}
    var ar=areaName(p.coords.latitude,p.coords.longitude),lk='https://www.google.com/maps/search/?api=1&query='+la+'%2C'+lo;
    if(ar===runState.area&&lk===runState.loc)return;
@@ -1480,7 +1480,7 @@ show('home');
   function now(){return Date.now()+off}
   function str(v,n){return typeof v==='string'?v.slice(0,n):''}
   function num(v){return typeof v==='number'&&isFinite(v)?v:null}
-  function r05(x){return Math.round(x*20)/20}
+  function r05(x){return Math.round(x*1000)/1000}
   function okId(v){return typeof v==='string'&&/^[a-z0-9_-]{1,20}$/.test(v)}
   /* この端末の番号(でたらめな文字)。名前やメールではない。 */
   var myKey='';try{myKey=localStorage.getItem('tour_fbid_v1')||''}catch(e){}
@@ -1492,7 +1492,7 @@ show('home');
   }
   var jn0=null;try{jn0=JSON.parse(localStorage.getItem('tour_join_v1'))}catch(e){}
   var me={nick:nick,run:runActive()?runState:null,go:goState,join:jn0},ref=null,TS=null;
-  /* 送る中身は、ニックネーム、コース名、0.05度に丸めた位置、時刻だけ。 */
+  /* 送る中身は、ニックネーム、コース名、0.001度(約100m)に丸めた位置、時刻だけ。 */
   function cleanRun(r){
     if(!r||typeof r!=='object'||num(r.t)===null)return null;
     var o={t:r.t};if(r.rest)o.rest=true;
