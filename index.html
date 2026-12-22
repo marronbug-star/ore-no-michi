@@ -902,7 +902,7 @@ function areaName(la,lo){
     var sx=X(141.35),sy=Y(43.06);
     var st=el('text',{x:sx,y:sy+4,'text-anchor':'middle','font-size':'18',fill:'#9aa3b2'},svg);st.textContent='★';
     var st2=el('text',{x:sx,y:sy+22,'text-anchor':'middle','font-size':'12',fill:'#9aa3b2'},svg);st2.textContent='札幌';
-    var items=[],vb={x:0,y:0,w:W,h:H};
+    var items=[],vb={x:0,y:0,w:W,h:H};window.__mapItems=items;
     var sel=null;svg.addEventListener('click',function(){if(sel){sel._t.setAttribute('display','none');sel=null}});
     var cols=['','#3ddc97','#ffc23d','#ff4d5e'],n=0,used=[];
     courses.filter(function(c){return kmNum(c)<=maxKm}).forEach(function(c){
@@ -913,7 +913,7 @@ function areaName(la,lo){
       var ch=el('circle',{cx:x,cy:y,r:'16',fill:'transparent'},g);
       var cv=el('circle',{cx:x,cy:y,r:'7',fill:cols[tierOf(c)]||'#ff5a1f',stroke:'#0b0e13','stroke-width':'2'},g);
       var left=x>330,t=el('text',{x:left?x-11:x+11,y:y+4,'text-anchor':left?'end':'start','font-size':'13','font-weight':'700',fill:'#e8ecf2',stroke:'#0b0e13','stroke-width':'3','paint-order':'stroke',display:'none','pointer-events':'none'},g);
-      t.textContent=String(c.name).replace(/コース$/,'').slice(0,9);n++;items.push({ch:ch,cv:cv,t:t,x:x,left:left});
+      t.textContent=String(c.name).replace(/コース$/,'').slice(0,9);n++;items.push({ch:ch,cv:cv,t:t,x:x,left:left,id:c.id,g:g,col:cv.getAttribute('fill')});
       (function(g,t,id){
         var ptype='mouse';
         g.addEventListener('pointerdown',function(e){ptype=e.pointerType||'mouse'});
@@ -988,6 +988,51 @@ function areaName(la,lo){
     var cap=document.createElement('div');cap.className='wxsub';cap.style.margin='6px 4px 2px';
     cap.textContent='色は距離です。緑 170km以内、黄 225kmまで、赤 それより遠い。ピンは目的地のあたり。パソコンは、マウスを乗せると名前が出ます。スマホは、1回タップで名前、もう1回タップでコースが開きます。2本の指で広げると拡大、ホイールや「＋」「－」でも拡大できます。(だいたいの形です)';
     mapBox.appendChild(cap);
+    mapBox.style.position='relative';
+    var rb=document.createElement('button');rb.type='button';rb.className='btn sm';rb.textContent='🎲 ルーレット';
+    rb.style.cssText='position:absolute;top:12px;right:12px;z-index:5;min-height:48px;padding:0 14px;box-shadow:0 2px 10px rgba(0,0,0,.6)';
+    rb.addEventListener('click',function(e){e.stopPropagation();runAuto()});
+    mapBox.appendChild(rb);
+    var strip=document.createElement('div');strip.style.cssText='display:none;margin:10px 4px 2px;padding:12px;border:2px solid #ffb04a;border-radius:12px;background:#33230d;color:#fff1dc;font-size:16px';
+    mapBox.appendChild(strip);
+    var SPIN=['#ff2d2d','#ff9a1f','#ffe81f','#2de24a','#1fc8ff','#3d5bff','#c03dff'],si=0,fx=[];
+    function clearFx(){if(window.__rbT){clearInterval(window.__rbT);window.__rbT=null}fx.forEach(function(n){if(n.parentNode)n.parentNode.removeChild(n)});fx=[];strip.style.background='#33230d';strip.style.color='#fff1dc'}
+    function resetPins(){clearFx();var k=vb.w/W;items.forEach(function(it){it.cv.setAttribute('fill',it.col);it.cv.setAttribute('r',7*k);it.cv.setAttribute('stroke','#0b0e13');it.g.setAttribute('opacity','1');it.t.setAttribute('display','none')})}
+    window.__spinHook=function(c,final,start){
+      if(!document.body.contains(svg))return;
+      var k=vb.w/W;resetPins();strip.style.display='none';
+      var it=null;items.forEach(function(x){if(x.id===c.id)it=x});
+      if(start)return;
+      if(!it)return;
+      it.g.parentNode.appendChild(it.g);
+      if(!final){it.cv.setAttribute('fill',SPIN[(si++)%SPIN.length]);it.cv.setAttribute('r',13*k);it.cv.setAttribute('stroke','#ffffff');return}
+      items.forEach(function(x){if(x!==it)x.g.setAttribute('opacity','.25')});
+      it.cv.setAttribute('r',18*k);it.cv.setAttribute('stroke','#ffffff');it.t.setAttribute('display','inline');
+      var cx=parseFloat(it.cv.getAttribute('cx')),cy=parseFloat(it.cv.getAttribute('cy'));
+      var h=0;window.__rbT=setInterval(function(){h=(h+14)%360;if(!document.body.contains(svg)){clearFx();return}it.cv.setAttribute('fill','hsl('+h+',100%,55%)');it.cv.setAttribute('stroke','hsl('+((h+180)%360)+',100%,70%)');strip.style.background='linear-gradient(90deg,hsl('+h+',90%,28%),hsl('+((h+120)%360)+',90%,28%),hsl('+((h+240)%360)+',90%,28%))';strip.style.color='#fff'},50);
+      for(var q=0;q<3;q++){(function(q){var ring=document.createElementNS('http://www.w3.org/2000/svg','circle');ring.setAttribute('cx',cx);ring.setAttribute('cy',cy);ring.setAttribute('fill','none');ring.setAttribute('stroke-width',3*k);ring.setAttribute('stroke',SPIN[(q*2)%7]);
+        [['r',(10*k)+';'+(70*k)],['opacity','1;0'],].forEach(function(a){var an=document.createElementNS('http://www.w3.org/2000/svg','animate');an.setAttribute('attributeName',a[0]);an.setAttribute('values',a[1]);an.setAttribute('dur','1.4s');an.setAttribute('begin',(q*0.45)+'s');an.setAttribute('repeatCount','indefinite');ring.appendChild(an)});
+        svg.insertBefore(ring,it.g);fx.push(ring)})(q)}
+      (function(){
+        if(!document.getElementById('atari-css')){var st=document.createElement('style');st.id='atari-css';
+          st.textContent='@keyframes atariRb{0%{background-position:0 50%}100%{background-position:300% 50%}}@keyframes atariPop{0%{transform:scale(.2) rotate(-8deg);opacity:0}35%{transform:scale(1.25) rotate(4deg);opacity:1}55%{transform:scale(.95) rotate(-3deg)}75%{transform:scale(1.1) rotate(2deg)}100%{transform:scale(1) rotate(0)}}@keyframes atariFlash{0%,100%{opacity:0}20%,60%{opacity:.55}40%,80%{opacity:.15}}@keyframes atariShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-4px,3px)}50%{transform:translate(4px,-3px)}75%{transform:translate(-3px,-2px)}}';
+          document.head.appendChild(st)}
+        var ov=document.createElement('div');ov.style.cssText='position:absolute;inset:0;z-index:6;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:14px';
+        var fl=document.createElement('div');fl.style.cssText='position:absolute;inset:0;background:linear-gradient(90deg,#ff2d2d,#ff9a1f,#ffe81f,#2de24a,#1fc8ff,#3d5bff,#c03dff,#ff2d2d);background-size:300% 100%;animation:atariRb .6s linear infinite,atariFlash 2.4s ease-out 1 forwards;opacity:0';
+        var tx=document.createElement('div');tx.textContent='大当たり!!';
+        tx.style.cssText='position:relative;font-size:56px;font-weight:900;letter-spacing:.06em;white-space:nowrap;background:linear-gradient(90deg,#ff2d2d,#ff9a1f,#ffe81f,#2de24a,#1fc8ff,#3d5bff,#c03dff,#ff2d2d);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:3px #fff;paint-order:stroke fill;filter:drop-shadow(0 0 12px #fff) drop-shadow(0 0 24px #ffe81f);animation:atariPop .9s ease-out 1,atariRb .8s linear infinite';
+        ov.appendChild(fl);ov.appendChild(tx);mapBox.appendChild(ov);fx.push(ov);
+        svg.style.animation='atariShake .12s linear 8';
+        setTimeout(function(){svg.style.animation=''},1100);
+        setTimeout(function(){if(tx.parentNode){tx.style.transition='opacity .8s';tx.style.opacity='0'}},3200);
+        try{if(navigator.vibrate)navigator.vibrate([120,60,120,60,240])}catch(e){}
+      })();
+      var conf=[];for(var m=0;m<36;m++){var cc=document.createElementNS('http://www.w3.org/2000/svg','circle');cc.setAttribute('r',(2.5+Math.random()*2.5)*k);cc.setAttribute('fill',SPIN[m%7]);cc.setAttribute('cx',cx);cc.setAttribute('cy',cy);svg.appendChild(cc);fx.push(cc);var an=Math.random()*6.283,sp=(50+Math.random()*110)*k;conf.push({e:cc,dx:Math.cos(an)*sp,dy:Math.sin(an)*sp})}
+      var t0=Date.now();(function fl(){var u=(Date.now()-t0)/1400;if(u>=1||!document.body.contains(svg)){conf.forEach(function(c){if(c.e.parentNode)c.e.parentNode.removeChild(c.e)});return}conf.forEach(function(c){c.e.setAttribute('cx',cx+c.dx*u);c.e.setAttribute('cy',cy+c.dy*u+90*k*u*u);c.e.setAttribute('opacity',1-u)});requestAnimationFrame(fl)})();
+      strip.textContent='';var bb=document.createElement('b');bb.textContent=c.name+'(約'+kmNum(c)+'km)';strip.appendChild(bb);
+      var go=document.createElement('button');go.type='button';go.className='btn sm';go.style.cssText='display:block;margin-top:8px;min-height:48px;width:100%';go.textContent='このコースを見る';
+      go.addEventListener('click',function(){openCourse(c.id)});strip.appendChild(go);strip.style.display='block';
+    };
   }
   var _rl0=renderList;renderList=function(){_rl0();if(mode==='map')build()};
   setMode('list');
@@ -1258,12 +1303,12 @@ function runAuto(){
   if(!fresh.length){hist=hist.filter(function(id){return !pool.some(function(c){return c.id===id})});fresh=pool}
   var win=fresh[Math.floor(Math.random()*fresh.length)];
   hist.push(win.id);saveHist();
-  spinning=true;btn.disabled=true;res.innerHTML='';rl.className='roul spin';
+  spinning=true;btn.disabled=true;res.innerHTML='';rl.className='roul spin';try{if(window.__spinHook)__spinHook(win,false,true)}catch(e){}
   var steps=22,i=0;
   (function tick(){
-    if(i>=steps){rl.className='roul';rl.textContent=win.name;res.innerHTML=cardHtml(win);btn.textContent='もう一度まわす';btn.disabled=false;spinning=false;return}
+    if(i>=steps){rl.className='roul';rl.textContent=win.name;res.innerHTML=cardHtml(win);btn.textContent='もう一度まわす';btn.disabled=false;spinning=false;try{if(window.__snd)__snd.win()}catch(e){}try{if(window.__spinHook)__spinHook(win,true)}catch(e){}return}
     var c=(i===steps-1)?win:pool[Math.floor(Math.random()*pool.length)];
-    rl.textContent=c.name;i++;
+    rl.textContent=c.name;i++;try{if(window.__snd)__snd.tick(i)}catch(e){}try{if(window.__spinHook)__spinHook(c,false)}catch(e){}
     setTimeout(tick,60+i*i*0.9);
   })();
 }
@@ -1740,6 +1785,66 @@ show('home');
   var a=document.createElement('a');a.href='admin.html';a.textContent='管理画面(自分用)';
   a.style.cssText='display:inline-block;min-height:52px;line-height:52px;padding:0 22px;border-radius:12px;border:1px solid #3a4352;color:#9aa6b8;text-decoration:none;font-size:14px';
   w.appendChild(a);v.appendChild(w);
+})();
+/* === 地図の近くにも、距離のつまみ(おまかせコースのつまみと連動) === */
+(function(){
+  var main=document.getElementById('km-max'),cl=document.getElementById('course-list');if(!main||!cl)return;
+  var map=cl.previousElementSibling,tabs=map&&map.previousElementSibling;if(!tabs||!tabs.parentNode)return;
+  var box=document.createElement('div');box.className='kmsel';box.style.margin='0 0 12px';
+  var lab=document.createElement('label');lab.setAttribute('for','km-max2');lab.appendChild(document.createTextNode('往復の距離 '));
+  var b=document.createElement('b');b.id='km-val2';b.textContent=main.value;lab.appendChild(b);lab.appendChild(document.createTextNode('km まで'));
+  var r=document.createElement('input');r.type='range';r.id='km-max2';r.min=main.min;r.max=main.max;r.step=main.step;r.value=main.value;
+  var sc=document.createElement('div');sc.className='kmscale';
+  [main.min,main.max+'km'].forEach(function(t){var s=document.createElement('span');s.textContent=t;sc.appendChild(s)});
+  box.appendChild(lab);box.appendChild(r);box.appendChild(sc);
+  tabs.parentNode.insertBefore(box,tabs);
+  r.addEventListener('input',function(){b.textContent=r.value;main.value=r.value;main.dispatchEvent(new Event('input'))});
+  main.addEventListener('input',function(){r.value=main.value;b.textContent=main.value});
+})();
+/* === おまかせコースを、一覧と地図の下へ移す === */
+(function(){
+  var t=document.getElementById('auto-title'),cl=document.getElementById('course-list'),sec=document.getElementById('v-courses')||(cl&&cl.closest('section'));
+  if(!t||!cl||!sec)return;
+  var ids=[t,t.nextElementSibling,document.getElementById('km-max').closest('.kmsel'),document.getElementById('roul'),document.getElementById('auto-btn').parentNode,document.getElementById('auto-result')];
+  var sub=ids[1];if(!sub||!sub.classList.contains('auto-sub'))return;
+  ids.forEach(function(e){if(e)sec.appendChild(e)});
+  t.style.marginTop='40px';
+})();
+/* === 音(ポチ・カラカラ・ファンファーレ)。音源ファイルは使わず、その場で作る === */
+(function(){
+  var AC=null,KEY='ore_snd_v1',on=true;
+  try{on=localStorage.getItem(KEY)!=='0'}catch(e){}
+  function ctx(){
+    if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}
+    if(AC&&AC.state==='suspended'){try{AC.resume()}catch(e){}}
+    return AC;
+  }
+  function tone(f,d,type,v,at,f2){
+    var c=ctx();if(!c||!on)return;
+    var t=c.currentTime+(at||0),o=c.createOscillator(),g=c.createGain();
+    o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v||.15,t+.005);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02);
+  }
+  window.__snd={
+    pop:function(){tone(740,.07,'sine',.16,0,1100)},
+    tick:function(i){tone(1400+(i%4)*120,.03,'square',.07)},
+    win:function(){
+      [523,659,784,1047].forEach(function(f,k){tone(f,.22,'triangle',.2,k*.11)});
+      [523,659,784,1047,1319].forEach(function(f){tone(f,.9,'sine',.1,.5)});
+      for(var k=0;k<8;k++)tone(1800+k*160,.08,'square',.05,.55+k*.07);
+    }
+  };
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest?e.target.closest('button,a,.btn,[data-go]'):null;
+    if(!t||t.id==='snd-toggle')return;
+    ctx();if(on)window.__snd.pop();
+  },true);
+  var b=document.createElement('button');b.type='button';b.id='snd-toggle';b.setAttribute('aria-label','音のオンオフ');
+  b.style.cssText='position:fixed;top:10px;right:10px;z-index:60;width:48px;height:48px;border-radius:50%;border:1px solid #3a4352;background:rgba(11,14,19,.8);color:#fff;font-size:22px;line-height:1;padding:0';
+  function paint(){b.textContent=on?'🔊':'🔇'}
+  b.addEventListener('click',function(){on=!on;try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}paint();if(on){ctx();window.__snd.pop()}});
+  paint();document.body.appendChild(b);
 })();
 </script>
 </body></html>
