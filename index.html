@@ -2311,7 +2311,8 @@ show('home');
     db.ref('.info/serverTimeOffset').on('value',function(s){off=Number(s.val())||0},function(){});
     db.ref('.info/connected').on('value',function(s){
       if(s.val()!==true||!ref)return;
-      ref.onDisconnect().update({on:false}).then(function(){return ref.set(body())}).catch(function(){});
+      /* 先に登録する。登録がないうちに予約すると、ルールに断られて登録も止まる。 */
+      var r1=ref;r1.set(body()).then(function(){if(ref===r1)return r1.onDisconnect().update({on:false})}).catch(function(){});
     },function(){});
     roomRef=room;
     document.getElementById('who-box').hidden=false;
