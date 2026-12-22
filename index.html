@@ -1610,8 +1610,7 @@ show('home');
   var v=document.getElementById('eki-view'),l=document.getElementById('st-list');if(!v||!l)return;
   var w=document.getElementById('eki-all-btn');if(w&&w.parentNode&&w.parentNode!==v)v.appendChild(w.parentNode);
   var ek=l.querySelectorAll('.sti[data-k="eki"]');
-  if(ek.length){var nh=document.createElement('div');nh.className='nearh';nh.style.padding='0 20px';nh.textContent='おすすめの道の駅';v.appendChild(nh);
-    var nl=document.createElement('div');nl.className='stlist';Array.prototype.forEach.call(ek,function(e){nl.appendChild(e)});v.appendChild(nl)}
+  Array.prototype.forEach.call(ek,function(e){if(e.parentNode)e.parentNode.removeChild(e)});
   var hd=document.querySelector('#v-shop .nearh');if(hd)hd.textContent='立ち寄り場所(ガソリン・お店)';
 })();
 /* === 雨宿りボタン & 地震のお知らせ === */
