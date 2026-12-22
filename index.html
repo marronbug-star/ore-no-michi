@@ -334,7 +334,7 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;st
 
 <script>
 /* 友達に送るリンクのアドレス。公開したら、ここだけを新しいアドレスに変える。 */
-var APP_URL='https://claude.ai/artifact/P4txkd2wAmQagb1i6o5wHc';
+var APP_URL='https://marronbug-star.github.io/ore-no-michi/';
 /* Firebase の設定値。Firebase の画面の firebaseConfig の中身を、ここに貼る。
    apiKey と databaseURL が空のままなら、友達の機能は「準備中」のまま。 */
 var FIREBASE_CONFIG={
@@ -700,13 +700,7 @@ function renderMemos(){
   [q,yes,no,rb].forEach(function(x){w.appendChild(x)});
   ul.parentNode.insertBefore(w,ul.nextSibling);
 })();
-(function(){
-  var hw=document.getElementById('hwx');if(!hw||document.getElementById('app-send'))return;
-  var d=mk('div','');d.id='app-send';d.style.cssText='margin:14px 20px 24px';
-  var a=mk('a','btn','LINEで、このアプリを友達に送る');a.id='app-line';a.target='_blank';a.rel='noopener';a.style.cssText='display:block;text-align:center';
-  a.href='https://line.me/R/msg/text/?'+encodeURIComponent('俺の道: 北海道をバイクで走るアプリ。\n'+APP_URL);
-  d.appendChild(a);hw.parentNode.insertBefore(d,hw.nextSibling);
-})();
+/* 「LINEでこのアプリを友達に送る」は 管理画面へ移した */
 function wxColor(s){s=String(s||'');if(/雨|雪|みぞれ|雷/.test(s))return '#5cc8ff';var m=s.search(/晴|曇|くもり/);if(m<0)return '';return s.charAt(m)==='晴'?'#ff9f1c':'#9aa3b2'}
 function tcol(v){return isNaN(v)?'':v<0?'#5cc8ff':'#ff9f1c'}
 function windCol(v){return isNaN(v)?'#9aa3b2':v>=15?'#ff4d5e':v>=10?'#ff8c42':v>=5?'#ffc23d':'#3ddc97'}
@@ -775,7 +769,7 @@ listWx();
   var btn=document.createElement('button');btn.type='button';btn.id='eki-all-btn';btn.className='btn';btn.style.width='100%';
   var total=0;Object.keys(ALL).forEach(function(k){total+=ALL[k].length});
   btn.textContent='道の駅を、全道ぜんぶ見る('+total+'駅)';btn.setAttribute('aria-expanded','false');
-  var panel=document.createElement('div');panel.hidden=true;panel.style.cssText='margin-top:10px';
+  var panel=document.createElement('div');panel.hidden=false;btn.style.display='none';panel.style.cssText='margin-top:10px';
   var inp=document.createElement('input');inp.type='search';inp.placeholder='名前や町で、しぼる';inp.style.cssText='width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid #2a3140;background:#11151c;color:#e8ecf2;font-size:15px;margin-bottom:8px';
   inp.style.display='none';panel.appendChild(inp);
   var rows=[],heads=[];var TW={"三笠市":[43.24,141.87],"芦別市":[43.52,142.19],"喜茂別町":[42.8,140.98],"岩内町":[42.98,140.52],"北竜町":[43.72,141.87],"新ひだか町":[42.34,142.37],"島牧村":[42.7,140.08],"奈井江町":[43.4,141.87],"神恵内村":[43.17,140.47],"長沼町":[43.0,141.67],"日高町":[42.55,142.07],"壮瞥町":[42.55,140.93],"ニセコ町":[42.8,140.68],"新冠町":[42.35,142.47],"雨竜町":[43.7,141.9],"室蘭市":[42.32,140.98],"余市町":[43.19,140.79],"歌志内市":[43.48,142.05],"黒松内町":[42.67,140.3],"滝川市":[43.57,141.9],"浦臼町":[43.45,141.8],"伊達市":[42.47,140.87],"深川市":[43.72,142.05],"留寿都村":[42.76,140.84],"蘭越町":[42.81,140.52],"豊浦町":[42.58,140.72],"むかわ町":[42.58,141.93],"千歳市":[42.82,141.65],"恵庭市":[42.88,141.57],"真狩村":[42.78,140.8],"秩父別町":[43.78,141.92],"洞爺湖町":[42.58,140.8],"京極町":[42.87,140.92],"寿都町":[42.8,140.23],"苫小牧市":[42.63,141.6],"新篠津村":[43.21,141.5],"夕張市":[43.06,141.97],"赤井川村":[43.09,140.84],"当別町":[43.22,141.52],"石狩市":[43.17,141.32],"安平町":[42.88,141.8],"月形町":[43.33,141.65],"古平町":[43.27,140.57],"江差町":[41.87,140.13],"厚沢部町":[41.93,140.23],"せたな町":[42.35,139.95],"森町":[42.1,140.58],"乙部町":[41.95,140.12],"上ノ国町":[41.8,140.1],"知内町":[41.52,140.47],"福島町":[41.48,140.25],"函館市":[41.77,140.73],"松前町":[41.43,140.11],"木古内町":[41.68,140.43],"鹿部町":[41.97,140.98],"七飯町":[41.88,140.69],"南富良野町":[43.23,142.46],"美深町":[44.47,142.33],"遠別町":[44.72,141.78],"音威子府村":[44.73,142.27],"小平町":[44.02,141.65],"枝幸町":[44.94,142.58],"中頓別町":[44.98,142.28],"当麻町":[43.83,142.48],"羽幌町":[44.36,141.7],"猿払村":[45.33,142.12],"幌加内町":[44.02,142.43],"旭川市":[43.77,142.37],"占冠村":[43.0,142.4],"中川町":[44.81,142.08],"天塩町":[44.88,141.73],"東川町":[43.7,142.52],"剣淵町":[44.1,142.38],"苫前町":[44.32,141.65],"美瑛町":[43.59,142.47],"初山別村":[44.55,141.8],"名寄市":[44.35,142.47],"稚内市":[45.42,141.67],"浜頓別町":[45.1,142.36],"留萌市":[43.93,141.63],"士別市":[44.18,142.4],"湧別町":[44.2,143.55],"遠軽町":[44.03,143.53],"紋別市":[44.35,143.35],"北見市":[43.8,143.89],"興部町":[44.47,143.1],"滝上町":[44.12,143.08],"佐呂間町":[44.02,143.83],"雄武町":[44.58,142.96],"西興部村":[44.35,142.93],"小清水町":[43.85,144.45],"美幌町":[43.83,144.1],"大空町":[43.91,144.15],"津別町":[43.68,144.02],"斜里町":[43.91,144.67],"清里町":[43.83,144.72],"網走市":[44.02,144.27],"幕別町":[42.9,143.33],"音更町":[43.0,143.17],"中札内村":[42.69,143.15],"士幌町":[43.17,143.23],"更別村":[42.59,143.18],"陸別町":[43.47,143.73],"大樹町":[42.5,143.16],"鹿追町":[43.1,143.08],"足寄町":[43.25,143.55],"本別町":[43.12,143.62],"浦幌町":[42.81,143.67],"上士幌町":[43.25,143.3],"白糠町":[43.05,144.08],"弟子屈町":[43.49,144.46],"厚岸町":[43.05,144.85],"釧路市":[42.98,144.38],"根室市":[43.33,145.58],"羅臼町":[44.02,145.18],"別海町":[43.39,145.12]},OV={"石狩「あいろーど厚田」":[43.34,141.43],"なとわ・えさん":[41.8,141.17],"縄文ロマン 南かやべ":[41.93,140.98],"びえい「白金ビルケ」":[43.46,142.62],"おんねゆ温泉":[43.75,143.52],"ぐるっとパノラマ美幌峠":[43.66,144.13],"ノンキーランド ひがしもこと":[43.78,144.3],"うとろ・シリエトク":[44.07,144.99],"忠類":[42.62,143.28],"ガーデンスパ十勝川温泉":[43.05,143.31],"阿寒丹頂の里":[43.12,144.12],"おだいとう":[43.58,145.28]};function co(n,t){return OV[n]||TW[t]||null}
@@ -798,8 +792,8 @@ listWx();
     rows.forEach(function(r){r.a.style.display=((!reg||r.k===reg)&&(!v||r.s.indexOf(v)>=0))?'flex':'none'});
     heads.forEach(function(g){var any=g.items.some(function(r){return r.a.style.display!=='none'});g.h.style.display=(any&&!byDist)?'':'none'});
   });
-  btn.addEventListener('click',function(){var o=panel.hidden;panel.hidden=!o;btn.setAttribute('aria-expanded',o?'true':'false');btn.textContent=o?'道の駅を、とじる':'道の駅を、全道ぜんぶ見る('+total+'駅)'});
-  var here=null,byDist=false,sb=document.createElement('button');sb.type='button';sb.className='btn sm ghost';sb.textContent='近い順に並べる';sb.style.cssText='margin-bottom:8px';sb.hidden=true;
+  btn.addEventListener('click',function(){panel.hidden=false;btn.setAttribute('aria-expanded','true');btn.style.display='none'});
+  var here=null,byDist=false,sb=document.createElement('button');sb.type='button';sb.className='btn sm ghost';sb.textContent='近い順に並べる';sb.style.cssText='margin-bottom:8px';sb.hidden=false;
   var msg=document.createElement('div');msg.style.cssText='font-size:12px;color:#9aa3b2;margin-bottom:8px';
   panel.insertBefore(sb,inp.nextSibling);panel.insertBefore(msg,sb);
   var reg='',chipBox=document.createElement('div');chipBox.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px';var chipBtns=[];
@@ -823,7 +817,7 @@ listWx();
     msg.textContent='現在地を調べています…';
     navigator.geolocation.getCurrentPosition(function(p){here={la:p.coords.latitude,lo:p.coords.longitude};showD();sb.hidden=false;msg.textContent='現在地から、道のりの目安です(まっすぐの距離の約1.3倍)。町の中心からの、おおよその値です。';if(byDist)layout()},function(){msg.textContent='現在地が取れません。下の町を押すと、そこからの距離が出ます。';mp(msg.parentNode,function(la,lo){here={la:la,lo:lo};showD();sb.hidden=false;msg.textContent='選んだ町からの、道のりの目安です(まっすぐの距離の約1.3倍)。';if(byDist)layout()},msg)},{enableHighAccuracy:false,timeout:8000,maximumAge:300000});
   }
-  sb.addEventListener('click',function(){byDist=!byDist;sb.textContent=byDist?'地域ごとに戻す':'近い順に並べる';layout()});
+  sb.addEventListener('click',function(){if(!here){locate();return}byDist=!byDist;sb.textContent=byDist?'地域ごとに戻す':'近い順に並べる';layout()});
   btn.addEventListener('click',function(){if(!panel.hidden&&!here)locate()});
   wrap.appendChild(btn);wrap.appendChild(panel);list.parentNode.insertBefore(wrap,list);
 })();
@@ -1004,9 +998,10 @@ function areaName(la,lo){
       var k=vb.w/W;svg.setAttribute('viewBox',vb.x+' '+vb.y+' '+vb.w+' '+vb.h);
       items.forEach(function(it){
         it.ch.setAttribute('r',16*k);it.cv.setAttribute('r',7*k);it.cv.setAttribute('stroke-width',2*k);
-        it.t.setAttribute('font-size',13*k);it.t.setAttribute('stroke-width',3*k);
-        it.t.setAttribute('x',parseFloat(it.cv.getAttribute('cx'))+(it.left?-11:11)*k);
-        it.t.setAttribute('y',parseFloat(it.cv.getAttribute('cy'))+4*k);
+        var bg=(window.__bigIt===it)?3:1;
+        it.t.setAttribute('font-size',13*k*bg);it.t.setAttribute('stroke-width',3*k*(bg>1?2:1));
+        it.t.setAttribute('x',parseFloat(it.cv.getAttribute('cx'))+(it.left?-1:1)*(bg>1?26:11)*k);
+        it.t.setAttribute('y',parseFloat(it.cv.getAttribute('cy'))+4*k*bg);
       });
     }
     function clampVB(){
@@ -1070,7 +1065,7 @@ function areaName(la,lo){
     var SPIN=['#ff2d2d','#ff9a1f','#ffe81f','#2de24a','#1fc8ff','#3d5bff','#c03dff'],si=0,fx=[];
     function clearFx(){if(window.__olT){clearInterval(window.__olT);window.__olT=null}if(window.__rbT){clearInterval(window.__rbT);window.__rbT=null}fx.forEach(function(n){if(n.parentNode)n.parentNode.removeChild(n)});fx=[];strip.style.background='#33230d';strip.style.color='#fff1dc'}
     function resetPinsKeep(it){var kk=vb.w/W;it.cv.setAttribute('r',13*kk)}
-    function resetPins(){clearFx();var k=vb.w/W;items.forEach(function(it){it.cv.setAttribute('fill',it.col);it.cv.setAttribute('r',7*k);it.cv.setAttribute('stroke','#0b0e13');it.g.setAttribute('opacity','1');it.t.setAttribute('display','none')})}
+    function resetPins(){window.__bigIt=null;clearFx();var k=vb.w/W;items.forEach(function(it){it.cv.setAttribute('fill',it.col);it.cv.setAttribute('r',7*k);it.cv.setAttribute('stroke','#0b0e13');it.g.setAttribute('opacity','1');it.t.setAttribute('display','none')})}
     var zoomSave=null;
 
     /* キャラ(コードで描く): 手描きの似顔絵の特徴 = ツンツン短髪・頭上のサングラス・太い眉・眠そうな目・広い鼻・への字口・大きい耳。ひげなし。くわえタバコ */
@@ -1557,7 +1552,7 @@ function areaName(la,lo){
       if(tok!==window.__atariTok||!document.body.contains(svg))return;
       try{if(window.__snd)__snd.win()}catch(e){}
       items.forEach(function(x){if(x!==it)x.g.setAttribute('opacity','.25')});
-      it.cv.setAttribute('r',18*k);it.cv.setAttribute('stroke','#ffffff');it.t.setAttribute('display','inline');
+      it.cv.setAttribute('r',18*k);it.cv.setAttribute('stroke','#ffffff');it.t.setAttribute('display','inline');window.__bigIt=it;try{apply()}catch(e){}
       var cx=parseFloat(it.cv.getAttribute('cx')),cy=parseFloat(it.cv.getAttribute('cy'));
       var h=0;window.__rbT=setInterval(function(){h=(h+14)%360;if(!document.body.contains(svg)){clearFx();return}it.cv.setAttribute('fill','hsl('+h+',100%,55%)');it.cv.setAttribute('stroke','hsl('+((h+180)%360)+',100%,70%)');strip.style.background='linear-gradient(90deg,hsl('+h+',90%,28%),hsl('+((h+120)%360)+',90%,28%),hsl('+((h+240)%360)+',90%,28%))';strip.style.color='#fff'},50);
       for(var q=0;q<3;q++){(function(q){var ring=document.createElementNS('http://www.w3.org/2000/svg','circle');ring.setAttribute('cx',cx);ring.setAttribute('cy',cy);ring.setAttribute('fill','none');ring.setAttribute('stroke-width',3*k);ring.setAttribute('stroke',SPIN[(q*2)%7]);
@@ -1630,7 +1625,7 @@ function areaName(la,lo){
       })();
       var conf=[];for(var m=0;m<36;m++){var cc=document.createElementNS('http://www.w3.org/2000/svg','circle');cc.setAttribute('r',(2.5+Math.random()*2.5)*k);cc.setAttribute('fill',SPIN[m%7]);cc.setAttribute('cx',cx);cc.setAttribute('cy',cy);svg.appendChild(cc);fx.push(cc);var an=Math.random()*6.283,sp=(50+Math.random()*110)*k;conf.push({e:cc,dx:Math.cos(an)*sp,dy:Math.sin(an)*sp})}
       var t0=Date.now();(function fl(){var u=(Date.now()-t0)/1400;if(u>=1||!document.body.contains(svg)){conf.forEach(function(c){if(c.e.parentNode)c.e.parentNode.removeChild(c.e)});return}conf.forEach(function(c){c.e.setAttribute('cx',cx+c.dx*u);c.e.setAttribute('cy',cy+c.dy*u+90*k*u*u);c.e.setAttribute('opacity',1-u)});requestAnimationFrame(fl)})();
-      strip.textContent='';var bb=document.createElement('b');bb.textContent=c.name+'(約'+kmNum(c)+'km)';strip.appendChild(bb);
+      strip.textContent='';var bb=document.createElement('b');bb.textContent=c.name+'(約'+kmNum(c)+'km)';bb.style.cssText='display:block;font-size:44px;line-height:1.15;font-weight:900;margin-bottom:10px;word-break:keep-all';strip.appendChild(bb);
       var go=document.createElement('button');go.type='button';go.className='btn sm';go.style.cssText='display:block;margin-top:8px;min-height:48px;width:100%';go.textContent='このコースを見る';
       go.addEventListener('click',function(){openCourse(c.id)});strip.appendChild(go);strip.style.display='block';
       };
