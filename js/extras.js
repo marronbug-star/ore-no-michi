@@ -1,0 +1,267 @@
+/* 俺の道: お知らせ(雨・地震)・音・小物 */
+(function(){
+  var v=document.getElementById('eki-view'),l=document.getElementById('st-list');if(!v||!l)return;
+  var w=document.getElementById('eki-all-btn');if(w&&w.parentNode&&w.parentNode!==v)v.appendChild(w.parentNode);
+  var ek=l.querySelectorAll('.sti[data-k="eki"]');
+  Array.prototype.forEach.call(ek,function(e){if(e.parentNode)e.parentNode.removeChild(e)});
+  var hd=document.querySelector('#v-shop .nearh');if(hd)hd.textContent='立ち寄り場所(ガソリン・お店)';
+})();
+/* === 雨宿りボタン & 地震のお知らせ === */
+(function(){
+  var css=document.createElement('style');
+  css.textContent='.alertbar{margin:12px 20px;padding:16px 18px;border-radius:18px;border:1px solid;font-size:15px;line-height:1.5}'
+   +'.alertbar b{font-size:17px;font-family:var(--display);font-weight:900;letter-spacing:.04em;display:block;margin-bottom:4px}'
+   +'.alertbar.rain{background:#0f1a21;border-color:#2f5468;color:#e3edf2}'
+   +'.alertbar.quake{background:#1a1311;border-color:rgba(236,95,63,.6);color:#f6e9e4}'
+   +'.alertbar .ab{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}'
+   +'.alertbar .ab a{flex:1;min-width:30%;text-align:center;padding:16px 8px;min-height:60px;box-sizing:border-box;border-radius:999px;background:#eef1ee;color:#0a0e10;font-weight:700;text-decoration:none;font-size:15px}'
+   +'.alertbar small{display:block;margin-top:8px;opacity:.75;font-size:12px}';
+  document.head.appendChild(css);
+  var slots=[];
+  ['v-home','v-shop'].forEach(function(id){
+    var v=document.getElementById(id);if(!v)return;
+    var box=document.createElement('div');box.className='alertslot';box.style.position=id==='v-home'?'relative':'';
+    v.insertBefore(box,v.firstChild);slots.push(box);
+  });
+  var rainEl=null,quakeEl=null;
+  function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function render(){
+    slots.forEach(function(s,i){
+      while(s.firstChild)s.removeChild(s.firstChild);
+      if(quakeEl)s.appendChild(quakeEl.cloneNode(true));
+      if(rainEl)s.appendChild(rainEl.cloneNode(true));
+    });
+  }
+  function mapUrl(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)}
+  function setRain(pct,hr){
+    if(pct==null){rainEl=null;render();return}
+    var d=mk('div','alertbar rain');
+    d.appendChild(mk('b','', '雨が近いかも('+pct+'%)'));
+    d.appendChild(mk('span','', hr+'時ごろまでに雨の確率が高めです。屋根のある場所を、いまの場所の近くで探せます。'));
+    var ab=mk('div','ab');
+    [['道の駅','道の駅'],['コンビニ','コンビニ'],['ガソリンスタンド','スタンド']].forEach(function(x){
+      var a=mk('a','',x[1]);a.href=mapUrl(x[0]);a.target='_blank';a.rel='noopener';ab.appendChild(a)});
+    d.appendChild(ab);
+    d.appendChild(mk('small','','雨の予報は目安です。路面や空を見て判断してください。'));
+    rainEl=d;render();
+  }
+  var SC={10:'1',20:'2',30:'3',40:'4',45:'5弱',50:'5強',55:'6弱',60:'6強',70:'7'};
+  function setQuake(q){
+    if(!q){quakeEl=null;render();return}
+    var d=mk('div','alertbar quake');
+    d.appendChild(mk('b','','地震がありました(最大震度'+q.sc+')'));
+    d.appendChild(mk('span','',q.time+'ごろ ・ 震源:'+q.where+(q.tsunami?' ・ 津波に注意':'')+'。まず安全な場所に止まって、周りを見てください。'));
+    d.appendChild(mk('small','','気象庁の発表をもとにした「あとから知らせる」情報です。揺れの前に知らせる緊急地震速報は、スマホ本体の警報を使ってください。'));
+    quakeEl=d;render();
+  }
+  function jst(){return new Date(Date.now()+(new Date().getTimezoneOffset()+540)*60000)}
+  function p2(n){return ('0'+n).slice(-2)}
+  function checkRain(){
+    if(!navigator.geolocation)return;
+    var go=function(){
+      navigator.geolocation.getCurrentPosition(function(p){
+        var la=Math.round(p.coords.latitude*100)/100,lo=Math.round(p.coords.longitude*100)/100;
+        var u='https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&hourly=precipitation_probability&timezone=Asia%2FTokyo&forecast_days=2';
+        fetch(u).then(function(r){return r.json()}).then(function(j){
+          var t=j.hourly.time,pr=j.hourly.precipitation_probability,n=jst();
+          var key=n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate())+'T'+p2(n.getHours())+':00';
+          var k=t.indexOf(key);if(k<0){setRain(null);return}
+          var mx=-1,at=0;for(var i=k;i<=k+3&&i<pr.length;i++){if(pr[i]!=null&&pr[i]>mx){mx=pr[i];at=i}}
+          if(mx>=60)setRain(mx,parseInt(t[at].slice(11,13),10));else setRain(null);
+        }).catch(function(){})
+      },function(){},{timeout:8000,maximumAge:600000,enableHighAccuracy:false});
+    };
+    if(navigator.permissions&&navigator.permissions.query){
+      navigator.permissions.query({name:'geolocation'}).then(function(s){if(s.state==='granted')go()}).catch(function(){})
+    }
+  }
+  function checkQuake(){
+    fetch('https://api.p2pquake.net/v2/history?codes=551&limit=10').then(function(r){return r.json()}).then(function(a){
+      var now=Date.now(),hit=null;
+      for(var i=0;i<a.length;i++){
+        var e=a[i],q=e.earthquake;if(!q||!q.time)continue;
+        var t=new Date(q.time.replace(/\//g,'-').replace(' ','T')+'+09:00').getTime();
+        if(isNaN(t)||now-t>3*3600*1000)continue;
+        var ms=q.maxScale;if(ms==null||ms<40)continue;
+        var inH=(e.points||[]).some(function(p){return p.pref==='北海道'});
+        if(!inH)continue;
+        var d=new Date(t+(new Date().getTimezoneOffset()+540)*60000);
+        hit={sc:SC[ms]||String(ms),time:d.getHours()+':'+p2(d.getMinutes()),where:(q.hypocenter&&q.hypocenter.name)||'調査中',tsunami:q.domesticTsunami&&q.domesticTsunami!=='None'&&q.domesticTsunami!=='Unknown'&&q.domesticTsunami!=='Checking'};
+        break;
+      }
+      setQuake(hit);
+    }).catch(function(){})
+  }
+  function all(){checkRain();checkQuake()}
+  all();setInterval(all,15*60000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)all()});
+  window.__alertTest={setRain:setRain,setQuake:setQuake};
+})();
+/* === 走ろうぜ: 友達の画面の一番上にお知らせ === */
+(function(){
+  var css=document.createElement('style');
+  css.textContent='.lonely{margin:12px 20px;padding:16px 18px;border-radius:18px;border:1px solid rgba(236,95,63,.6);background:#1a1311;color:#f6e9e4;font-size:16px;line-height:1.5}.lonely b{display:block;font-size:19px;margin-bottom:2px}';
+  document.head.appendChild(css);
+  var v=document.getElementById('v-home');if(!v)return;
+  var slot=document.createElement('div');slot.id='lonely-slot';
+  var first=v.querySelector('.alertslot');
+  if(first&&first.nextSibling)v.insertBefore(slot,first.nextSibling);else v.insertBefore(slot,v.firstChild);
+  var base=renderGo;
+  function show(peers){
+    while(slot.firstChild)slot.removeChild(slot.firstChild);
+    var seen={};
+    (peers||[]).forEach(function(p){
+      if(p.isMe||p.kind!=='viewer'||!p.presence)return;
+      var g=p.presence.go,nm=typeof p.presence.nick==='string'?p.presence.nick.slice(0,12):'';
+      if(!g||typeof g!=='object'||!nm||typeof g.t!=='number'||Date.now()-g.t>3*3600000)return;
+      var at=Number(g.at)||g.t;
+      if(Date.now()-at>30*60000)return;
+      if(seen[nm])return;seen[nm]=1;
+      var d=document.createElement('div');d.className='lonely';
+      var hd=document.createElement('div');hd.textContent='今から走ろうぜ!';hd.style.cssText='font-size:24px;font-weight:900;color:#ffb04a;margin-bottom:4px';d.appendChild(hd);
+      var b=document.createElement('b');b.textContent=nm+'さんが寂しがっています';
+      var s=document.createElement('span');s.textContent=goWhenText({at:at,t:g.t})+'、走ろうぜ!';
+      d.appendChild(b);d.appendChild(s);slot.appendChild(d);
+    });
+  }
+  renderGo=function(peers){base(peers);try{show(peers)}catch(e){}};
+  window.__lonelyTest=function(peers){show(peers)};
+})();
+/* === ホームの一番下: 管理画面へのボタン === */
+(function(){
+  var v=document.getElementById('v-home');if(!v)return;
+  var w=document.createElement('div');w.style.cssText='padding:28px 20px 40px;text-align:center';
+  var a=document.createElement('a');a.href='admin.html';a.textContent='管理画面(自分用)';
+  a.style.cssText='display:inline-block;min-height:52px;line-height:52px;padding:0 22px;border-radius:999px;border:1px solid #2e3a3f;color:#8e9a9c;text-decoration:none;font-size:14px';
+  w.appendChild(a);v.appendChild(w);
+})();
+/* === 地図の近くにも、距離のつまみ(おまかせコースのつまみと連動) === */
+(function(){
+  var main=document.getElementById('km-max'),cl=document.getElementById('course-list');if(!main||!cl)return;
+  var map=cl.previousElementSibling,tabs=map&&map.previousElementSibling;if(!tabs||!tabs.parentNode)return;
+  var box=document.createElement('div');box.className='kmsel';box.style.margin='0 20px 12px';
+  var lab=document.createElement('label');lab.setAttribute('for','km-max2');lab.appendChild(document.createTextNode('往復の距離 '));
+  var b=document.createElement('b');b.id='km-val2';b.textContent=main.value;lab.appendChild(b);lab.appendChild(document.createTextNode('km まで'));
+  var r=document.createElement('input');r.type='range';r.id='km-max2';r.min=main.min;r.max=main.max;r.step=main.step;r.value=main.value;
+  var sc=document.createElement('div');sc.className='kmscale';
+  [main.min,main.max+'km'].forEach(function(t){var s=document.createElement('span');s.textContent=t;sc.appendChild(s)});
+  box.appendChild(lab);box.appendChild(r);box.appendChild(sc);
+  tabs.parentNode.insertBefore(box,tabs);
+  r.addEventListener('input',function(){b.textContent=r.value;main.value=r.value;main.dispatchEvent(new Event('input'))});
+  main.addEventListener('input',function(){r.value=main.value;b.textContent=main.value});
+})();
+/* === おまかせコースを、一覧と地図の下へ移す === */
+(function(){
+  var t=document.getElementById('auto-title'),cl=document.getElementById('course-list'),sec=document.getElementById('v-courses')||(cl&&cl.closest('section'));
+  if(!t||!cl||!sec)return;
+  var ids=[t,t.nextElementSibling,document.getElementById('km-max').closest('.kmsel'),document.getElementById('roul'),document.getElementById('auto-btn').parentNode,document.getElementById('auto-result')];
+  var sub=ids[1];if(!sub||!sub.classList.contains('auto-sub'))return;
+  ids.forEach(function(e){if(e)sec.appendChild(e)});
+  t.style.marginTop='40px';
+})();
+/* === 音(ポチ・カラカラ・ファンファーレ)。音源ファイルは使わず、その場で作る === */
+(function(){
+  var AC=null,KEY='ore_snd_v1',on=true;
+  try{on=localStorage.getItem(KEY)!=='0'}catch(e){}
+  function ctx(){
+    if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}
+    if(AC&&AC.state==='suspended'){try{AC.resume()}catch(e){}}
+    return AC;
+  }
+  function tone(f,d,type,v,at,f2){
+    var c=ctx();if(!c||!on)return;
+    var t=c.currentTime+(at||0),o=c.createOscillator(),g=c.createGain();
+    o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v||.15,t+.005);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02);
+  }
+  window.__snd={
+    pop:function(){tone(740,.07,'sine',.16,0,1100)},
+    tick:function(i){tone(2800+(i%4)*220,.03,'square',.06)},
+    build:function(){
+      // 強弱つき: キュイーン(中) → キュイーン(強) → キュキュキュキュキュ(だんだん強く・速く) → キュイーーーン(最強)
+      [[0,2600,9000,.6],[.5,3200,10500,1]].forEach(function(q){tone(q[1],.42,'sawtooth',.04*q[3],q[0],q[2]);tone(q[1],.42,'sine',.08*q[3],q[0],q[2]*.85);tone(q[1]/2,.42,'sine',.07*q[3],q[0],q[2]/2)});
+      var at=1.02;
+      for(var k=0;k<46;k++){var m=.45+k*.022;tone(3800+k*85,.06,'sawtooth',.04*m,at,5200+k*115);tone(3800+k*85,.06,'sine',.09*m,at,5000+k*115);at+=.155-k*.0009}
+      tone(3600,.8,'sawtooth',.06,at,13000);tone(3600,.8,'sine',.11,at,11500);tone(1800,.8,'sine',.12,at,6500);
+    },
+    dive:function(){tone(2600,1.9,'sawtooth',.05,0,150);tone(1900,1.9,'sine',.1,0,110);tone(90,1.9,'sine',.12,0,50)},
+    fart:function(){
+      var c=ctx();if(!c||!on)return;var t=c.currentTime,d=.62;
+      var o=c.createOscillator(),l=c.createOscillator(),lg=c.createGain(),f=c.createBiquadFilter(),g=c.createGain();
+      o.type='sawtooth';o.frequency.setValueAtTime(120,t);o.frequency.linearRampToValueAtTime(95,t+d*.55);o.frequency.exponentialRampToValueAtTime(300,t+d);
+      l.type='sine';l.frequency.setValueAtTime(34,t);l.frequency.linearRampToValueAtTime(20,t+d);lg.gain.value=26;l.connect(lg);lg.connect(o.frequency);
+      f.type='lowpass';f.frequency.setValueAtTime(700,t);f.frequency.linearRampToValueAtTime(1400,t+d);f.Q.value=3;
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.95,t+.03);g.gain.setValueAtTime(.95,t+d-.12);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+      o.connect(f);f.connect(g);g.connect(c.destination);o.start(t);l.start(t);o.stop(t+d+.02);l.stop(t+d+.02);
+      tone(300,.1,'square',.1,.02,180);tone(240,.14,'sawtooth',.18,d-.16,520);
+    },
+    ignite:function(){
+      var c=ctx();if(!c||!on)return;var t=c.currentTime,n=Math.floor(c.sampleRate*.5),buf=c.createBuffer(1,n,c.sampleRate),d=buf.getChannelData(0);
+      for(var i=0;i<n;i++){var u=i/n;d[i]=(Math.random()*2-1)*Math.min(1,u*8)*Math.pow(1-u,1.6)}
+      var src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=buf;f.type='bandpass';f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(2600,t+.4);g.gain.value=.7;
+      src.connect(f);f.connect(g);g.connect(c.destination);src.start(t);tone(180,.3,'sine',.3,0,520);
+    },
+    engine:function(sec){
+      var n=Math.floor(sec/.09);
+      for(var i=0;i<n;i++){var u=i/n;tone(62+u*30+(i%2)*9,.1,'sawtooth',.09*(1-u*.5),i*.09,70+u*40);tone(124+u*50,.08,'square',.025,i*.09)}
+    },
+    cheer:function(){[523,659,784,1047].forEach(function(f,k){tone(f,.35,'triangle',.16,k*.07)});tone(1568,.5,'sine',.1,.28)},
+    boom:function(big){
+      if(big===false)big=false;else big=big!==0;
+      var c=ctx();if(!c||!on)return;var t=c.currentTime,n=Math.floor(c.sampleRate*(big?1.6:.5)),buf=c.createBuffer(1,n,c.sampleRate),d=buf.getChannelData(0);
+      for(var i=0;i<n;i++){var u=i/n;d[i]=(Math.random()*2-1)*Math.pow(1-u,big?3:4)}
+      var src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=buf;f.type='lowpass';f.frequency.setValueAtTime(big?1800:1500,t);f.frequency.exponentialRampToValueAtTime(90,t+(big?1.2:.4));g.gain.value=big?.55:.35;src.connect(f);f.connect(g);g.connect(c.destination);src.start(t);
+      if(!big){tone(110,.4,'sine',.5,0,38);return}
+      tone(85,1.3,'sine',.9,0,28);tone(48,1.6,'sine',.7,.02,26);tone(140,.35,'triangle',.25,0,50);
+    },
+    thunder:function(big){
+      var c=ctx();if(!c||!on)return;
+      var t=c.currentTime,n=Math.floor(c.sampleRate*(big?1.6:.35)),buf=c.createBuffer(1,n,c.sampleRate),d=buf.getChannelData(0);
+      for(var i=0;i<n;i++){var u=i/n;d[i]=(Math.random()*2-1)*Math.pow(1-u,big?2.2:3)}
+      var src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+      src.buffer=buf;f.type='lowpass';f.frequency.setValueAtTime(big?5000:3500,t);f.frequency.exponentialRampToValueAtTime(big?180:600,t+(big?1:.3));
+      g.gain.value=big?.95:.22;src.connect(f);f.connect(g);g.connect(c.destination);src.start(t);
+      if(big){tone(80,1.3,'sine',.8,0,25);tone(55,1.5,'sine',.7,.02,20);tone(160,.6,'sawtooth',.12,0,40);tone(1200,.08,'square',.12,0,200)}else{tone(90,.25,'sine',.15,0,40)}
+    },
+    hit:function(){
+      var c=ctx();tone(120,.45,'sine',.45,0,35);
+      if(c&&on){var n=Math.floor(c.sampleRate*.3),buf=c.createBuffer(1,n,c.sampleRate),d=buf.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);var src=c.createBufferSource(),g=c.createGain();src.buffer=buf;g.gain.value=.3;src.connect(g);g.connect(c.destination);src.start()}
+      [523,659,784,1047].forEach(function(f){tone(f,1.1,'triangle',.14,0)});[1568,2093].forEach(function(f,k){tone(f,.9,'sine',.1,.05*k)});
+    },
+    win:function(){
+      var c=ctx();function chord(fs,d,v,at,type){fs.forEach(function(f){tone(f,d,type||'triangle',v,at)})}
+      // ドン + ザッ
+      tone(150,.4,'sine',.4,0,40);
+      if(c&&on){var n=Math.floor(c.sampleRate*.25),buf=c.createBuffer(1,n,c.sampleRate),d=buf.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);var src=c.createBufferSource(),g=c.createGain();src.buffer=buf;g.gain.value=.25;src.connect(g);g.connect(c.destination);src.start()}
+      // 1) かけあがるファンファーレ
+      [523,659,784,1047,1319,1568,2093].forEach(function(f,k){tone(f,.28,'triangle',.2,.15+k*.09);tone(f*2,.2,'square',.04,.15+k*.09)});
+      // 2) ジャッ・ジャッ・ジャーン(3連の和音)+低音
+      chord([523,659,784,1047],.18,.13,1.0);chord([587,740,880,1175],.18,.13,1.22);chord([659,784,988,1319],1.5,.15,1.44);
+      tone(131,.18,'sawtooth',.12,1.0);tone(147,.18,'sawtooth',.12,1.22);tone(165,1.5,'sawtooth',.12,1.44);
+      // 3) キラキラ(高い鈴が降るように)
+      for(var k=0;k<44;k++){var f=2000+Math.random()*3600;tone(f,.22,'sine',.06+Math.random()*.05,.9+k*.07+Math.random()*.03)}
+      // 4) 盛り上げのくり返し(2回目の駆け上がり)
+      [659,784,988,1319,1568,1976,2637].forEach(function(f,k){tone(f,.24,'triangle',.17,2.0+k*.07);tone(f*2,.16,'square',.035,2.0+k*.07)});
+      chord([523,659,784,1047,1319],1.2,.12,2.6,'sine');
+      // 5) 低音のリズム
+      [0,.5,1.0,1.5,2.0,2.5].forEach(function(t){tone(110,.14,'sine',.22,t+.3,70)});
+    }
+  };
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest?e.target.closest('button,a,.btn,[data-go]'):null;
+    if(!t||t.id==='snd-toggle')return;
+    ctx();if(on)window.__snd.pop();
+  },true);
+  var b=document.createElement('button');b.type='button';b.id='snd-toggle';b.setAttribute('aria-label','音のオンオフ');
+  b.style.cssText='position:fixed;top:calc(8px + env(safe-area-inset-top));right:max(10px,calc(50vw - 210px));z-index:60;width:40px;height:40px;border-radius:50%;border:1px solid rgba(238,241,238,.18);background:rgba(10,14,16,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#eef1ee;line-height:0;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer';
+  function paint(){b.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>'+(on?'<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>')+'</svg>';b.setAttribute('aria-pressed',on?'true':'false')}
+  b.addEventListener('click',function(){on=!on;try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}paint();if(on){ctx();window.__snd.pop()}});
+  paint();document.body.appendChild(b);
+  /* ホーム以外では、下へ動かしたら音のボタンを隠す(文字に重ならないように) */
+  b.style.transition='opacity .2s';
+  function fade(){var h=document.getElementById('v-home'),off=window.scrollY>40&&!(h&&!h.hidden);b.style.opacity=off?'0':'1';b.style.pointerEvents=off?'none':''}
+  window.addEventListener('scroll',fade,{passive:true});document.addEventListener('click',function(){setTimeout(fade,50)});
+})();
+/* === 下の「ルーレットを回す/もう一度まわす」ボタンを隠す(地図のボタンだけ使う) === */
+(function(){var b=document.getElementById('auto-btn');if(b&&b.parentNode)b.parentNode.style.display='none'})();
