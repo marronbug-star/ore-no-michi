@@ -7,13 +7,13 @@
 <meta name="claude:search" content="北海道をバイクで走るツーリングコースを紹介するスマホ向けアプリの試作版。札幌から日帰りの往復150〜250kmの7コース、押すたびに違うコースを出すおまかせボタン、地図で道を開くボタン、休憩と補給のお店、故障時の連絡先、出発前のチェックがある。アスファルトのような黒と、安全色の橙を使った、力強い見た目。ライダー向けのコースガイドやルート帳のプロトタイプ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* 配色: アスファルトの黒と、安全色の橙。レイアウト: 1列のスマホ画面、全幅の写真、下にタブ。 */
-:root{--bg:#0b0e13;--surface:#141922;--surface2:#1b2230;--ink:#f3f5f8;--muted:#9ba7b8;--line:#263040;--accent:#ff5a1f;--on-accent:#150a05;--display:'Dela Gothic One','Hiragino Sans','Yu Gothic',sans-serif;--num:'Barlow Condensed','Arial Narrow',sans-serif;--body:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;color-scheme:dark}
+/* 配色: 漆のような黒と、真鍮色(高級感)。レイアウト: 1列のスマホ画面、全幅の写真、下にタブ。 */
+:root{--bg:#0e0d0c;--surface:#171513;--surface2:#211e1a;--ink:#f4f1ea;--muted:#a9a296;--line:#2f2a24;--accent:#c9a46a;--on-accent:#17120a;--display:'Shippori Mincho B1','Hiragino Mincho ProN','Yu Mincho',serif;--num:'Barlow Condensed','Arial Narrow',sans-serif;--body:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;color-scheme:dark}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.7;-webkit-text-size-adjust:100%}
-h1,h2,h3{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0;line-height:1.25}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.8;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:.04em;text-wrap:balance;margin:0;line-height:1.25}
 button{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -246,7 +246,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <section class="view" id="v-shop" hidden>
 <style>
 .nearh{font-size:12px;letter-spacing:.1em;color:var(--muted);font-weight:700;margin:10px 0 6px}.neargrid{display:flex;gap:8px;flex-wrap:wrap}.neargrid .btn{flex:0 0 auto}
-.stfilter{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 12px}.stf{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;font-family:inherit;min-height:36px;cursor:pointer}.stf.on{background:#ff5a1f;border-color:#ff5a1f;color:#fff}
+.stfilter{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 12px}.stf{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;font-family:inherit;min-height:36px;cursor:pointer}.stf.on{background:#c9a46a;border-color:#c9a46a;color:#17120a}
 .stlist{display:grid;gap:10px;padding:0 20px 8px}
 .sti{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .sth{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:10px 14px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
@@ -303,9 +303,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .gate[hidden]{display:none}.gate .box{max-width:360px;width:100%;margin:0}.gate h2{font-family:var(--display);font-size:26px;margin-bottom:8px}
 .herobtns{position:absolute;top:12px;left:12px;display:flex;gap:8px;z-index:2}.herobtn{border:1px solid rgba(255,255,255,.45);background:rgba(11,14,19,.62);color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;font-family:inherit;min-height:32px;cursor:pointer}.herobtn[hidden]{display:none}.phmsg{position:absolute;top:50px;left:12px;right:12px;z-index:2;font-size:12px;color:#ffd9c9;text-shadow:0 1px 3px #000}
 .subh{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}
-.runitem{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:14px;padding:4px 0}.runitem b{font-weight:700}.runbadge{font-size:11px;font-weight:700;color:#0b0e13;background:#ff5a1f;border-radius:999px;padding:1px 8px;margin-left:2px}
-.bhead{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}.bhead .bt{flex:1 1 auto}.bhead .bs{font-size:12px;font-weight:700;color:#ff5a1f}.bhead .bc{flex:0 0 auto;width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s;margin:0 4px 3px 0}.bhead[aria-expanded=true] .bc{transform:rotate(-135deg);margin:3px 4px 0 0}.bbody{margin-top:6px}.bbody[hidden]{display:none}.box.fold h3{margin:0}
-.locbox{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.loccheck{display:flex;gap:8px;align-items:center;font-size:14px;min-height:36px}.loccheck input{width:20px;height:20px;accent-color:#ff5a1f}.runlink{color:#ff5a1f;font-weight:700;text-decoration:underline}
+.runitem{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:14px;padding:4px 0}.runitem b{font-weight:700}.runbadge{font-size:11px;font-weight:700;color:#0b0e13;background:#c9a46a;border-radius:999px;padding:1px 8px;margin-left:2px}
+.bhead{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}.bhead .bt{flex:1 1 auto}.bhead .bs{font-size:12px;font-weight:700;color:#c9a46a}.bhead .bc{flex:0 0 auto;width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s;margin:0 4px 3px 0}.bhead[aria-expanded=true] .bc{transform:rotate(-135deg);margin:3px 4px 0 0}.bbody{margin-top:6px}.bbody[hidden]{display:none}.box.fold h3{margin:0}
+.locbox{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.loccheck{display:flex;gap:8px;align-items:center;font-size:14px;min-height:36px}.loccheck input{width:20px;height:20px;accent-color:#c9a46a}.runlink{color:#c9a46a;font-weight:700;text-decoration:underline}
 .btn[hidden],button[hidden]{display:none!important}
 .wxtop{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;background:rgba(11,14,19,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}.wxtop select{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:14px;min-height:36px}.tbmain{display:flex;align-items:baseline;gap:8px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;min-height:36px}.tbt{font-family:var(--num);font-size:28px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}.tbw{font-size:14px}.tbs{flex:1 1 100%;font-size:12px;color:var(--muted)}.tbs:empty{display:none}
 .titlerow{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.titlerow h1{flex:0 0 auto}.whoside{flex:1 1 auto;min-width:0;max-width:62%;display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-bottom:12px}.whoside[hidden]{display:none}.whol-t{font-size:11px;letter-spacing:.08em;color:#d5dbe4;font-weight:700}
@@ -719,10 +719,10 @@ function renderMemos(){
   ul.parentNode.insertBefore(w,ul.nextSibling);
 })();
 /* 「LINEでこのアプリを友達に送る」は 管理画面へ移した */
-function wxColor(s){s=String(s||'');if(/雨|雪|みぞれ|雷/.test(s))return '#5cc8ff';var m=s.search(/晴|曇|くもり/);if(m<0)return '';return s.charAt(m)==='晴'?'#ff9f1c':'#9aa3b2'}
-function tcol(v){return isNaN(v)?'':v<0?'#5cc8ff':'#ff9f1c'}
+function wxColor(s){s=String(s||'');if(/雨|雪|みぞれ|雷/.test(s))return '#8fb3c9';var m=s.search(/晴|曇|くもり/);if(m<0)return '';return s.charAt(m)==='晴'?'#d4b47c':'#9aa3b2'}
+function tcol(v){return isNaN(v)?'':v<0?'#8fb3c9':'#d4b47c'}
 function windCol(v){return isNaN(v)?'#9aa3b2':v>=15?'#ff4d5e':v>=10?'#ff8c42':v>=5?'#ffc23d':'#3ddc97'}
-function wxCols(s){var out=[],re=/(晴)|(曇|くもり)|(雨|雪|みぞれ|雷)/g,m;while((m=re.exec(s))){var c=m[1]?'#ff9f1c':m[2]?'#9aa3b2':'#5cc8ff';if(out.indexOf(c)<0)out.push(c)}return out.length>2?[out[0],out[out.length-1]]:out}
+function wxCols(s){var out=[],re=/(晴)|(曇|くもり)|(雨|雪|みぞれ|雷)/g,m;while((m=re.exec(s))){var c=m[1]?'#d4b47c':m[2]?'#9aa3b2':'#8fb3c9';if(out.indexOf(c)<0)out.push(c)}return out.length>2?[out[0],out[out.length-1]]:out}
 function wxPaint(el,s){
   var c=wxCols(String(s||''));
   el.style.display='';el.style.background='';el.style.webkitBackgroundClip='';el.style.backgroundClip='';el.style.webkitTextFillColor='';
@@ -760,7 +760,7 @@ function fillCw(id,r){
   var n=(r.now==null||r.now===''||isNaN(r.now))?'--':r.now,rn=parseFloat(r.rain);
   var a=mk('span','',n+'℃ '),w=mk('span','',r.weather||''),c=wxCols(String(r.weather||''));
   a.style.color=c[0]||'';wxPaint(w,r.weather);e.appendChild(a);e.appendChild(w);
-  var q=mk('span','','  ☔ '+(isNaN(rn)?'--':Math.round(rn)+'%'));q.style.color=(!isNaN(rn)&&rn>=30)?'#5cc8ff':'#9aa3b2';e.appendChild(q);var wv=parseFloat(r.wind),wq=mk('span','','  💨 '+(isNaN(wv)?'--':Math.round(wv)+'m/s'));wq.style.color=windCol(wv);e.appendChild(wq);
+  var q=mk('span','','  ☔ '+(isNaN(rn)?'--':Math.round(rn)+'%'));q.style.color=(!isNaN(rn)&&rn>=30)?'#8fb3c9':'#9aa3b2';e.appendChild(q);var wv=parseFloat(r.wind),wq=mk('span','','  💨 '+(isNaN(wv)?'--':Math.round(wv)+'m/s'));wq.style.color=windCol(wv);e.appendChild(wq);
 }
 function listWx(){
   if(!cwx||!CWX_KEY)return;
@@ -792,14 +792,14 @@ listWx();
   inp.style.display='none';panel.appendChild(inp);
   var rows=[],heads=[];var TW={"三笠市":[43.24,141.87],"芦別市":[43.52,142.19],"喜茂別町":[42.8,140.98],"岩内町":[42.98,140.52],"北竜町":[43.72,141.87],"新ひだか町":[42.34,142.37],"島牧村":[42.7,140.08],"奈井江町":[43.4,141.87],"神恵内村":[43.17,140.47],"長沼町":[43.0,141.67],"日高町":[42.55,142.07],"壮瞥町":[42.55,140.93],"ニセコ町":[42.8,140.68],"新冠町":[42.35,142.47],"雨竜町":[43.7,141.9],"室蘭市":[42.32,140.98],"余市町":[43.19,140.79],"歌志内市":[43.48,142.05],"黒松内町":[42.67,140.3],"滝川市":[43.57,141.9],"浦臼町":[43.45,141.8],"伊達市":[42.47,140.87],"深川市":[43.72,142.05],"留寿都村":[42.76,140.84],"蘭越町":[42.81,140.52],"豊浦町":[42.58,140.72],"むかわ町":[42.58,141.93],"千歳市":[42.82,141.65],"恵庭市":[42.88,141.57],"真狩村":[42.78,140.8],"秩父別町":[43.78,141.92],"洞爺湖町":[42.58,140.8],"京極町":[42.87,140.92],"寿都町":[42.8,140.23],"苫小牧市":[42.63,141.6],"新篠津村":[43.21,141.5],"夕張市":[43.06,141.97],"赤井川村":[43.09,140.84],"当別町":[43.22,141.52],"石狩市":[43.17,141.32],"安平町":[42.88,141.8],"月形町":[43.33,141.65],"古平町":[43.27,140.57],"江差町":[41.87,140.13],"厚沢部町":[41.93,140.23],"せたな町":[42.35,139.95],"森町":[42.1,140.58],"乙部町":[41.95,140.12],"上ノ国町":[41.8,140.1],"知内町":[41.52,140.47],"福島町":[41.48,140.25],"函館市":[41.77,140.73],"松前町":[41.43,140.11],"木古内町":[41.68,140.43],"鹿部町":[41.97,140.98],"七飯町":[41.88,140.69],"南富良野町":[43.23,142.46],"美深町":[44.47,142.33],"遠別町":[44.72,141.78],"音威子府村":[44.73,142.27],"小平町":[44.02,141.65],"枝幸町":[44.94,142.58],"中頓別町":[44.98,142.28],"当麻町":[43.83,142.48],"羽幌町":[44.36,141.7],"猿払村":[45.33,142.12],"幌加内町":[44.02,142.43],"旭川市":[43.77,142.37],"占冠村":[43.0,142.4],"中川町":[44.81,142.08],"天塩町":[44.88,141.73],"東川町":[43.7,142.52],"剣淵町":[44.1,142.38],"苫前町":[44.32,141.65],"美瑛町":[43.59,142.47],"初山別村":[44.55,141.8],"名寄市":[44.35,142.47],"稚内市":[45.42,141.67],"浜頓別町":[45.1,142.36],"留萌市":[43.93,141.63],"士別市":[44.18,142.4],"湧別町":[44.2,143.55],"遠軽町":[44.03,143.53],"紋別市":[44.35,143.35],"北見市":[43.8,143.89],"興部町":[44.47,143.1],"滝上町":[44.12,143.08],"佐呂間町":[44.02,143.83],"雄武町":[44.58,142.96],"西興部村":[44.35,142.93],"小清水町":[43.85,144.45],"美幌町":[43.83,144.1],"大空町":[43.91,144.15],"津別町":[43.68,144.02],"斜里町":[43.91,144.67],"清里町":[43.83,144.72],"網走市":[44.02,144.27],"幕別町":[42.9,143.33],"音更町":[43.0,143.17],"中札内村":[42.69,143.15],"士幌町":[43.17,143.23],"更別村":[42.59,143.18],"陸別町":[43.47,143.73],"大樹町":[42.5,143.16],"鹿追町":[43.1,143.08],"足寄町":[43.25,143.55],"本別町":[43.12,143.62],"浦幌町":[42.81,143.67],"上士幌町":[43.25,143.3],"白糠町":[43.05,144.08],"弟子屈町":[43.49,144.46],"厚岸町":[43.05,144.85],"釧路市":[42.98,144.38],"根室市":[43.33,145.58],"羅臼町":[44.02,145.18],"別海町":[43.39,145.12]},OV={"石狩「あいろーど厚田」":[43.34,141.43],"なとわ・えさん":[41.8,141.17],"縄文ロマン 南かやべ":[41.93,140.98],"びえい「白金ビルケ」":[43.46,142.62],"おんねゆ温泉":[43.75,143.52],"ぐるっとパノラマ美幌峠":[43.66,144.13],"ノンキーランド ひがしもこと":[43.78,144.3],"うとろ・シリエトク":[44.07,144.99],"忠類":[42.62,143.28],"ガーデンスパ十勝川温泉":[43.05,143.31],"阿寒丹頂の里":[43.12,144.12],"おだいとう":[43.58,145.28]};function co(n,t){return OV[n]||TW[t]||null}
   Object.keys(ALL).forEach(function(k){
-    var h=document.createElement('div');h.textContent=k+'('+ALL[k].length+')';h.style.cssText='font-weight:800;color:#ff5a1f;margin:12px 0 4px;font-size:14px';panel.appendChild(h);
+    var h=document.createElement('div');h.textContent=k+'('+ALL[k].length+')';h.style.cssText='font-weight:800;color:#c9a46a;margin:12px 0 4px;font-size:14px';panel.appendChild(h);
     var g={h:h,items:[]};heads.push(g);
     ALL[k].forEach(function(x){
       var a=document.createElement('a');a.target='_blank';a.rel='noopener';
       var q='道の駅 '+x[0].replace(/[☆★♡]/g,'')+' '+x[1];
       a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
       a.style.cssText='display:flex;justify-content:space-between;gap:8px;padding:9px 12px;margin-bottom:4px;background:#161b24;border:1px solid #232a37;border-radius:10px;color:#e8ecf2;text-decoration:none;font-size:14px';
-      var n=document.createElement('span');n.textContent=x[0];var t=document.createElement('span');t.textContent=x[1];t.style.color='#9aa3b2';t.style.flex='none';var ds=document.createElement('b');ds.style.cssText='margin-left:8px;color:#ff9f1c';t.appendChild(ds);
+      var n=document.createElement('span');n.textContent=x[0];var t=document.createElement('span');t.textContent=x[1];t.style.color='#9aa3b2';t.style.flex='none';var ds=document.createElement('b');ds.style.cssText='margin-left:8px;color:#d4b47c';t.appendChild(ds);
       a.appendChild(n);a.appendChild(t);panel.appendChild(a);
       var r={a:a,s:(x[0]+x[1]+k).toLowerCase(),c:co(x[0],x[1]),ds:ds,km:1e9,k:k};rows.push(r);g.items.push(r);
     });
@@ -817,10 +817,10 @@ listWx();
   var reg='',chipBox=document.createElement('div');chipBox.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px';var chipBtns=[];
   [['','ぜんぶ']].concat(Object.keys(ALL).map(function(k){return [k,k+'('+ALL[k].length+')']})).forEach(function(p){
     var c=document.createElement('button');c.type='button';c.textContent=p[1];c.style.cssText='padding:12px 14px;border-radius:12px;border:1px solid #2a3140;background:#161b24;color:#e8ecf2;font-size:15px;font-weight:700;min-height:46px';
-    c.addEventListener('click',function(){reg=p[0];chipBtns.forEach(function(b){var on=b.k===reg;b.el.style.background=on?'#ff5a1f':'#161b24';b.el.style.borderColor=on?'#ff5a1f':'#2a3140';b.el.style.color=on?'#fff':'#e8ecf2'});inp.dispatchEvent(new Event('input'))});
+    c.addEventListener('click',function(){reg=p[0];chipBtns.forEach(function(b){var on=b.k===reg;b.el.style.background=on?'#c9a46a':'#161b24';b.el.style.borderColor=on?'#c9a46a':'#2a3140';b.el.style.color=on?'#fff':'#e8ecf2'});inp.dispatchEvent(new Event('input'))});
     chipBtns.push({k:p[0],el:c});chipBox.appendChild(c);
   });
-  chipBtns[0].el.style.background='#ff5a1f';chipBtns[0].el.style.borderColor='#ff5a1f';chipBtns[0].el.style.color='#fff';
+  chipBtns[0].el.style.background='#c9a46a';chipBtns[0].el.style.borderColor='#c9a46a';chipBtns[0].el.style.color='#fff';
   sb.style.cssText='margin:0 0 10px;width:100%;padding:12px;font-size:15px;min-height:46px';
   panel.insertBefore(chipBox,msg);
   function hav(a,b,c,d){var p=Math.PI/180,dl=(d-b)*p,dp=(c-a)*p,h=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(a*p)*Math.cos(c*p)*Math.sin(dl/2)*Math.sin(dl/2);return 2*6371*Math.asin(Math.sqrt(h))}
@@ -995,7 +995,7 @@ function areaName(la,lo){
       used.forEach(function(u){if(Math.abs(u[0]-x)<10&&Math.abs(u[1]-y)<10){y+=11}});used.push([x,y]);
       var g=el('g',{style:'cursor:pointer'},svg);
       var ch=el('circle',{cx:x,cy:y,r:'16',fill:'transparent'},g);
-      var cv=el('circle',{cx:x,cy:y,r:'7',fill:cols[tierOf(c)]||'#ff5a1f',stroke:'#0b0e13','stroke-width':'2'},g);
+      var cv=el('circle',{cx:x,cy:y,r:'7',fill:cols[tierOf(c)]||'#c9a46a',stroke:'#0b0e13','stroke-width':'2'},g);
       var left=x>330,t=el('text',{x:left?x-11:x+11,y:y+4,'text-anchor':left?'end':'start','font-size':'13','font-weight':'700',fill:'#e8ecf2',stroke:'#0b0e13','stroke-width':'3','paint-order':'stroke',display:'none','pointer-events':'none'},g);
       t.textContent=String(c.name).replace(/コース$/,'').slice(0,9);n++;items.push({ch:ch,cv:cv,t:t,x:x,left:left,id:c.id,g:g,col:cv.getAttribute('fill')});
       (function(g,t,id){
@@ -1656,7 +1656,7 @@ function areaName(la,lo){
 function mp(box,cb,after){
 
   var old=box.querySelector('.mpbox');if(old)old.remove();
-  var d=document.createElement('div');d.className='mpbox';d.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:14px;border:2px solid #ff5a1f;border-radius:14px;background:rgba(255,90,31,.08)';var hd=document.createElement('div');hd.style.cssText='flex-basis:100%;font-weight:800;font-size:15px';hd.textContent='📍 いま近い町を、1つ押してください';d.appendChild(hd);
+  var d=document.createElement('div');d.className='mpbox';d.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:14px;border:2px solid #c9a46a;border-radius:14px;background:rgba(201,164,106,.08)';var hd=document.createElement('div');hd.style.cssText='flex-basis:100%;font-weight:800;font-size:15px';hd.textContent='📍 いま近い町を、1つ押してください';d.appendChild(hd);
   [['札幌',43.06,141.35],['千歳',42.82,141.65],['苫小牧',42.63,141.61],['小樽',43.19,141.00],['室蘭',42.32,140.97],['函館',41.77,140.73],['旭川',43.77,142.37],['帯広',42.92,143.20],['釧路',42.98,144.38],['網走',44.02,144.27],['稚内',45.41,141.67]].forEach(function(c){
     var b=document.createElement('button');b.type='button';b.className='btn sm ghost';b.style.minHeight='46px';b.textContent=c[0];
     b.addEventListener('click',function(){d.remove();cb(c[1],c[2],c[0])});d.appendChild(b)
@@ -1870,7 +1870,7 @@ function renderGo(peers){
   if(h3)h3.parentNode.insertBefore(st,h3.nextSibling);
   window.__goStatus=function(){
     var on=goState&&Date.now()-goState.t<3*3600000;
-    if(on){st.textContent='今から走ろうぜ!';st.style.cssText+=';font-size:26px;color:#fff;background:#ff5a1f;border:2px solid #ffb04a;box-shadow:0 0 14px rgba(255,120,40,.6)'}
+    if(on){st.textContent='今から走ろうぜ!';st.style.cssText+=';font-size:26px;color:#17120a;background:#c9a46a;border:2px solid #e6cf9c;box-shadow:0 0 14px rgba(255,120,40,.6)'}
     else{st.textContent='いまは、走ろうぜを出していません';st.style.cssText+=';font-size:15px;color:#9aa6b8;background:transparent;border:1px dashed #3a4352;box-shadow:none'}
   };
   window.__goStatus();
@@ -2095,7 +2095,7 @@ show('home');
   function clk(ts){var d=new Date(ts);return d.getHours()+':'+('0'+d.getMinutes()).slice(-2)}
   function paint(r,ts,src,stale){
     t.textContent=(typeof r.now==='number'||/^-?\d+$/.test(String(r.now)))?r.now+'℃':'--℃';w.textContent=r.weather||'';var _wc=wxCols(String(r.weather||''));t.style.color=tcol(parseFloat(r.now));wxPaint(w,r.weather);
-    sm.textContent='雨 '+(r.rain==null||r.rain===''?'-':r.rain+'%')+'  💨 風 '+(r.wind==null||r.wind===''||isNaN(r.wind)?'-':Math.round(r.wind)+'m/s')+'  最高'+(r.max==null?'-':r.max)+'℃ / 最低'+(r.min==null?'-':r.min)+'℃  更新 '+clk(ts)+(r.est?'  (近くの値から推定)':'')+(stale?'  (前回の値。いまは更新できません)':'')+(note?'  '+note:'');(function(){var dt0=(new Date().getMonth()+1)+'月'+new Date().getDate()+'日';sm.innerHTML='<span style="color:#c9b8ff;font-weight:700">'+dt0+'</span>  '+sm.innerHTML;var wv=parseFloat(r.wind),tok='💨 風 '+(isNaN(wv)?'-':Math.round(wv)+'m/s');sm.innerHTML=sm.innerHTML.replace(tok,'<span style="color:'+windCol(wv)+';font-weight:700">'+tok+'</span>');[['最高',r.max],['最低',r.min]].forEach(function(p){var v=parseFloat(p[1]);if(isNaN(v))return;var t=p[0]+p[1]+'℃';sm.innerHTML=sm.innerHTML.replace(t,'<span style="color:'+tcol(v)+';font-weight:700">'+t+'</span>')});var rv=parseFloat(r.rain),rt='☔ 雨 '+(r.rain==null||r.rain===''?'-':r.rain+'%');sm.innerHTML=sm.innerHTML.replace(rt,'<span style="color:'+((!isNaN(rv)&&rv>=30)?'#5cc8ff':'#9aa3b2')+';font-weight:700">'+rt+'</span>')})();
+    sm.textContent='雨 '+(r.rain==null||r.rain===''?'-':r.rain+'%')+'  💨 風 '+(r.wind==null||r.wind===''||isNaN(r.wind)?'-':Math.round(r.wind)+'m/s')+'  最高'+(r.max==null?'-':r.max)+'℃ / 最低'+(r.min==null?'-':r.min)+'℃  更新 '+clk(ts)+(r.est?'  (近くの値から推定)':'')+(stale?'  (前回の値。いまは更新できません)':'')+(note?'  '+note:'');(function(){var dt0=(new Date().getMonth()+1)+'月'+new Date().getDate()+'日';sm.innerHTML='<span style="color:#e6d8b8;font-weight:700">'+dt0+'</span>  '+sm.innerHTML;var wv=parseFloat(r.wind),tok='💨 風 '+(isNaN(wv)?'-':Math.round(wv)+'m/s');sm.innerHTML=sm.innerHTML.replace(tok,'<span style="color:'+windCol(wv)+';font-weight:700">'+tok+'</span>');[['最高',r.max],['最低',r.min]].forEach(function(p){var v=parseFloat(p[1]);if(isNaN(v))return;var t=p[0]+p[1]+'℃';sm.innerHTML=sm.innerHTML.replace(t,'<span style="color:'+tcol(v)+';font-weight:700">'+t+'</span>')});var rv=parseFloat(r.rain),rt='☔ 雨 '+(r.rain==null||r.rain===''?'-':r.rain+'%');sm.innerHTML=sm.innerHTML.replace(rt,'<span style="color:'+((!isNaN(rv)&&rv>=30)?'#8fb3c9':'#9aa3b2')+';font-weight:700">'+rt+'</span>')})();
   }
   function save(pl,r,src){cache={p:pl[0],t:Date.now(),r:r,src:src};try{localStorage.setItem(CK,JSON.stringify(cache))}catch(e){}}
   function nearest(la,lo){
