@@ -4,15 +4,17 @@
 <meta name="robots" content="noindex,nofollow">
 <title>俺の道 管理</title>
 <style>
-body{margin:0;background:#0e0d0c;color:#e8ecf2;font:16px/1.6 system-ui,sans-serif;padding:16px;max-width:640px;margin:auto}
-h1{font-size:22px}h2{font-size:18px;margin:24px 0 8px}
-input{font-size:18px;padding:12px;border-radius:10px;border:1px solid #3d372f;background:#171513;color:#fff;width:100%;box-sizing:border-box;margin:6px 0}
-button{font-size:16px;min-height:52px;padding:0 16px;border-radius:12px;border:0;background:#c9a46a;color:#1a1000;font-weight:700;margin:6px 6px 6px 0}
-button.g{background:#2f2a24;color:#e8ecf2}button.d{background:#ff5a4a;color:#fff}
-.row{background:#171513;border:1px solid #2f2a24;border-radius:12px;padding:12px;margin:8px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}
-.row small{display:block;color:#9aa6b8;font-size:13px;word-break:break-all}
-.msg{color:#c9a46a;min-height:1.5em}
-.warn{font-size:13px;color:#9aa6b8}
+/* デザイン「北の国道」(index.html と同じ色) */
+body{margin:0;background:#0a0e10;color:#eef1ee;font:16px/1.7 'Hiragino Sans','Yu Gothic',system-ui,sans-serif;padding:24px 16px;max-width:640px;margin:auto;-webkit-font-smoothing:antialiased}
+h1{font-size:22px;letter-spacing:.06em;font-weight:900}h1::before{content:'';display:block;width:24px;height:4px;border-radius:1px;margin-bottom:14px;background:repeating-linear-gradient(135deg,#ec5f3f 0 4px,#eef1ee 4px 8px)}
+h2{font-size:13px;letter-spacing:.2em;color:#8e9a9c;margin:28px 0 8px}
+input{font-size:17px;padding:12px 16px;border-radius:999px;border:1px solid #2e3a3f;background:#11171a;color:#eef1ee;width:100%;box-sizing:border-box;margin:6px 0;font-family:inherit}
+button{font-size:15px;min-height:48px;padding:0 20px;border-radius:999px;border:1px solid #eef1ee;background:#eef1ee;color:#0a0e10;font-weight:700;margin:6px 6px 6px 0;font-family:inherit;cursor:pointer}
+button.g{background:transparent;color:#eef1ee;border-color:#2e3a3f}button.d{background:#ec5f3f;border-color:#ec5f3f;color:#fff}
+.row{background:#11171a;border:1px solid #1f282c;border-radius:16px;padding:12px 14px;margin:8px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.row small{display:block;color:#8e9a9c;font-size:13px;word-break:break-all}
+.msg{color:#ec5f3f;min-height:1.5em}
+.warn{font-size:13px;color:#8e9a9c}
 </style></head><body>
 <h1>俺の道 管理画面</h1>
 <div id="lock">
@@ -25,7 +27,7 @@ button.g{background:#2f2a24;color:#e8ecf2}button.d{background:#ff5a4a;color:#fff
   <button class="g" id="reload" type="button">読み直す</button>
   <button class="d" id="stale" type="button">古い登録をまとめて消す(6時間より前)</button>
   <h2>友達に知らせる</h2>
-  <a id="app-line" target="_blank" rel="noopener" style="background:#06c755;color:#fff;font-weight:700;font-size:17px;display:block;text-align:center;text-decoration:none;padding:14px;border-radius:12px" href="https://line.me/R/msg/text/?%E4%BF%BA%E3%81%AE%E9%81%93%3A%20%E5%8C%97%E6%B5%B7%E9%81%93%E3%82%92%E3%83%90%E3%82%A4%E3%82%AF%E3%81%A7%E8%B5%B0%E3%82%8B%E3%82%A2%E3%83%97%E3%83%AA%E3%80%82%0Ahttps%3A%2F%2Fmarronbug-star.github.io%2Fore-no-michi%2F">LINEで、このアプリを友達に送る</a>
+  <a id="app-line" target="_blank" rel="noopener" style="background:#06c755;color:#fff;font-weight:700;font-size:17px;display:block;text-align:center;text-decoration:none;padding:14px;border-radius:999px" href="https://line.me/R/msg/text/?%E4%BF%BA%E3%81%AE%E9%81%93%3A%20%E5%8C%97%E6%B5%B7%E9%81%93%E3%82%92%E3%83%90%E3%82%A4%E3%82%AF%E3%81%A7%E8%B5%B0%E3%82%8B%E3%82%A2%E3%83%97%E3%83%AA%E3%80%82%0Ahttps%3A%2F%2Fmarronbug-star.github.io%2Fore-no-michi%2F">LINEで、このアプリを友達に送る</a>
   <button class="d" id="legacy" type="button" hidden>前の作りのデータを、ぜんぶ消す</button>
   <h2>いま登録されている人(peers)</h2>
   <div id="peers"></div>
