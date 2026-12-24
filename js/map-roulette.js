@@ -73,6 +73,8 @@
     });
     function apply(){
       var k=vb.w/W;svg.setAttribute('viewBox',vb.x+' '+vb.y+' '+vb.w+' '+vb.h);
+      /* 全体を見ているときは、縦に指を動かすとページが動く。拡大中だけ、地図を動かす。 */
+      svg.style.touchAction=vb.w<W?'none':'pan-y';
       items.forEach(function(it){
         it.ch.setAttribute('r',16*k);it.cv.setAttribute('r',7*k);it.cv.setAttribute('stroke-width',2*k);
         var bg=(window.__bigIt===it)?3:1;
@@ -91,8 +93,9 @@
       vb.w=vb.w/f;vb.h=vb.w*H/W;clampVB();
       vb.x=nx-vb.w*fx;vb.y=ny-vb.h*fy;clampVB();apply();
     }
-    svg.style.touchAction='none';
+    svg.style.touchAction='pan-y';
     svg.addEventListener('wheel',function(e){
+      if(e.deltaY>0&&vb.w>=W)return; /* 全体のときに下へ回したら、ページを動かす */
       e.preventDefault();var r=svg.getBoundingClientRect();
       zoomAt(e.deltaY<0?1.25:0.8,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);
     },{passive:false});
@@ -702,7 +705,7 @@
       })();
       var conf=[];for(var m=0;m<36;m++){var cc=document.createElementNS('http://www.w3.org/2000/svg','circle');cc.setAttribute('r',(2.5+Math.random()*2.5)*k);cc.setAttribute('fill',SPIN[m%7]);cc.setAttribute('cx',cx);cc.setAttribute('cy',cy);svg.appendChild(cc);fx.push(cc);var an=Math.random()*6.283,sp=(50+Math.random()*110)*k;conf.push({e:cc,dx:Math.cos(an)*sp,dy:Math.sin(an)*sp})}
       var t0=Date.now();(function fl(){var u=(Date.now()-t0)/1400;if(u>=1||!document.body.contains(svg)){conf.forEach(function(c){if(c.e.parentNode)c.e.parentNode.removeChild(c.e)});return}conf.forEach(function(c){c.e.setAttribute('cx',cx+c.dx*u);c.e.setAttribute('cy',cy+c.dy*u+90*k*u*u);c.e.setAttribute('opacity',1-u)});requestAnimationFrame(fl)})();
-      strip.textContent='';var bb=document.createElement('b');bb.textContent=pw(c.name)+'(約'+kmNum(c)+'km)';bb.style.cssText='display:block;font-size:30px;line-height:1.25;font-weight:900;margin-bottom:12px;word-break:keep-all;overflow-wrap:anywhere';strip.appendChild(bb);
+      strip.textContent='';var bb=document.createElement('b');bb.textContent=pw(c.name)+'(約'+kmNum(c)+'km)';bb.style.cssText='display:block;font-size:'+(String(c.name).replace(/コース$/,'').length>8?24:30)+'px;line-height:1.25;font-weight:900;margin-bottom:12px;word-break:keep-all;overflow-wrap:anywhere';strip.appendChild(bb);
       var go=document.createElement('button');go.type='button';go.className='btn sm';go.style.cssText='display:block;margin-top:8px;min-height:48px;width:100%';go.textContent='このコースを見る';
       go.addEventListener('click',function(){openCourse(c.id)});strip.appendChild(go);strip.style.display='block';
       };

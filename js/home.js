@@ -54,7 +54,7 @@
     if(id==='ran-box'){
       if(typeof renderRan==='function')renderRan();
       body.hidden=false;b.setAttribute('aria-expanded','true');
-      c.style.display='none';b.style.cursor='default';b.removeAttribute('aria-controls');var hr0=document.querySelector('.hero');if(hr0&&hr0.parentNode){var rf=hr0;['gobox','runbox','ran-box'].forEach(function(i2){var b2=document.getElementById(i2);if(b2){hr0.parentNode.insertBefore(b2,rf.nextSibling);rf=b2}})}
+      c.style.display='none';b.style.cursor='default';b.removeAttribute('aria-controls');var hr0=document.querySelector('.hero');if(hr0&&hr0.parentNode){var rf=hr0;['gobox','runbox','grp-box','ran-box'].forEach(function(i2){var b2=document.getElementById(i2);if(b2){hr0.parentNode.insertBefore(b2,rf.nextSibling);rf=b2}})}
     }
     if(id!=='ran-box')b.addEventListener('click',function(){
       var open=body.hidden;body.hidden=!open;b.setAttribute('aria-expanded',open?'true':'false');

@@ -41,18 +41,22 @@
       return [PL[0][0],PL[0][1],PL[0][2]];
     });
   }
+  var seqN=0;
   function load(){
-    if(busy)return;busy=true;
+    var my=++seqN;busy=true;
     resolvePlace().then(function(pl){
+      if(my!==seqN)return;
       var pt=[{n:pl[0],a:pl[1],b:pl[2]}],hr=jstHour();
       var cached=cache&&cache.p===pl[0]?cache:null;
       return wxDirect(pt,[hr],0).then(function(rows){
+        if(my!==seqN)return;
         var r=rows[0];failed=false;last=Date.now();paint(r,last,'direct');save(pl,r,'direct');
       }).catch(function(){
+        if(my!==seqN)return;
         if(cached){failed=false;paint(cached.r,cached.t,cached.src,true)}
         else{failed=true;t.textContent='--℃';w.textContent='取れませんでした。押すと、天気の欄を開きます。';sm.textContent=note}
       });
-    }).then(function(){busy=false});
+    }).then(function(){if(my===seqN)busy=false});
   }
   (function(){if(cache&&Date.now()-cache.t<6*3600000){paint(cache.r,cache.t,cache.src,false);last=cache.t}})();
   sel.addEventListener('change',function(){

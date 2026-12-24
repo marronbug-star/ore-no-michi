@@ -28,9 +28,12 @@
     var v=inp.value.trim().toLowerCase();
     rows.forEach(function(r){r.a.style.display=((!reg||r.k===reg)&&(!v||r.s.indexOf(v)>=0))?'flex':'none'});
     heads.forEach(function(g){var any=g.items.some(function(r){return r.a.style.display!=='none'});g.h.style.display=(any&&!byDist)?'':'none'});
+    var none=!rows.some(function(r){return r.a.style.display!=='none'});
+    if(!nt.dataset.t)nt.dataset.t=nt.textContent;
+    nt.textContent=none?'見つかりませんでした。町の名前を漢字で入れるか、地域を「ぜんぶ」にしてみてください。':nt.dataset.t;nt.style.color=none?'#e7bf55':'#8e9a9c';
   });
   btn.addEventListener('click',function(){panel.hidden=false;btn.setAttribute('aria-expanded','true');btn.style.display='none'});
-  var here=null,byDist=false,sb=document.createElement('button');sb.type='button';sb.className='btn sm ghost';sb.textContent='近い順に並べる';sb.style.cssText='margin-bottom:8px';sb.hidden=false;
+  var here=null,byDist=false,want=false,sb=document.createElement('button');sb.type='button';sb.className='btn sm ghost';sb.textContent='近い順に並べる';sb.style.cssText='margin-bottom:8px';sb.hidden=false;
   var msg=document.createElement('div');msg.style.cssText='font-size:12px;color:#8e9a9c;margin-bottom:8px';
   panel.insertBefore(sb,inp.nextSibling);panel.insertBefore(msg,sb);
   var reg='',chipBox=document.createElement('div');chipBox.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px';var chipBtns=[];
@@ -52,9 +55,9 @@
   function locate(){
     if(!navigator.geolocation){msg.textContent='この端末では、現在地が使えません。';return}
     msg.textContent='現在地を調べています…';
-    navigator.geolocation.getCurrentPosition(function(p){here={la:p.coords.latitude,lo:p.coords.longitude};showD();sb.hidden=false;msg.textContent='現在地から、道のりの目安です(まっすぐの距離の約1.3倍)。町の中心からの、おおよその値です。';if(byDist)layout()},function(){msg.textContent='現在地が取れません。下の町を押すと、そこからの距離が出ます。';mp(msg.parentNode,function(la,lo){here={la:la,lo:lo};showD();sb.hidden=false;msg.textContent='選んだ町からの、道のりの目安です(まっすぐの距離の約1.3倍)。';if(byDist)layout()},msg)},{enableHighAccuracy:false,timeout:8000,maximumAge:300000});
+    navigator.geolocation.getCurrentPosition(function(p){here={la:p.coords.latitude,lo:p.coords.longitude};showD();sb.hidden=false;msg.textContent='現在地から、道のりの目安です(まっすぐの距離の約1.3倍)。町の中心からの、おおよその値です。';if(byDist||want){want=false;byDist=true;sb.textContent='地域ごとに戻す';layout()}},function(){msg.textContent='現在地が取れません。下の町を押すと、そこからの距離が出ます。';mp(msg.parentNode,function(la,lo){here={la:la,lo:lo};showD();sb.hidden=false;msg.textContent='選んだ町からの、道のりの目安です(まっすぐの距離の約1.3倍)。';if(byDist||want){want=false;byDist=true;sb.textContent='地域ごとに戻す';layout()}},msg)},{enableHighAccuracy:false,timeout:8000,maximumAge:300000});
   }
-  sb.addEventListener('click',function(){if(!here){locate();return}byDist=!byDist;sb.textContent=byDist?'地域ごとに戻す':'近い順に並べる';layout()});
+  sb.addEventListener('click',function(){if(!here){want=true;locate();return}byDist=!byDist;sb.textContent=byDist?'地域ごとに戻す':'近い順に並べる';layout()});
   btn.addEventListener('click',function(){if(!panel.hidden&&!here)locate()});
   wrap.appendChild(btn);wrap.appendChild(panel);list.parentNode.insertBefore(wrap,list);
 })();

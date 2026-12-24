@@ -265,3 +265,82 @@
 })();
 /* === 下の「ルーレットを回す/もう一度まわす」ボタンを隠す(地図のボタンだけ使う) === */
 (function(){var b=document.getElementById('auto-btn');if(b&&b.parentNode)b.parentNode.style.display='none'})();
+
+/* 使いやすさ: 名前の欄で Enter でも入れる。グループに入っていないときの「走ろうぜ」の知らせ。 */
+(function(){
+  var gn=document.getElementById('gate-nick'),ok=document.getElementById('gate-ok');
+  if(gn&&ok)gn.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();ok.click()}});
+  var gb=document.getElementById('go-btn'),h=document.getElementById('go-hint');
+  if(gb&&h)gb.addEventListener('click',function(){setTimeout(function(){
+    h.textContent=roomRef?'':'グループに入っていないので、友達には届いていません。「LINEで誘う」か、下の「友達のグループ」で入ってください。';
+  },50)});
+  var gc=document.getElementById('go-cancel');if(gc&&h)gc.addEventListener('click',function(){h.textContent=''});
+})();
+
+/* 通る町がないコースでは「コースの町をたどる」を出さない(押しても道が変わらないため) */
+(function(){
+  var b2=document.querySelector('.hw-b[data-hw="2"]');if(!b2||typeof openCourse!=='function')return;
+  var orig=openCourse;
+  openCourse=function(id){
+    var r=orig.apply(this,arguments);
+    try{var h2=document.getElementById('d-name');if(h2){h2.tabIndex=-1;h2.style.outline='none';if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#course-list,#v-courses'))h2.focus({preventScroll:true})}}catch(err){}
+    try{
+      var l=(typeof WXP!=='undefined'&&WXP[id])||[];var has=l.length>1;
+      b2.hidden=!has;b2.style.display=has?'':'none';
+      if(!has&&noHw===2){var b0=document.querySelector('.hw-b[data-hw="0"]');if(b0)b0.click()}
+    }catch(err){}
+    return r;
+  };
+})();
+
+/* スマホの「もどる」で、アプリの前の画面にもどる(アプリから出てしまわないように) */
+(function(){
+  if(typeof show!=='function'||!window.history||!history.pushState)return;
+  var base=show,cur='home',busy=false;
+  try{history.replaceState({oreV:'home'},'')}catch(e){}
+  show=function(name){
+    var r=base.apply(this,arguments);
+    if(!busy&&name&&name!==cur){try{history.pushState({oreV:name},'')}catch(e){}}
+    cur=name||cur;return r;
+  };
+  window.addEventListener('popstate',function(ev){
+    var v=ev.state&&ev.state.oreV;if(!v)return;
+    busy=true;try{show(v)}finally{busy=false}
+  });
+})();
+
+/* 天気チェック: 今日のもう過ぎた時刻は選べないようにする(過ぎていたら明日にする) */
+(function(){
+  var d=document.getElementById('hwx-day'),h=document.getElementById('hwx-hour');if(!d||!h)return;
+  function fix(){
+    var now=new Date().getHours(),today=d.value==='0',any=false;
+    [].forEach.call(h.options,function(o){var past=today&&parseInt(o.value,10)<now;o.disabled=past;if(!past)any=true});
+    d.options[0].disabled=![].some.call(h.options,function(o){return parseInt(o.value,10)>=now});
+    if(today&&d.options[0].disabled){d.value='1';return fix()}
+    if(h.selectedOptions[0]&&h.selectedOptions[0].disabled){var f=[].find.call(h.options,function(o){return !o.disabled});if(f)h.value=f.value}
+  }
+  d.addEventListener('change',fix);fix();setInterval(fix,600000);
+})();
+
+/* 天気チェック: 調べている間に場所や時刻を変えたら、終わったあとに、変えたほうで調べなおす */
+(function(){
+  var go=document.getElementById('hwx-go');if(!go||!window.MutationObserver)return;var again=false;
+  ['hwx-course','hwx-day','hwx-hour'].forEach(function(id){var s=document.getElementById(id);if(s)s.addEventListener('change',function(){if(go.disabled)again=true})});
+  new MutationObserver(function(){if(!go.disabled&&again){again=false;setTimeout(function(){go.click()},0)}}).observe(go,{attributes:true,attributeFilter:['disabled']});
+})();
+
+/* ルーレットが回っている間は、距離を変えられないようにする(変えると地図が描きなおされて、結果が消えるため) */
+(function(){
+  var inner=window.__spinHook;
+  function sliders(){return ['km-max','km-max2'].map(function(id){return document.getElementById(id)}).filter(Boolean)}
+  var t=null,t0=0;
+  function lock(on){sliders().forEach(function(s){s.disabled=on;s.style.opacity=on?'.4':'';s.title=on?'ルーレットが止まってから変えられます':''})}
+  function done(){return [].some.call(document.querySelectorAll('button'),function(b){return /このコースを見る/.test(b.textContent)&&b.offsetParent})}
+  function wrapped(c,final,start){
+    if(start){lock(true);t0=Date.now();if(t)clearInterval(t);t=setInterval(function(){if(done()||Date.now()-t0>90000){clearInterval(t);t=null;lock(false)}},400)}
+    if(typeof inner==='function')return inner.apply(this,arguments);
+    if(final&&window.__snd)try{__snd.win()}catch(err){}
+  }
+  /* 地図が描きなおされて __spinHook が入れかわっても、いつも上の処理を通す */
+  try{Object.defineProperty(window,'__spinHook',{configurable:true,get:function(){return wrapped},set:function(f){inner=f}})}catch(err){}
+})();

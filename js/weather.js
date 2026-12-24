@@ -51,7 +51,7 @@ function wxShow(rows,note,srcs,outEl){
   });
   var mx=-1;rows.forEach(function(r){var n=Number(r.rain);if(r.rain!=null&&r.rain!==''&&!isNaN(n)&&n>mx)mx=n});
   if(mx>=0){var rv=document.createElement('div');rv.className='rainv';rv.style.setProperty('--rc',rainCol(mx));
-    rv.textContent=mx>=60?'雨の心配が大きいです。日を変えるか、別のコースにすることも考えてください。(最大 '+mx+'%)':(mx>=30?'雨が降るかもしれません。雨具と、すべりやすい路面に備えてください。(最大 '+mx+'%)':'いまのところ、雨の心配は少ないです。(最大 '+mx+'%)');
+    var snw=rows.some(function(r){return /雪/.test(String(r.weather||''))});rv.textContent=mx>=60?'雨の心配が大きいです。日を変えるか、別のコースにすることも考えてください。(最大 '+mx+'%)':(snw?'雪の予報があります。路面がすべりやすく、凍るおそれがあります。(雨・雪 最大 '+mx+'%)':(mx>=30?'雨が降るかもしれません。雨具と、すべりやすい路面に備えてください。(最大 '+mx+'%)':'いまのところ、雨の心配は少ないです。(最大 '+mx+'%)'));
     out.appendChild(rv)}
   var cold=rows.some(function(r){return r.now!=null&&r.now!==''&&Number(r.now)<=3});
   if(cold){var wn=document.createElement('div');wn.className='src';wn.style.cssText='color:#ec5f3f;font-weight:700;font-size:14px;margin-top:10px';wn.textContent='3℃以下の場所があります。路面が凍るおそれがあります。この温度では、走らないでください。';out.appendChild(wn)}
