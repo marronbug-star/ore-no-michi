@@ -43,7 +43,7 @@ main{flex:1;padding-bottom:96px}
 .btn.sm{padding:10px 18px;font-size:14.5px;min-height:44px}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .eyebrow{display:flex;align-items:center;gap:10px;font-family:var(--num);font-weight:600;letter-spacing:.3em;font-size:12.5px;line-height:1.4;color:var(--accent);text-transform:uppercase}
-.eyebrow::before{content:"";flex:0 0 22px;height:4px;border-radius:1px;background:var(--yabane)}
+.eyebrow::before{content:none}
 .chip{font-size:12px;line-height:1.6;border:1px solid var(--line2);border-radius:999px;padding:2px 10px;color:var(--muted);white-space:nowrap}
 .page-head{padding:34px 20px 16px}
 .page-head h2{font-size:30px;letter-spacing:.06em;margin-top:10px!important}
@@ -373,7 +373,7 @@ select{-webkit-appearance:none;appearance:none;background-image:var(--chev);back
 .gate{position:fixed;inset:0;z-index:50;background:rgba(10,14,16,.88);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center;padding:20px}
 .gate[hidden]{display:none}
 .gate .box{max-width:360px;width:100%;margin:0;padding:30px 22px 22px;border-radius:24px;background:linear-gradient(180deg,var(--surface2),var(--surface))}
-.gate .box::before{content:"";display:block;width:28px;height:4px;border-radius:1px;background:var(--yabane);margin-bottom:18px}
+.gate .box::before{content:none}
 .gate h2{font-family:var(--display);font-size:32px;letter-spacing:.1em;margin-bottom:10px}
 .gate .nickrow{flex-direction:column}.gate .nickrow .btn{width:100%}
 .alertslot:not(:empty){padding-top:44px}
