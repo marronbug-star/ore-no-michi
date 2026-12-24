@@ -30,7 +30,7 @@
     var WK='tour_ekiwx_v4',got=false;
     rows.forEach(function(r){var w=document.createElement('small');w.className='ekiwx';r.w=w;r.a.firstChild.appendChild(w)});
     function col(v,y,rd){return v>=rd?'#ec5f3f':(v>=y?'#e7bf55':'')}
-    function paint(d){rows.forEach(function(r){var x=r.c&&d[r.c[0]+','+r.c[1]];r.w.textContent='';if(!x)return;
+    function paint(d){rows.forEach(function(r){if(r.w.style.color==='rgb(142, 154, 156)'||r.w.style.color==='#8e9a9c'){r.w.textContent='';r.w.style.color=''}});rows.forEach(function(r){var x=r.c&&d[r.c[0]+','+r.c[1]];r.w.textContent='';if(!x)return;
       var t=document.createElement('b');t.textContent=x[0]+'℃';var tc=x[0]<=0?'#ec5f3f':(x[0]<=5?'#e7bf55':'');if(tc)t.style.color=tc;
       var k=document.createElement('span');k.textContent=((typeof WXC!=='undefined'&&WXC[x[1]])||'');
       var hl=document.createElement('span');if(x[4]!=null&&x[5]!=null){var hx=document.createElement('i');hx.textContent='最高'+x[4]+'℃';var hn=document.createElement('i');hn.textContent='最低'+x[5]+'℃';var nc=x[5]<=0?'#ec5f3f':(x[5]<=5?'#e7bf55':'');if(nc)hn.style.color=nc;hl.appendChild(hx);hl.appendChild(document.createTextNode(' / '));hl.appendChild(hn)}
@@ -39,6 +39,7 @@
       [t,k,hl,wd,rn].forEach(function(e,i){if(!e.textContent)return;if(i)r.w.appendChild(document.createTextNode(i===1?' ':'  '));r.w.appendChild(e)})})}
     function load(){
       if(got)return;got=true;
+      rows.forEach(function(r){if(!r.w.firstChild){r.w.textContent='天気を取っています…';r.w.style.color='#8e9a9c'}});
       try{var c=JSON.parse(localStorage.getItem(WK)||'null');if(c&&Date.now()-c.t<30*60000&&c.d){paint(c.d);return}}catch(e){}
       var pts=[],seen={};rows.forEach(function(r){if(r.c){var k=r.c[0]+','+r.c[1];if(!seen[k]){seen[k]=1;pts.push(r.c)}}});
       var parts=[];for(var i=0;i<pts.length;i+=60)parts.push(pts.slice(i,i+60));
@@ -65,7 +66,7 @@
   var here=null,byDist=false,want=false,sb=document.createElement('button');sb.type='button';sb.className='btn sm ghost';sb.textContent='近い順に並べる';sb.style.cssText='margin-bottom:8px';sb.hidden=false;
   var msg=document.createElement('div');msg.style.cssText='font-size:12px;color:#8e9a9c;margin-bottom:8px';
   panel.insertBefore(sb,inp.nextSibling);panel.insertBefore(msg,sb);
-  var reg='',chipBox=document.createElement('div');chipBox.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px';var chipBtns=[];
+  var reg='',chipBox=document.createElement('div');chipBox.id='st-chips';chipBox.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px';var chipBtns=[];
   [['','ぜんぶ']].concat(Object.keys(ALL).map(function(k){return [k,k+'('+ALL[k].length+')']})).forEach(function(p){
     var c=document.createElement('button');c.type='button';c.textContent=p[1];c.style.cssText='padding:9px 16px;border-radius:999px;border:1px solid #2e3a3f;background:transparent;color:#eef1ee;font-size:14px;font-weight:700;min-height:44px;font-family:inherit;cursor:pointer';
     c.addEventListener('click',function(){reg=p[0];chipBtns.forEach(function(b){var on=b.k===reg;b.el.style.background=on?'#eef1ee':'transparent';b.el.style.borderColor=on?'#eef1ee':'#2e3a3f';b.el.style.color=on?'#0a0e10':'#eef1ee'});inp.dispatchEvent(new Event('input'))});
@@ -77,7 +78,7 @@
   function hav(a,b,c,d){var p=Math.PI/180,dl=(d-b)*p,dp=(c-a)*p,h=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(a*p)*Math.cos(c*p)*Math.sin(dl/2)*Math.sin(dl/2);return 2*6371*Math.asin(Math.sqrt(h))}
   function showD0(){rows.forEach(function(r){if(here&&r.c){r.km=Math.round(hav(here.la,here.lo,r.c[0],r.c[1])*1.3);r.ds.textContent='約'+r.km+'km'}else{r.km=1e9;r.ds.textContent=''}})}
   /* 道で走る距離(OSRM・地図データ OpenStreetMap)。取れないときは、まっすぐの距離の約1.3倍の目安のまま */
-  var roadTok=0,roadCache={};
+  var roadTok=0,roadCache={},roadBusy={},locating=false;
   function showD(){showD0();roadD()}
   function roadD(){
     if(!here||!window.fetch)return;var tok=++roadTok,la=Math.round(here.la*100)/100,lo=Math.round(here.lo*100)/100,key=la+','+lo;
@@ -85,12 +86,13 @@
     function apply(km){if(tok!==roadTok)return;var n=0;dst.forEach(function(r,i){var v=km[i];if(v!=null&&isFinite(v)){r.km=Math.max(1,Math.round(v));r.ds.textContent='約'+r.km+'km';n++}});
       if(n){msg.textContent=msg.textContent.replace(/道のりの目安です\(まっすぐの距離の約1\.3倍\)。?/,'道で走る距離(片道)です。');if(byDist)layout()}}
     if(roadCache[key]){apply(roadCache[key]);return}
+    if(roadBusy[key]){roadTok=roadBusy[key];return}roadBusy[key]=tok;
     var out=new Array(dst.length),jobs=[];
     for(var i=0;i<dst.length;i+=80)(function(st){var part=dst.slice(st,st+80);
       var url='https://router.project-osrm.org/table/v1/driving/'+lo+','+la+';'+part.map(function(r){return r.c[1].toFixed(4)+','+r.c[0].toFixed(4)}).join(';')+'?sources=0&annotations=distance';
       var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},12000);
       jobs.push(fetch(url,ac?{signal:ac.signal}:{}).then(function(res){return res.json()}).then(function(j){clearTimeout(tm);var d=j&&j.distances&&j.distances[0];if(!d)throw 0;part.forEach(function(r,k){var v=d[k+1];out[st+k]=v==null?null:v/1000})}))})(i);
-    Promise.all(jobs).then(function(){roadCache[key]=out;apply(out)}).catch(function(){});
+    Promise.all(jobs).then(function(){roadBusy[key]=0;roadCache[key]=out;apply(out)}).catch(function(){roadBusy[key]=0});
   }
   function layout(){
     if(byDist){heads.forEach(function(g){g.h.style.display='none'});rows.slice().sort(function(a,b){return a.km-b.km}).forEach(function(r){panel.insertBefore(r.a,nt)})}
@@ -99,8 +101,9 @@
   }
   function locate(){
     if(!navigator.geolocation){msg.textContent='この端末では、現在地が使えません。';return}
+    if(locating)return;locating=true;
     msg.textContent='現在地を調べています…';
-    navigator.geolocation.getCurrentPosition(function(p){here={la:p.coords.latitude,lo:p.coords.longitude};showD();sb.hidden=false;msg.textContent='現在地から、道のりの目安です(まっすぐの距離の約1.3倍)。町の中心からの、おおよその値です。';if(byDist||want){want=false;byDist=true;sb.textContent='地域ごとに戻す';layout()}},function(){msg.textContent='現在地が取れません。下の町を押すと、そこからの距離が出ます。';mp(msg.parentNode,function(la,lo){here={la:la,lo:lo};showD();sb.hidden=false;msg.textContent='選んだ町からの、道のりの目安です(まっすぐの距離の約1.3倍)。';if(byDist||want){want=false;byDist=true;sb.textContent='地域ごとに戻す';layout()}},msg)},{enableHighAccuracy:false,timeout:8000,maximumAge:300000});
+    navigator.geolocation.getCurrentPosition(function(p){locating=false;here={la:p.coords.latitude,lo:p.coords.longitude};showD();sb.hidden=false;msg.textContent='現在地から、道のりの目安です(まっすぐの距離の約1.3倍)。町の中心からの、おおよその値です。';if(byDist||want){want=false;byDist=true;sb.textContent='地域ごとに戻す';layout()}},function(){locating=false;msg.textContent='現在地が取れません。下の町を押すと、そこからの距離が出ます。';mp(msg.parentNode,function(la,lo){here={la:la,lo:lo};showD();sb.hidden=false;msg.textContent='選んだ町からの、道のりの目安です(まっすぐの距離の約1.3倍)。';if(byDist||want){want=false;byDist=true;sb.textContent='地域ごとに戻す';layout()}},msg)},{enableHighAccuracy:false,timeout:8000,maximumAge:300000});
   }
   sb.addEventListener('click',function(){if(!here){want=true;locate();return}byDist=!byDist;sb.textContent=byDist?'地域ごとに戻す':'近い順に並べる';layout()});
   btn.addEventListener('click',function(){if(!panel.hidden&&!here)locate()});

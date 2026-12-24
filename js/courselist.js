@@ -4,7 +4,7 @@ function tierOf(c){var n=kmNum(c);return n<=170?1:(n<=225?2:3)}
 var TIERN={1:'近場',2:'ふつう',3:'ロング'};
 function pw(n){return String(n).replace(/・/g,'・\u200b').replace(/(コース)$/,'\u200b$1')}
 function cardHtml(c){
-  var t=tierOf(c);return '<button class="card t'+t+'" data-tier="'+t+'" data-course="'+c.id+'"><div class="km"><span class="rt">往復</span><span class="n">'+kmNum(c)+'</span><span class="u">km</span></div><div class="info"><div class="area">'+c.area+'</div><div class="name">'+pw(c.name)+'</div><div class="sum">'+c.summary+'</div><div class="cwx" id="cw-'+c.id+'" style="font-size:12px;font-weight:700;margin:3px 0"></div><div class="meta"><span class="chip tier">'+TIERN[t]+'</span><span class="chip">'+c.time+'</span>'+(kmNum(c)>=400?'<span class="chip stay">日帰り不可</span>':'')+'</div></div></button>';
+  var t=tierOf(c);return '<button class="card t'+t+'" data-tier="'+t+'" data-course="'+c.id+'"><div class="km"><span class="rt">往復</span><span class="n">'+kmNum(c)+'</span><span class="u">km</span></div><div class="info"><div class="area">'+c.area+'</div><div class="name">'+pw(c.name)+'</div><div class="sum">'+c.summary+'</div><div class="cwx" id="cw-'+c.id+'" style="font-size:14px;font-weight:700;margin:3px 0"></div><div class="meta"><span class="chip tier">'+TIERN[t]+'</span><span class="chip">'+c.time+'</span>'+(kmNum(c)>=400?'<span class="chip stay">日帰り不可</span>':'')+'</div></div></button>';
 }
 var maxKm=500;
 function renderList(){

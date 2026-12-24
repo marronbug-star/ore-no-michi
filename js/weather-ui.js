@@ -59,7 +59,7 @@ function courseTemp(c){
 var _lwBusy=false;
 function rainWord(r){var t=parseFloat(r&&r.now),m=parseFloat(r&&r.min);return /雪|みぞれ/.test(String(r&&r.weather||''))||t<=0||m<=0?'雨・雪':'雨'}
 function fillCw(id,r){
-  var e=document.getElementById('cw-'+id);if(!e)return;e.textContent='';
+  var e=document.getElementById('cw-'+id);if(!e)return;e.textContent='';e.removeAttribute('data-wait');e.style.color='';
   var n=(r.now==null||r.now===''||isNaN(r.now))?'--':r.now,rn=parseFloat(r.rain);
   var a=mk('span','',n+'℃ '),w=mk('span','',r.weather||''),c=wxCols(String(r.weather||''));
   a.style.color=c[0]||'';wxPaint(w,r.weather);e.appendChild(a);e.appendChild(w);
@@ -76,10 +76,12 @@ function listWx(){
   });
   if(!need.length||_lwBusy)return;
   _lwBusy=true;
+  function note(t){need.forEach(function(id){var e=document.getElementById('cw-'+id);if(e&&(!e.firstChild||e.getAttribute('data-wait'))){e.textContent=t;e.setAttribute('data-wait','1');e.style.color='#8e9a9c'}})}
+  note('天気を取っています…');
   var hr=new Date(Date.now()+(new Date().getTimezoneOffset()+540)*60000).getHours();
   function pts(ids){return ids.map(function(id){var l=WXP[id],p=l[l.length-1];return {n:p[0],a:p[1],b:p[2]}})}
   function put(ids,rows,src){ids.forEach(function(id,i){var r=rows[i];if(!r)return;cwx[id]={t:Date.now(),r:r,src:src};fillCw(id,r)});try{localStorage.setItem(CWX_KEY,JSON.stringify(cwx))}catch(e){}}
-  wxDirect(pts(need),need.map(function(){return hr}),0).then(function(rows){put(need,rows,'direct')}).catch(function(){}).then(function(){_lwBusy=false});
+  wxDirect(pts(need),need.map(function(){return hr}),0).then(function(rows){put(need,rows,'direct');note('天気を取れませんでした(電波のよい所で、もう一度ひらくと出ます)')}).catch(function(){note('天気を取れませんでした(電波のよい所で、もう一度ひらくと出ます)')}).then(function(){_lwBusy=false});
 }
 listWx();
 

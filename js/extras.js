@@ -519,7 +519,8 @@
     try{
       if(ev.key===null||ev.key===(typeof RAN_KEY!=='undefined'?RAN_KEY:'tour_ran_v1')){var r=JSON.parse(localStorage.getItem('tour_ran_v1')||'{}');ran=(r&&typeof r==='object'&&!Array.isArray(r))?r:{}}
       if(ev.key===null||ev.key==='tour_ranmemo_v1'){var m=JSON.parse(localStorage.getItem('tour_ranmemo_v1')||'{}');memo=(m&&typeof m==='object'&&!Array.isArray(m))?m:{}}
-      if(ev.key===null||ev.key==='tour_ran_v1'||ev.key==='tour_ranmemo_v1'){if(typeof renderRan==='function')renderRan();if(typeof current!=='undefined'&&current&&typeof updRanBtn==='function')updRanBtn()}
+      if(ev.key===null||ev.key==='tour_ran_v1'||ev.key==='tour_ranlog_v1'){if(typeof rlog!=='undefined')rlog=null}
+      if(ev.key===null||ev.key==='tour_ran_v1'||ev.key==='tour_ranmemo_v1'||ev.key==='tour_ranlog_v1'){if(typeof renderRan==='function')renderRan();if(typeof current!=='undefined'&&current&&typeof updRanBtn==='function')updRanBtn()}
     }catch(x){}
   });
 })();

@@ -2,22 +2,30 @@
 var RAN_KEY='tour_ran_v1',ran={},ranPrev={},ranAll=false;
 try{ran=JSON.parse(localStorage.getItem(RAN_KEY)||'{}')||{}}catch(e){ran={}}
 function saveRan(){try{localStorage.setItem(RAN_KEY,JSON.stringify(ran));return true}catch(e){return false}}
+/* 走った日の記録(同じコースを何回走っても、1回ずつ残す)。むかしの記録(コースごとに最後の日だけ)も、ここに入れる */
+var RLOG_KEY='tour_ranlog_v1',rlog=null;
+function loadLog(){var a=null;try{a=JSON.parse(localStorage.getItem(RLOG_KEY)||'null')}catch(e){}if(!Array.isArray(a))a=[];
+  a=a.filter(function(x){return typeof x==='string'&&/^[a-z0-9_-]+\|\d{4}-\d{2}-\d{2}$/.test(x)});
+  if(ran&&typeof ran==='object'&&!Array.isArray(ran))Object.keys(ran).forEach(function(id){var d=String(ran[id]),k=id+'|'+d;if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&a.indexOf(k)<0)a.push(k)});
+  rlog=a}
+function saveLog(){try{localStorage.setItem(RLOG_KEY,JSON.stringify(rlog||[]));return true}catch(e){return false}}
+function rides(){if(!rlog)loadLog();return rlog.map(function(x){var p=x.split('|');return {id:p[0],d:p[1],c:courses.filter(function(k){return k.id===p[0]})[0]}}).filter(function(x){return x.c})}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function renderRan(){
   var ids=Object.keys(ran).filter(function(id){return courses.some(function(c){return c.id===id})});
-  var total=0;ids.forEach(function(id){var c=courses.filter(function(k){return k.id===id})[0];total+=kmNum(c)});
+  var total=0,rs=rides(),per={};rs.forEach(function(x){total+=kmNum(x.c);per[x.id]=(per[x.id]||0)+1});
   var sum=document.getElementById('ran-sum');sum.textContent='';
   if(!ids.length){sum.textContent='まだ、記録がありません。走ったら、「コース」のタブの詳細で、「走ったので記録する」を押します。'}
   else{
-    var b=document.createElement('b');b.textContent=ids.length;sum.appendChild(b);
-    sum.appendChild(document.createTextNode(' 回。往復の合計は、約'+total+'kmです。'));
+    var b=document.createElement('b');b.textContent=rs.length;sum.appendChild(b);
+    sum.appendChild(document.createTextNode(' 回。往復の合計は、約'+total.toLocaleString('ja-JP')+'kmです。'));
   }
   var ul=document.getElementById('ran-list');ul.textContent='';
   ids.sort(function(a,b){return String(ran[b]).localeCompare(String(ran[a]))}).slice(0,ranAll?999:8).forEach(function(id){
     var c=courses.filter(function(k){return k.id===id})[0];
     var li=document.createElement('li');var d=document.createElement('b');var ds=String(ran[id]);d.textContent=(ds.slice(0,4)===String(new Date().getFullYear())?'':ds.slice(2,4)+'/')+ds.slice(5).replace('-','/');
     var t=document.createElement('span');t.textContent='約'+kmNum(c)+'km';
-    var nm=document.createElement('span');nm.className='rname';nm.textContent=String(c.name).replace(/コース$/,'');
+    var nm=document.createElement('span');nm.className='rname';nm.textContent=String(c.name).replace(/コース$/,'')+(per[id]>1?'('+per[id]+'回)':'');
     li.appendChild(d);li.appendChild(nm);li.appendChild(t);ul.appendChild(li);
   });
   var mb=document.getElementById('ran-more');
@@ -33,6 +41,7 @@ function updRanBtn(){
   if(!c){c=document.createElement('button');c.id='d-rancancel';c.type='button';c.className='btn sm ghost';c.textContent='取り消す';b.parentNode.appendChild(c);
     c.addEventListener('click',function(){
       if(!ran[current.id])return;
+      if(!rlog)loadLog();var lk=current.id+'|'+ran[current.id],li=rlog.indexOf(lk);if(li>=0){rlog.splice(li,1);saveLog()}
       if(ranPrev[current.id]){ran[current.id]=ranPrev[current.id];delete ranPrev[current.id]}else{delete ran[current.id]}saveRan();renderRan();updRanBtn();
       var m=document.getElementById('d-ranmsg');if(m)m.textContent='記録を取り消しました。';
       try{pushMine()}catch(e){}
@@ -47,6 +56,7 @@ document.getElementById('d-ran').addEventListener('click',function(){
     var before=ran[current.id];if(before){ranPrev[current.id]=before}
     ran[current.id]=todayStr();
     if(!saveRan()){if(before){ran[current.id]=before}else{delete ran[current.id]}delete ranPrev[current.id];msg.textContent='スマホの保存場所がいっぱいで、記録できませんでした。「一言・写真」の写真を減らしてから、もう一度押してください。';return}
+    if(!rlog)loadLog();var lk=current.id+'|'+todayStr();if(rlog.indexOf(lk)<0){rlog.push(lk);saveLog()}
     renderRan();updRanBtn();
     msg.textContent=ran[current.id]?'記録しました。ホームの「走った記録」に出ます。':'記録を取り消しました。';
   }catch(e){msg.textContent='うまく動きませんでした。('+(e&&e.message?e.message:e)+')'}
@@ -61,7 +71,7 @@ function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cl
 function renderCal(){
   var box=document.getElementById('cal');if(!box)return;box.textContent='';
   var ids=ranIds(),pre=calY+'-'+('0'+(calM+1)).slice(-2)+'-',days={},tot=0,cnt=0;
-  ids.forEach(function(id){var d=String(ran[id]);if(d.indexOf(pre)===0){days[parseInt(d.slice(8,10),10)]=1;cnt++;tot+=kmNum(courses.filter(function(c){return c.id===id})[0])}});
+  rides().forEach(function(x){if(x.d.indexOf(pre)===0){days[parseInt(x.d.slice(8,10),10)]=1;cnt++;tot+=kmNum(x.c)}});
   var h=mk('div','calh'),pb=mk('button','btn sm ghost','前の月'),nb=mk('button','btn sm ghost','次の月'),tt=mk('b','',calY+'年'+(calM+1)+'月 '+cnt+'回 約'+tot+'km');
   pb.type='button';nb.type='button';
   pb.onclick=function(){calM--;if(calM<0){calM=11;calY--}renderCal()};
@@ -101,9 +111,14 @@ function renderMemos(){
   var no=mk('button','btn sm ghost','やめる');no.type='button';no.hidden=true;
   function ask(on){q.hidden=!on;yes.hidden=!on;no.hidden=!on;rb.hidden=on}
   rb.onclick=function(){ask(true)};no.onclick=function(){ask(false)};
-  yes.onclick=function(){ran={};memo={};saveRan();saveMemo();ask(false);renderRan();updRanBtn();try{pushMine()}catch(e){}};
+  var un=mk('button','btn sm','元にもどす');un.type='button';un.hidden=true;var old=null,ut=0;
+  yes.onclick=function(){if(!rlog)loadLog();old={r:ran,m:memo,l:rlog};ran={};memo={};rlog=[];saveRan();saveMemo();saveLog();ask(false);renderRan();updRanBtn();try{pushMine()}catch(e){}
+    rb.hidden=true;un.hidden=false;clearTimeout(ut);ut=setTimeout(function(){un.hidden=true;old=null;sync()},20000)};
+  un.onclick=function(){if(!old)return;ran=old.r;memo=old.m;rlog=old.l;old=null;clearTimeout(ut);saveRan();saveMemo();saveLog();un.hidden=true;renderRan();updRanBtn();try{pushMine()}catch(e){}};
+  function sync(){if(!q.hidden||!un.hidden)return;rb.hidden=!ranIds().length&&!Object.keys(memo||{}).length}
+  var _rr=renderRan;renderRan=function(){var x=_rr.apply(this,arguments);try{sync()}catch(e){}return x};
   var ln=mk('a','btn sm','LINEで友達に送る');ln.id='ran-line';ln.target='_blank';ln.rel='noopener';ln.href='#';ln.style.marginRight='auto';ln.hidden=true;w.appendChild(ln);
-  [q,yes,no,rb].forEach(function(x){w.appendChild(x)});
+  [q,yes,no,rb,un].forEach(function(x){w.appendChild(x)});sync();
   ul.parentNode.insertBefore(w,ul.nextSibling);
 })();
 /* 「LINEでこのアプリを友達に送る」は 管理画面へ移した */
