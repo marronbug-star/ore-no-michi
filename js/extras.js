@@ -397,3 +397,49 @@
     }
   }catch(x){}
 })();
+
+/* 日の入りの目安: いま出ると、帰りは何時ごろか(電波がなくても、スマホの中で計算) */
+(function(){
+  function jstNow(){return new Date(Date.now()+(new Date().getTimezoneOffset()+540)*60000)}
+  /* 日の入りの時刻(日本時間の時、小数)。NOAA の近似式 */
+  function sunsetH(lat,lon,d,rise){
+    var rad=Math.PI/180,start=Date.UTC(d.getFullYear(),0,0),N=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-start)/864e5);
+    var g=2*Math.PI/365*(N-1+0.5);
+    var eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+    var dec=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+    var ha=Math.acos(Math.cos(90.833*rad)/(Math.cos(lat*rad)*Math.cos(dec))-Math.tan(lat*rad)*Math.tan(dec))/rad;
+    var utcMin=720-4*(lon+(rise?ha:-ha))-eq;return utcMin/60+9;
+  }
+  function hours(t){var m=String(t||'').match(/([\d.]+)\s*時間(?:\s*(\d+)\s*分)?/);if(m)return parseFloat(m[1])+(m[2]?m[2]/60:0);m=String(t||'').match(/(\d+)\s*分/);return m?m[1]/60:NaN}
+  function hm(h){h=(h+24)%24;var H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){H=(H+1)%24;M=0}return H+':'+('0'+M).slice(-2)}
+  window.__sunsetH=sunsetH;
+  function paint(){
+    if(typeof current==='undefined'||!current)return;
+    var box=document.getElementById('d-sun');
+    if(!box){box=document.createElement('div');box.id='d-sun';box.className='wxsub';box.style.cssText='margin:-14px 20px 22px;font-size:14px;line-height:1.6';var wx=document.getElementById('d-wx');if(!wx||!wx.parentNode)return;wx.parentNode.insertBefore(box,wx.nextSibling)}
+    var h=hours(current.time);if(isNaN(h)){box.hidden=true;return}box.hidden=false;
+    var n=jstNow(),now=n.getHours()+n.getMinutes()/60,ss=sunsetH(43.06,141.35,n),sr=sunsetH(43.06,141.35,n,true),back=now+h;
+    box.textContent='';var b=document.createElement('b');
+    if(now<sr-0.25){b.style.color='#e7bf55';b.textContent='まだ暗いです(日の出 '+hm(sr)+')';box.appendChild(b);box.appendChild(document.createTextNode(' 明るくなってから出ると、動物や凍った路面が見えやすくなります。'));return}
+    if(now>=ss-0.25||back>ss){
+      b.style.color=now>=ss?'#ec5f3f':'#e7bf55';
+      b.textContent=now>=ss?'もう日が暮れています(日の入り '+hm(ss)+')':'いま出ると、帰りは'+(back>=24?'夜中':hm(back)+'ごろ')+'。日の入りは '+hm(ss)+' です。';
+      box.appendChild(b);box.appendChild(document.createTextNode(now>=ss?' 暗い道は、動物の飛び出しや路面の凍結に気をつけてください。':' 帰りは暗くなります。ライトと、早めの休憩を。'));
+    }else{
+      b.textContent='いま出ると、帰りは'+hm(back)+'ごろ';box.appendChild(b);box.appendChild(document.createTextNode('(日の入り '+hm(ss)+')'));
+    }
+  }
+  var base=openCourse;openCourse=function(id){var r=base.apply(this,arguments);try{paint()}catch(x){}return r};
+  setInterval(function(){var v=document.getElementById('v-detail');if(v&&!v.hidden&&document.visibilityState==='visible'){try{paint()}catch(x){}}},5*60000);
+})();
+
+/* 記録が勝手に消されないように、ブラウザにお願いする(出てくる確認がない所だけ) */
+(function(){
+  try{localStorage.removeItem('tour_ekiwx_v1');localStorage.removeItem('tour_ekiwx_v2');localStorage.removeItem('tour_ekiwx_v3')}catch(x){}
+  try{
+    if(!navigator.storage||!navigator.storage.persist||/Firefox/.test(navigator.userAgent))return;
+    var has=['tour_ran_v1','tour_ranmemo_v1','tour_photo_v1','tour_nick_v1'].some(function(k){return localStorage.getItem(k)});
+    if(!has)return;
+    navigator.storage.persisted().then(function(p){if(!p)navigator.storage.persist().catch(function(){})}).catch(function(){});
+  }catch(x){}
+})();

@@ -14,7 +14,7 @@
   function clk(ts){var d=new Date(ts);return d.getHours()+':'+('0'+d.getMinutes()).slice(-2)}
   function paint(r,ts,src,stale){
     t.textContent=(typeof r.now==='number'||/^-?\d+$/.test(String(r.now)))?r.now+'℃':'--℃';w.textContent=r.weather||'';var _wc=wxCols(String(r.weather||''));t.style.color=tcol(parseFloat(r.now));wxPaint(w,r.weather);
-    sm.textContent='雨 '+(r.rain==null||r.rain===''?'-':r.rain+'%')+'  風 '+(r.wind==null||r.wind===''||isNaN(r.wind)?'-':Math.round(r.wind)+'m/s')+'  最高'+(r.max==null?'-':r.max)+'℃ / 最低'+(r.min==null?'-':r.min)+'℃  更新 '+clk(ts)+(r.est?'  (近くの値から推定)':'')+(stale?'  (前回の値。いまは更新できません)':'')+(note?'  '+note:'');(function(){var dt0=(new Date().getMonth()+1)+'月'+new Date().getDate()+'日';sm.innerHTML='<span style="color:#eef1ee;font-weight:700">'+dt0+'</span>  '+sm.innerHTML;var wv=parseFloat(r.wind),tok='風 '+(isNaN(wv)?'-':Math.round(wv)+'m/s');sm.innerHTML=sm.innerHTML.replace(tok,'<span style="color:'+windCol(wv)+';font-weight:700">'+tok+'</span>');[['最高',r.max],['最低',r.min]].forEach(function(p){var v=parseFloat(p[1]);if(isNaN(v))return;var t=p[0]+p[1]+'℃';sm.innerHTML=sm.innerHTML.replace(t,'<span style="color:'+tcol(v)+';font-weight:700">'+t+'</span>')});var rv=parseFloat(r.rain),rt='雨 '+(r.rain==null||r.rain===''?'-':r.rain+'%');sm.innerHTML=sm.innerHTML.replace(rt,'<span style="color:'+((!isNaN(rv)&&rv>=30)?'#7fb4d6':'#8e9a9c')+';font-weight:700">'+rt+'</span>')})();
+    var RL=(/雪|みぞれ/.test(String(r.weather||''))||parseFloat(r.now)<=0)?'雨・雪 ':'雨 ';sm.textContent=RL+(r.rain==null||r.rain===''?'-':r.rain+'%')+'  風 '+(r.wind==null||r.wind===''||isNaN(r.wind)?'-':Math.round(r.wind)+'m/s')+'  最高'+(r.max==null?'-':r.max)+'℃ / 最低'+(r.min==null?'-':r.min)+'℃  更新 '+clk(ts)+(r.est?'  (近くの値から推定)':'')+(stale?'  (前回の値。いまは更新できません)':'')+(note?'  '+note:'');(function(){var dt0=(new Date().getMonth()+1)+'月'+new Date().getDate()+'日';sm.innerHTML='<span style="color:#eef1ee;font-weight:700">'+dt0+'</span>  '+sm.innerHTML;var wv=parseFloat(r.wind),tok='風 '+(isNaN(wv)?'-':Math.round(wv)+'m/s');sm.innerHTML=sm.innerHTML.replace(tok,'<span style="color:'+windCol(wv)+';font-weight:700">'+tok+'</span>');[['最高',r.max],['最低',r.min]].forEach(function(p){var v=parseFloat(p[1]);if(isNaN(v))return;var t=p[0]+p[1]+'℃';sm.innerHTML=sm.innerHTML.replace(t,'<span style="color:'+tcol(v)+';font-weight:700">'+t+'</span>')});var rv=parseFloat(r.rain),rt=RL+(r.rain==null||r.rain===''?'-':r.rain+'%');sm.innerHTML=sm.innerHTML.replace(rt,'<span style="color:'+((!isNaN(rv)&&rv>=30)?'#7fb4d6':'#8e9a9c')+';font-weight:700">'+rt+'</span>')})();
   }
   function save(pl,r,src){cache={p:pl[0],t:Date.now(),r:r,src:src};try{localStorage.setItem(CK,JSON.stringify(cache))}catch(e){}}
   function nearest(la,lo){
@@ -71,7 +71,7 @@
     document.getElementById('hwx-go').click();
     var bx=document.getElementById('hwx');if(bx&&bx.scrollIntoView)bx.scrollIntoView({behavior:'smooth',block:'start'});
   });
-  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&Date.now()-last>10*60000)load()});
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;if(sel.value==='gps'&&Date.now()-last>3*60000){gpsPos=null;load()}else if(Date.now()-last>10*60000)load()});
   setInterval(function(){if(document.visibilityState==='visible'&&Date.now()-last>29*60000)load()},60000);
   if(Date.now()-last>29*60000||sel.value==='gps')load();
 })();

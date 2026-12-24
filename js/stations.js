@@ -27,14 +27,14 @@
   });
   /* 道の駅ごとの、いまの天気・気温・風(町の中心あたりの値。Open-Meteo) */
   (function(){
-    var WK='tour_ekiwx_v2',got=false;
+    var WK='tour_ekiwx_v4',got=false;
     rows.forEach(function(r){var w=document.createElement('small');w.className='ekiwx';r.w=w;r.a.firstChild.appendChild(w)});
     function col(v,y,rd){return v>=rd?'#ec5f3f':(v>=y?'#e7bf55':'')}
     function paint(d){rows.forEach(function(r){var x=r.c&&d[r.c[0]+','+r.c[1]];r.w.textContent='';if(!x)return;
       var t=document.createElement('b');t.textContent=x[0]+'℃';var tc=x[0]<=0?'#ec5f3f':(x[0]<=5?'#e7bf55':'');if(tc)t.style.color=tc;
       var k=document.createElement('span');k.textContent=((typeof WXC!=='undefined'&&WXC[x[1]])||'');
       var hl=document.createElement('span');if(x[4]!=null&&x[5]!=null){var hx=document.createElement('i');hx.textContent='最高'+x[4]+'℃';var hn=document.createElement('i');hn.textContent='最低'+x[5]+'℃';var nc=x[5]<=0?'#ec5f3f':(x[5]<=5?'#e7bf55':'');if(nc)hn.style.color=nc;hl.appendChild(hx);hl.appendChild(document.createTextNode(' / '));hl.appendChild(hn)}
-      var wd=document.createElement('span');wd.textContent='風 '+x[2]+'m/s';var wc=col(x[2],10,15);if(wc)wd.style.color=wc;
+      var wd=document.createElement('span');wd.textContent='風 '+x[2]+'m/s'+(x[6]!=null&&x[6]>=10?'(突風'+x[6]+')':'');var wc=col(Math.max(x[2],x[6]!=null?x[6]-5:0),10,15);if(wc)wd.style.color=wc;
       var rn=document.createElement('span');rn.textContent=((x[1]>=71&&x[1]<=77)||x[1]===85||x[1]===86||x[0]<=0?'雨・雪 ':'雨 ')+x[3]+'%';var rc=col(x[3],30,60);if(rc)rn.style.color=rc;
       [t,k,hl,wd,rn].forEach(function(e,i){if(!e.textContent)return;if(i)r.w.appendChild(document.createTextNode(i===1?' ':'  '));r.w.appendChild(e)})})}
     function load(){
@@ -43,16 +43,16 @@
       var pts=[],seen={};rows.forEach(function(r){if(r.c){var k=r.c[0]+','+r.c[1];if(!seen[k]){seen[k]=1;pts.push(r.c)}}});
       var parts=[];for(var i=0;i<pts.length;i+=60)parts.push(pts.slice(i,i+60));
       Promise.all(parts.map(function(p){
-        var u='https://api.open-meteo.com/v1/forecast?latitude='+p.map(function(x){return x[0]}).join(',')+'&longitude='+p.map(function(x){return x[1]}).join(',')+'&current=temperature_2m,weather_code,wind_speed_10m&daily=precipitation_probability_max,temperature_2m_max,temperature_2m_min&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=1';
+        var u='https://api.open-meteo.com/v1/forecast?latitude='+p.map(function(x){return x[0]}).join(',')+'&longitude='+p.map(function(x){return x[1]}).join(',')+'&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m&daily=temperature_2m_max,temperature_2m_min&hourly=precipitation_probability&forecast_hours=6&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=1';
         var ac=window.AbortController?new AbortController():null;if(ac)setTimeout(function(){ac.abort()},15000);return fetch(u,ac?{signal:ac.signal}:{}).then(function(r){if(!r.ok)throw new Error('http');return r.json()}).then(function(j){if(!Array.isArray(j))j=[j];return j.map(function(x,i){return [p[i],x]})});
       })).then(function(all){
-        var d={};all.forEach(function(l){l.forEach(function(e){var x=e[1];if(!x||!x.current)return;var pr=x.daily&&x.daily.precipitation_probability_max?x.daily.precipitation_probability_max[0]:null;var dl=x.daily||{},mx=dl.temperature_2m_max?dl.temperature_2m_max[0]:null,mn=dl.temperature_2m_min?dl.temperature_2m_min[0]:null;d[e[0][0]+','+e[0][1]]=[Math.round(x.current.temperature_2m),x.current.weather_code,Math.round(x.current.wind_speed_10m),pr==null?'-':pr,mx==null?null:Math.round(mx),mn==null?null:Math.round(mn)]})});
+        var d={};all.forEach(function(l){l.forEach(function(e){var x=e[1];if(!x||!x.current)return;var pr=null;(x.hourly&&x.hourly.precipitation_probability||[]).forEach(function(v){if(v!=null&&(pr==null||v>pr))pr=v});var dl=x.daily||{},mx=dl.temperature_2m_max?dl.temperature_2m_max[0]:null,mn=dl.temperature_2m_min?dl.temperature_2m_min[0]:null;d[e[0][0]+','+e[0][1]]=[Math.round(x.current.temperature_2m),x.current.weather_code,Math.round(x.current.wind_speed_10m),pr==null?'-':pr,mx==null?null:Math.round(mx),mn==null?null:Math.round(mn),x.current.wind_gusts_10m==null?null:Math.round(x.current.wind_gusts_10m)]})});
         paint(d);try{localStorage.setItem(WK,JSON.stringify({t:Date.now(),d:d}))}catch(e){}
       }).catch(function(){got=false;rows.forEach(function(r){r.w.textContent=''});if(rows[0])rows[0].w.textContent='天気を取れませんでした。電波のよい所で、もう一度ひらいてください。'});
     }
     if(window.IntersectionObserver){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting})){load()}});io.observe(panel)}else{load()}
   })();
-  var nt=document.createElement('p');nt.textContent='名前を押すと、地図が開きます。天気は、駅のある町の「いま」の気温・天気・風です。最高・最低は今日の予報、雨・雪は今日いちばん高い確率です。駅の数や名前は、変わることがあります。';nt.style.cssText='font-size:12px;color:#8e9a9c;margin:8px 0 0';panel.appendChild(nt);
+  var nt=document.createElement('p');nt.textContent='名前を押すと、地図が開きます。天気は、駅のある町の「いま」の気温・天気・風です。最高・最低は今日の予報、雨・雪はこれから6時間でいちばん高い確率です。駅の数や名前は、変わることがあります。';nt.style.cssText='font-size:12px;color:#8e9a9c;margin:8px 0 0';panel.appendChild(nt);
   inp.addEventListener('input',function(){
     var v=knorm(inp.value);
     rows.forEach(function(r){r.a.style.display=((!reg||r.k===reg)&&(!v||r.s.indexOf(v)>=0))?'flex':'none'});
