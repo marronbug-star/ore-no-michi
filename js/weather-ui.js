@@ -27,8 +27,8 @@ function goCheck(r){
 function goCheckEl(r){
   var g=goCheck(r),d=mk('div','gochk');if(!g)return d;
   var m=mk('b','gom',g.m);m.style.color=g.c;m.style.borderColor=g.c;d.appendChild(m);
-  var t=mk('div','got');t.appendChild(mk('em','','出発前チェック'));var h=mk('strong','',g.t);t.appendChild(h);t.appendChild(mk('span','',g.why));d.appendChild(t);
-  d.appendChild(mk('small','gok','基準 × 最低0℃以下・風15m/s以上・雨60%以上 / △ 最低5℃以下・風10m/s以上・雨30%以上(目的地の今日の予報)'));
+  var t=mk('div','got');t.appendChild(mk('em','','出発前チェック'));var h=mk('strong','',g.t);t.appendChild(h);var w=mk('span','');g.why.split('・').forEach(function(p,i){if(i)w.appendChild(document.createTextNode('・'));w.appendChild(mk('i','',p))});t.appendChild(w);d.appendChild(t);
+  var k=mk('small','gok');['基準','× 最低0℃以下・風15m/s以上・雨60%以上','/ △ 最低5℃以下・風10m/s以上・雨30%以上','(目的地の今日の予報)'].forEach(function(p,i){if(i)k.appendChild(document.createTextNode(' '));k.appendChild(mk('i','',p))});d.appendChild(k);
   return d;
 }
 function courseTemp(c){
