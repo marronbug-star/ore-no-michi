@@ -147,7 +147,7 @@
       if(v.go&&typeof v.go==='object'&&num(v.go.t)!==null)g={c:okId(v.go.c)?v.go.c:'',at:num(v.go.at)||v.go.t,t:v.go.t};
       if(v.join&&typeof v.join==='object'&&num(v.join.t)!==null&&typeof v.join.to==='string')j={to:str(v.join.to,12),t:v.join.t};
       var mine=id===uid;
-      out.push({peer:id,by:id,kind:'viewer',isMe:mine,away:!mine&&(v.on!==true||t0-v.t>15000),presence:{nick:n,run:r,go:g,join:j}});
+      out.push({peer:id,by:id,kind:'viewer',isMe:mine,away:!mine&&(v.on!==true||t0-v.t>150000),presence:{nick:n,run:r,go:g,join:j}});
     });
     return out;
   }
@@ -183,10 +183,10 @@
     roomRef=room;
     document.getElementById('who-box').hidden=false;
     db.ref(base+'peers').on('value',function(s){lastAll=s.val()||{};sweepOld(base,lastAll);el('grp-state').textContent='グループに入っています。';apply()},function(){document.getElementById('who-box').hidden=true;el('grp-state').textContent='グループを読めませんでした。(管理する人: データベースのルールを確かめてください)'});
-    setInterval(apply,3000);
-    /* アプリを開いている間だけ、時刻を新しくする(5分ごと)。 */
+    setInterval(apply,20000);
+    /* アプリを開いている間だけ、時刻を新しくする(1分ごと)。電池と熱のために、5秒ごとから変えた。 */
     function beat(){if(document.visibilityState==='visible'&&ref)ref.update({on:true,t:TS}).catch(function(){})}
-    setInterval(beat,5000);
+    setInterval(beat,60000);
     sweepMine();setInterval(sweepMine,60000);
     document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){if(ref)ref.update({on:false}).catch(function(){})}else beat()});
     window.addEventListener('pagehide',function(){try{if(ref)ref.update({on:false})}catch(e){}});

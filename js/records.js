@@ -7,7 +7,7 @@ function renderRan(){
   var ids=Object.keys(ran).filter(function(id){return courses.some(function(c){return c.id===id})});
   var total=0;ids.forEach(function(id){var c=courses.filter(function(k){return k.id===id})[0];total+=kmNum(c)});
   var sum=document.getElementById('ran-sum');sum.textContent='';
-  if(!ids.length){sum.textContent='まだ、記録がありません。走ったら、「コース」のタブの詳細で、「走った!に記録する」を押します。'}
+  if(!ids.length){sum.textContent='まだ、記録がありません。走ったら、「コース」のタブの詳細で、「走ったので記録する」を押します。'}
   else{
     var b=document.createElement('b');b.textContent=ids.length;sum.appendChild(b);
     sum.appendChild(document.createTextNode(' 回。往復の合計は、約'+total+'kmです。'));
@@ -26,7 +26,7 @@ function renderRan(){
 }
 function updRanBtn(){
   var b=document.getElementById('d-ran'),on=ran[current.id]===todayStr(),old=!on&&!!ran[current.id];
-  b.textContent=on?'✓ 記録ずみ':(old?'また走った!に記録する(前回 '+String(ran[current.id]).slice(5).replace('-','/')+')':'走った!に記録する');
+  b.textContent=on?'✓ 記録ずみ':(old?'今日も走ったので記録する(前回 '+String(ran[current.id]).slice(5).replace('-','/')+')':'走ったので記録する');
   b.className=on?'btn sm':'btn sm ghost';
   b.style.background=on?'#4fb586':'';b.style.borderColor=on?'#4fb586':'';b.style.color=on?'#0a0e10':'';
   var c=document.getElementById('d-rancancel');

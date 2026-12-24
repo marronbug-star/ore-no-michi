@@ -143,6 +143,9 @@
     var strip=document.createElement('div');strip.style.cssText='display:none;position:relative;z-index:5;margin:-64px 4px 6px;padding:12px;border:1px solid rgba(236,95,63,.55);border-radius:14px;background:#1a1311;color:#f6e9e4;font-size:16px';
     mapBox.appendChild(strip);
     var SPIN=['#ff2d2d','#ff9a1f','#ffe81f','#2de24a','#1fc8ff','#3d5bff','#c03dff'],si=0,fx=[];
+    /* 当たりの光る演出を止める(結果とボタンは残す)。スマホが熱くならないように */
+    function calmFx(){if(window.__olT){clearInterval(window.__olT);window.__olT=null}if(window.__rbT){clearInterval(window.__rbT);window.__rbT=null}try{if(svg&&svg.pauseAnimations)svg.pauseAnimations()}catch(e){}var root=svg&&svg.parentNode;if(root)Array.prototype.forEach.call(root.querySelectorAll('*'),function(n){if(n.style&&n.style.animation)n.style.animationPlayState='paused'})}
+    window.__fxCalm=calmFx;
     function clearFx(){if(window.__olT){clearInterval(window.__olT);window.__olT=null}if(window.__rbT){clearInterval(window.__rbT);window.__rbT=null}fx.forEach(function(n){if(n.parentNode)n.parentNode.removeChild(n)});fx=[];strip.style.background='#33230d';strip.style.color='#fff1dc'}
     function resetPinsKeep(it){var kk=vb.w/W;it.cv.setAttribute('r',13*kk)}
     function resetPins(){window.__bigIt=null;clearFx();var k=vb.w/W;items.forEach(function(it){it.cv.setAttribute('fill',it.col);it.cv.setAttribute('r',7*k);it.cv.setAttribute('stroke','#0b0e13');it.g.setAttribute('opacity','1');it.t.setAttribute('display','none')})}
@@ -634,6 +637,7 @@
       items.forEach(function(x){if(x!==it)x.g.setAttribute('opacity','.25')});
       it.cv.setAttribute('r',18*k);it.cv.setAttribute('stroke','#ffffff');it.t.setAttribute('display','inline');window.__bigIt=it;try{apply()}catch(e){}
       var cx=parseFloat(it.cv.getAttribute('cx')),cy=parseFloat(it.cv.getAttribute('cy'));
+      setTimeout(function(){if(tok===window.__atariTok)calmFx()},20000);
       var h=0;window.__rbT=setInterval(function(){h=(h+14)%360;if(!document.body.contains(svg)){clearFx();return}it.cv.setAttribute('fill','hsl('+h+',100%,55%)');it.cv.setAttribute('stroke','hsl('+((h+180)%360)+',100%,70%)');strip.style.background='linear-gradient(90deg,hsl('+h+',90%,28%),hsl('+((h+120)%360)+',90%,28%),hsl('+((h+240)%360)+',90%,28%))';strip.style.color='#fff'},50);
       for(var q=0;q<3;q++){(function(q){var ring=document.createElementNS('http://www.w3.org/2000/svg','circle');ring.setAttribute('cx',cx);ring.setAttribute('cy',cy);ring.setAttribute('fill','none');ring.setAttribute('stroke-width',3*k);ring.setAttribute('stroke',SPIN[(q*2)%7]);
         [['r',(10*k)+';'+(160*k)],['opacity','1;0'],].forEach(function(a){var an=document.createElementNS('http://www.w3.org/2000/svg','animate');an.setAttribute('attributeName',a[0]);an.setAttribute('values',a[1]);an.setAttribute('dur','1.4s');an.setAttribute('begin',(q*0.45)+'s');an.setAttribute('repeatCount','indefinite');ring.appendChild(an)});

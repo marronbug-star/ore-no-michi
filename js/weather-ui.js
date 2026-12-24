@@ -29,7 +29,7 @@ function goCheckEl(r){
   var g=goCheck(r),d=mk('div','gochk');if(!g)return d;
   var m=mk('b','gom',g.m);m.style.color=g.c;m.style.borderColor=g.c;d.appendChild(m);
   var t=mk('div','got');t.appendChild(mk('em','','出発前チェック'));var h=mk('strong','',g.t);t.appendChild(h);var w=mk('span','');g.why.split('・').forEach(function(p,i){if(i)w.appendChild(document.createTextNode('・'));w.appendChild(mk('i','',p))});t.appendChild(w);d.appendChild(t);
-  var k=mk('small','gok');['基準','× 最低0℃以下・風15m/s以上・突風20m/s以上・雨60%以上','/ △ 最低5℃以下・風10m/s以上・突風15m/s以上・雨30%以上','(目的地の今日の予報)'].forEach(function(p,i){if(i)k.appendChild(document.createTextNode(' '));k.appendChild(mk('i','',p))});d.appendChild(k);
+  var k=mk('details','gok');k.appendChild(mk('summary','','判定の基準を見る'));['× やめておこう: 最低気温0℃以下、風15m/s以上、突風20m/s以上、雨60%以上のどれか','△ 気をつけて: 最低気温5℃以下、風10m/s以上、突風15m/s以上、雨30%以上のどれか','目的地の、今日の予報で決めています。'].forEach(function(p){k.appendChild(mk('div','',p))});d.appendChild(k);
   return d;
 }
 function courseTemp(c){
@@ -42,7 +42,7 @@ function courseTemp(c){
     box.textContent='';box.appendChild(mk('span','','目的地の気温('+p[0].replace(/\(.*\)/,'')+')'));
     var n=(r.now==null||r.now===''||isNaN(r.now))?'--':r.now;
     var wb=mk('b','jp',n+'℃ '),wk=mk('span','',r.weather||'');wb.style.color=wxCols(String(r.weather||''))[0]||'';wxPaint(wk,r.weather);wb.appendChild(wk);box.appendChild(wb);
-    var oldDay=!!(arguments[2]);box.appendChild(mk('div','wxsub',(oldDay?arguments[2]+'の予報 ':'今日 ')+'最高'+(r.max==null?'-':r.max)+'℃ / 最低'+(r.min==null?'-':r.min)+'℃  雨 '+(r.rain==null||r.rain===''?'-':r.rain+'%')+(note||'')));
+    var oldDay=!!(arguments[2]);box.appendChild(mk('div','wxsub',(oldDay?arguments[2]+'の予報 ':'今日 ')+'最高'+(r.max==null?'-':r.max)+'℃ / 最低'+(r.min==null?'-':r.min)+'℃  '+rainWord(r)+' '+(r.rain==null||r.rain===''?'-':r.rain+'%')+(note||'')));
     if(oldDay){var ow=mk('div','wxsub','いまは天気を取れません。前の日の予報なので、出発前チェックは出せません。電波のよい所で、もう一度ひらいてください。');ow.style.color='#e7bf55';box.appendChild(ow)}else{box.appendChild(goCheckEl(r))}
   }
   function save(r,src){cwx[c.id]={t:Date.now(),r:r,src:src};try{localStorage.setItem(CWX_KEY,JSON.stringify(cwx))}catch(e){}}
@@ -57,12 +57,13 @@ function courseTemp(c){
 }
 
 var _lwBusy=false;
+function rainWord(r){var t=parseFloat(r&&r.now),m=parseFloat(r&&r.min);return /雪|みぞれ/.test(String(r&&r.weather||''))||t<=0||m<=0?'雨・雪':'雨'}
 function fillCw(id,r){
   var e=document.getElementById('cw-'+id);if(!e)return;e.textContent='';
   var n=(r.now==null||r.now===''||isNaN(r.now))?'--':r.now,rn=parseFloat(r.rain);
   var a=mk('span','',n+'℃ '),w=mk('span','',r.weather||''),c=wxCols(String(r.weather||''));
   a.style.color=c[0]||'';wxPaint(w,r.weather);e.appendChild(a);e.appendChild(w);
-  var q=mk('span','','  雨 '+(isNaN(rn)?'--':Math.round(rn)+'%'));q.style.color=(!isNaN(rn)&&rn>=30)?'#7fb4d6':'#8e9a9c';e.appendChild(q);var wv=parseFloat(r.wind),wq=mk('span','','  風 '+(isNaN(wv)?'--':Math.round(wv)+'m/s'));wq.style.color=windCol(wv);e.appendChild(wq);
+  var q=mk('span','','  '+rainWord(r)+' '+(isNaN(rn)?'--':Math.round(rn)+'%'));q.style.color=(!isNaN(rn)&&rn>=30)?'#7fb4d6':'#8e9a9c';e.appendChild(q);var wv=parseFloat(r.wind),wq=mk('span','','  風 '+(isNaN(wv)?'--':Math.round(wv)+'m/s'));wq.style.color=windCol(wv);e.appendChild(wq);
 }
 function listWx(){
   if(!cwx||!CWX_KEY)return;

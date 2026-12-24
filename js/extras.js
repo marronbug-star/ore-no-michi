@@ -359,7 +359,7 @@
 
 /* 「近くを探す」ボタン(雨の知らせ・補給): 押したときに、いまの場所のまわりで地図を開く */
 (function(){
-  function fresh(){var h=window.__herePos;return h&&Date.now()-h.t<5*60000?h:null}
+  function fresh(){var h=window.__herePos;return h&&Date.now()-h.t<7*60000?h:null}
   function getPos(ask){
     if(!navigator.geolocation)return;
     var run=function(){navigator.geolocation.getCurrentPosition(function(p){window.__herePos={la:p.coords.latitude,lo:p.coords.longitude,t:Date.now()}},function(){},{timeout:10000,maximumAge:60000,enableHighAccuracy:false})};
@@ -375,8 +375,8 @@
     var h=fresh();if(h){a.href=nearUrl(a.getAttribute('data-nearq'),h);if(Date.now()-h.t>60000)getPos(false)}else{getPos(true)}
   },true);
   /* 補給のタブを開いたら、場所を調べておく(許可を聞くのは、このときだけ) */
-  document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('nav [data-go="shop"]');if(b&&!fresh())getPos(true)},true);
-  getPos(false);setInterval(function(){if(document.visibilityState==='visible')getPos(false)},60000);
+  document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('nav [data-go="shop"]');if(b&&!fresh()){var k='ore_askpos_v1',asked=false;try{asked=!!sessionStorage.getItem(k);sessionStorage.setItem(k,'1')}catch(x){}getPos(!asked)}},true);
+  getPos(false);setInterval(function(){if(document.visibilityState==='visible')getPos(false)},3*60000);
   /* スマホを開きなおしたとき(止まって画面を見たとき)に、場所を新しくする */
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')getPos(false)});
 })();
@@ -442,4 +442,71 @@
     if(!has)return;
     navigator.storage.persisted().then(function(p){if(!p)navigator.storage.persist().catch(function(){})}).catch(function(){});
   }catch(x){}
+})();
+
+/* 画面を変えたときや、スマホをしまったときは、ルーレットの光る演出を止める */
+(function(){
+  function calm(){try{if(window.__fxCalm)window.__fxCalm()}catch(x){}}
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')calm()});
+  document.addEventListener('click',function(ev){if(ev.target&&ev.target.closest&&ev.target.closest('nav [data-go]'))calm()},true);
+})();
+
+/* LINE から来たときの印(?openExternalBrowser=1)を、アドレスから消す。ホーム画面に追加したときも、すっきりしたアドレスになる */
+(function(){try{if(/[?&]openExternalBrowser=1/.test(location.search)){var q=location.search.replace(/[?&]openExternalBrowser=1/,'').replace(/^&/,'?');history.replaceState(history.state,'',location.pathname+(q==='?'?'':q)+location.hash)}}catch(x){}})();
+
+/* いま開いているタブを、もう一度押すと、いちばん上にもどる(長い一覧で便利) */
+(function(){
+  document.addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest&&ev.target.closest('nav [data-go]');if(!b)return;
+    var v=document.getElementById('v-'+b.getAttribute('data-go'));
+    if(v&&!v.hidden&&window.scrollY>40){ev.preventDefault();ev.stopImmediatePropagation();
+      try{window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}catch(x){window.scrollTo(0,0)}}
+  },true);
+})();
+
+/* タブごとに、どこまで見ていたかを覚えておく(コースを見て一覧にもどったとき、同じ場所から) */
+(function(){
+  if(typeof show!=='function')return;
+  var base=show,pos={};
+  show=function(name){
+    var now=views.filter(function(v){var el=document.getElementById('v-'+v);return el&&!el.hidden})[0];
+    if(now&&now!=='detail')pos[now]=window.scrollY;
+    var r=base.apply(this,arguments);
+    if(name&&name!=='detail'&&name!==now&&pos[name]){var y=pos[name];requestAnimationFrame(function(){window.scrollTo(0,y)})}
+    return r;
+  };
+})();
+
+/* コースの上のほうに「出発の準備へ」ボタン。押すと、道の選び方と地図のボタンまで下がる */
+(function(){
+  if(typeof openCourse!=='function')return;
+  var base=openCourse;
+  openCourse=function(){
+    var r=base.apply(this,arguments);
+    try{
+      var btn=document.getElementById('d-jump');
+      if(!btn){btn=document.createElement('button');btn.type='button';btn.id='d-jump';btn.className='btn ghost';btn.style.cssText='display:block;margin:0 20px 22px;width:calc(100% - 40px)';btn.textContent='出発する(道と地図へ) ↓';
+        btn.addEventListener('click',function(){var t=document.getElementById('d-route');if(t)try{t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}catch(x){t.scrollIntoView()}})}
+      var after=document.getElementById('d-sun');if(!after||after.hidden)after=document.getElementById('d-wx');
+      if(after&&after.parentNode&&after.nextSibling!==btn)after.parentNode.insertBefore(btn,after.nextSibling);
+    }catch(x){}
+    return r;
+  };
+})();
+
+/* iPhone の Safari は、しばらく開かないとサイトの記録を消すことがある。記録があるときだけ、ホーム画面に追加する案内を出す */
+(function(){
+  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  var app=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  function paint(){
+    var note=document.getElementById('ran-note');if(!note)return;var tip=document.getElementById('ran-ios');
+    var has=false;try{has=Object.keys(JSON.parse(localStorage.getItem('tour_ran_v1')||'{}')).length>0}catch(x){}
+    if(!ios||app||!has){if(tip)tip.hidden=true;return}
+    if(!tip){tip=document.createElement('p');tip.id='ran-ios';tip.className='wxsub';tip.style.cssText='margin:6px 0 0;color:#e7bf55';
+      tip.textContent='iPhone は、しばらく開かないと記録が消えることがあります。Safari の共有ボタン(□に↑)から「ホーム画面に追加」して、そこから開くと消えにくくなります(いままでの記録は、Safari のほうに残ります)。';
+      note.parentNode.insertBefore(tip,note.nextSibling)}
+    tip.hidden=false;
+  }
+  if(typeof renderRan==='function'){var base=renderRan;renderRan=function(){var r=base.apply(this,arguments);try{paint()}catch(x){}return r}}
+  paint();
 })();
