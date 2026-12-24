@@ -175,6 +175,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   </div>
 </div>
 
+<div class="box" id="about-box">
+  <h3>このアプリについて</h3>
+  <div class="subh">データの出どころ</div>
+  <ul class="wxsub about">
+    <li>天気: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>(<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>)</li>
+    <li>地震: <a href="https://www.p2pquake.net/" target="_blank" rel="noopener">P2P地震情報</a>(気象庁の発表をもとにした情報)</li>
+    <li>道案内: Google マップを開きます</li>
+  </ul>
+  <div class="subh">送る情報</div>
+  <p class="wxsub">グループに入ったときだけ、ニックネーム、コース名、約100mに丸めた位置、時刻、走った記録(コースと日付)を送ります。名前やメールは使いません。走ってる・走ろうぜ・合流の知らせは、数時間たつと消えます。</p>
+  <div class="subh">おねがい</div>
+  <p class="wxsub">天気や道の情報は目安です。走る前に、道路情報と天気を自分でも確かめてください。走りながらスマホを操作しないでください。</p>
+</div>
+
 <p class="note">試作版です。コースの名前や説明は、仮のサンプルです。</p>
 </section>
 
@@ -321,7 +335,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <section class="view" id="v-safety" hidden>
 <style>
 .box{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 20px 14px}
-.box h3{font-size:17px;margin-bottom:8px;letter-spacing:.05em}
+.about{margin:0 0 10px;padding-left:1.2em}.about li{margin:2px 0}.about a,#about-box a{color:var(--snow);text-decoration:underline;text-underline-offset:3px}.box h3{font-size:17px;margin-bottom:8px;letter-spacing:.05em}
 .box.fold{padding:6px 18px}
 .box.fold .bbody{padding-bottom:12px}
 .box.fold:has(+ .box.fold:not(#hwx)){margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:transparent}
