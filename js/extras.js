@@ -524,3 +524,26 @@
     }catch(x){}
   });
 })();
+
+/* 「帰った」をまちがえて押したとき、30秒だけ「走り中にもどす」 */
+(function(){
+  var st=document.getElementById('run-stop');if(!st)return;
+  var saved=null,tm=0,ub=null;
+  function hide(){if(ub){ub.remove();ub=null}saved=null;clearTimeout(tm)}
+  st.addEventListener('click',function(){try{saved=runActive()?JSON.parse(JSON.stringify(runState)):null}catch(e){saved=null}},true);
+  st.addEventListener('click',function(){
+    if(!saved)return;var keep=saved;hide();saved=keep;
+    ub=document.createElement('button');ub.type='button';ub.className='btn sm ghost';ub.textContent='まちがえた(走り中にもどす)';ub.style.cssText='display:block;margin-top:8px;min-height:44px';
+    st.parentNode.insertAdjacentElement('afterend',ub);
+    ub.addEventListener('click',function(){
+      if(!saved||runActive()){hide();return}
+      runState=saved;saveRun();
+      var lon=document.getElementById('loc-on'),lb=document.getElementById('loc-body');if(lon&&runState.loc){lon.checked=true;if(lb)lb.hidden=false}
+      if(roomRef){roomRef.presence({run:runState}).catch(function(){})}
+      hide();renderRun(lastPeers);renderWho(whoLast);
+      try{oreToast('走り中に、もどしました')}catch(e){}
+    });
+    tm=setTimeout(hide,30000);
+  });
+  document.getElementById('run-start')&&document.getElementById('run-start').addEventListener('click',hide);
+})();
