@@ -56,7 +56,7 @@ var MEMO_KEY='tour_ranmemo_v1',memo={};
 try{memo=JSON.parse(localStorage.getItem(MEMO_KEY)||'{}')||{}}catch(e){memo={}}
 function saveMemo(){try{localStorage.setItem(MEMO_KEY,JSON.stringify(memo));return true}catch(e){return false}}
 var calY=new Date().getFullYear(),calM=new Date().getMonth();
-function ranIds(){return Object.keys(ran).filter(function(id){return courses.some(function(c){return c.id===id})})}
+function ranIds(){if(!ran||typeof ran!=='object'||Array.isArray(ran))return [];return Object.keys(ran).filter(function(id){return /^\d{4}-\d{2}-\d{2}$/.test(String(ran[id]))&&courses.some(function(c){return c.id===id})})}
 function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
 function renderCal(){
   var box=document.getElementById('cal');if(!box)return;box.textContent='';

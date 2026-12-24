@@ -55,7 +55,7 @@ function oreToast(t){
    var me=/\(あなた\)$/.test(b.textContent),nm=b.textContent.replace(/\(あなた\)$/,'');
    var who=[];
    (peers||[]).forEach(function(p){
-    var j=p.presence&&p.presence.join,n=p.presence&&typeof p.presence.nick==='string'?p.presence.nick.slice(0,12):'';
+    var j=p.presence&&p.presence.join,n=p.presence&&typeof p.presence.nick==='string'?cleanNick(p.presence.nick):'';
     if(!p.isMe&&j&&typeof j==='object'&&j.to===nm&&typeof j.t==='number'&&Date.now()-j.t<7200000&&n&&who.indexOf(n)<0)who.push(n)
    });
    if(who.length){var s=document.createElement('div');s.className='wxsub';s.style.color='#5fc89a';s.textContent=who.join('、')+'が、合流しにくるよ';it.appendChild(s)}
@@ -79,7 +79,7 @@ function oreToast(t){
    var info={};
    (peers||[]).forEach(function(p){
     if(p.kind!=='viewer'||!p.presence)return;
-    var n=typeof p.presence.nick==='string'?p.presence.nick.slice(0,12):'',r=p.presence.run;
+    var n=typeof p.presence.nick==='string'?cleanNick(p.presence.nick):'',r=p.presence.run;
     if(!n||!r||typeof r!=='object'||typeof r.t!=='number'||Date.now()-r.t>=RUN_MS)return;
     var a=[];if(typeof r.course==='string'&&r.course)a.push(r.course.slice(0,24));if(typeof r.area==='string'&&r.area)a.push(r.area.slice(0,20));
     if(a.length)info[n]=a.join(' / ')
@@ -95,14 +95,15 @@ function oreToast(t){
 })();
 (function(){
  function tick(){
-  if(!runActive()||document.hidden||!navigator.geolocation||!runState.loc)return;
+  if(!runActive()||document.hidden||!navigator.geolocation||(typeof runState.manual==='number'&&Date.now()-runState.manual<900000))return;
   try{navigator.geolocation.getCurrentPosition(function(p){
-   if(!runActive())return;
+   if(!runActive()||(typeof runState.manual==='number'&&Date.now()-runState.manual<900000))return;
+   var _pk=document.querySelector('#runbox .mpbox');if(_pk)_pk.remove();
    var la=Math.round(p.coords.latitude*1000)/1000,lo=Math.round(p.coords.longitude*1000)/1000;
    try{var _dl=WXP[runState.cid],_dp=_dl&&_dl[_dl.length-1];if(_dp){var _dy=(_dp[1]-p.coords.latitude)*111,_dx=(_dp[2]-p.coords.longitude)*111*Math.cos(p.coords.latitude*Math.PI/180);window.__near=Math.sqrt(_dx*_dx+_dy*_dy)<30}else window.__near=false}catch(e){window.__near=false}
    var ar=areaName(p.coords.latitude,p.coords.longitude),lk='https://www.google.com/maps/search/?api=1&query='+la+'%2C'+lo;
-   if(ar===runState.area&&lk===runState.loc)return;
-   runState.area=ar;runState.loc=lk;saveRun();
+   if(ar===runState.area&&lk===runState.loc&&!runState.approx)return;
+   runState.area=ar;runState.loc=lk;runState.approx=false;runState.manual=0;saveRun();
    if(roomRef){roomRef.presence({run:runState}).catch(function(){})}
    renderRun(lastPeers);renderWho(whoLast);
   },function(){},{timeout:10000,maximumAge:window.__near?20000:240000,enableHighAccuracy:false})}catch(e){}

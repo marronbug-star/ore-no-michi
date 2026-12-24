@@ -55,6 +55,8 @@ function syncNick(){
 document.getElementById('nick').value=nick;updLine();
   if(roomRef){roomRef.presence({nick:nick}).catch(function(){})}
 }
+/* ニックネームをきれいにする: 見えない文字を消し、前後の空白を取り、絵文字を半分に切らずに12文字まで */
+function cleanNick(v){v=String(v==null?'':v).replace(/[\u0000-\u001f\u007f\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g,'').replace(/^\s+|\s+$/g,'');return Array.from(v).slice(0,12).join('')}
 function setNick(v){
   nick=v;try{localStorage.setItem(NICK_KEY,nick)}catch(e){}
   syncNick();document.getElementById('gate').hidden=true;
@@ -79,14 +81,14 @@ function renderRun(peers){
     var key=name+'|'+t;if(seen[key])return;seen[key]=1;n++;
     var d=document.createElement('div');d.className='runitem';
     var b=document.createElement('b');b.textContent=name+(me?'(あなた)':'');b.style.color=nickColor(name);
-    var sp=document.createElement('span');var dt=new Date(t);
+    var sp=document.createElement('span');var dt=new Date(Math.min(t,Date.now()));
     sp.textContent=dt.getHours()+'時'+('0'+dt.getMinutes()).slice(-2)+'分から、'+(rest?'休憩中':'走り中')+exTxt(ex);
     d.appendChild(b);d.appendChild(sp);
-    var lk=okLoc(loc);if(lk){var a=document.createElement('a');a.className='runlink';a.href=lk;a.target='_blank';a.rel='noopener noreferrer';a.textContent=ex&&ex.approx?'地図で見る(選んだ町)':'地図で追う';d.appendChild(a)}
+    var lk=okLoc(loc);if(lk){var a=document.createElement('a');a.className='runlink';a.href=lk;a.target='_blank';a.rel='noopener noreferrer';a.textContent=ex&&(ex.approx||/選んだ町/.test(String(ex.area||'')))?'地図で見る(選んだ町)':'地図で追う';d.appendChild(a)}
     box.appendChild(d);
   }
   (peers||[]).forEach(function(p){
-    if(p.kind!=='viewer'||!p.presence)return;var r=p.presence.run;var nm=typeof p.presence.nick==='string'?p.presence.nick.slice(0,12):'';
+    if(p.kind!=='viewer'||!p.presence)return;var r=p.presence.run;var nm=typeof p.presence.nick==='string'?cleanNick(p.presence.nick):'';
     if(!r||typeof r!=='object'||!nm||typeof r.t!=='number'||Date.now()-r.t>=RUN_MS)return;
     add(nm,r.t,p.isMe,r.loc,r.rest,r);
   });
@@ -141,7 +143,10 @@ function renderRun(peers){
     if(!runActive()){lmsg.textContent='先に、「走ってるぜ!」を押してください。';return}
     var u=okLoc(lurl.value.replace(/^\s+|\s+$/g,''));
     if(!u){lmsg.textContent='このリンクは使えません。地図アプリの共有リンクを貼ってください。';return}
-    runState.loc=u;runState.manual=true;runState.approx=false;saveRun();
+    var mm=u.match(/(?:@|[?&](?:q|query|ll|center|destination)=)(-?\d{1,2}\.\d+)(?:,|%2C)\s*(-?\d{1,3}\.\d+)/i);
+    if(mm&&Math.abs(+mm[1])<=90&&Math.abs(+mm[2])<=180){var la=Math.round(+mm[1]*1000)/1000,lo=Math.round(+mm[2]*1000)/1000;runState.loc='https://www.google.com/maps/search/?api=1&query='+la+'%2C'+lo;runState.manual=Date.now();runState.approx=false;runState.area=areaName(la,lo)}
+    else{lmsg.textContent='このリンクからは場所が読み取れないので、友達には届きません。地図アプリで「位置を共有」したリンクを、LINEで直接送ってください。';return}
+    saveRun();
     if(roomRef){roomRef.presence({run:runState}).then(function(){lmsg.textContent='友達に、出しました。'}).catch(function(){lmsg.textContent='出せませんでした。'})}
     else lmsg.textContent='この画面だけに出しました。友達には、まだ出ません。';
     renderRun(lastPeers);
@@ -162,7 +167,7 @@ function renderWho(peers){
   var box=document.getElementById('who-list');box.textContent='';var seen={},list=[];
   peers.forEach(function(p){
     if(p.kind!=='viewer'||p.away)return;
-    var n=p.presence&&typeof p.presence.nick==='string'?p.presence.nick.slice(0,12):'';
+    var n=p.presence&&typeof p.presence.nick==='string'?cleanNick(p.presence.nick):'';
     if(!n)return;
     var key=(p.by||p.peer)+'|'+n;if(seen[key])return;seen[key]=1;
     var rr=p.presence&&p.presence.run;list.push({n:n,me:!!p.isMe,run:!!(rr&&typeof rr==='object'&&typeof rr.t==='number'&&Date.now()-rr.t<RUN_MS),rest:!!(rr&&rr.rest)});
@@ -185,7 +190,7 @@ function renderWho(peers){
   }
 }
 var lastPeers=[],goState=null,PAGE_URL=APP_URL+'?openExternalBrowser=1';
-function goWhenText(g){var d=g.at-Date.now();if(d<=5*60000)return '今から';var t=new Date(g.at);return t.getHours()+':'+('0'+t.getMinutes()).slice(-2)+'ごろ出発'}
+function goWhenText(g){var d=g.at-Date.now();if(d<=5*60000)return '今から';var t=new Date(g.at),n=new Date();var day=(t.getFullYear()!==n.getFullYear()||t.getMonth()!==n.getMonth()||t.getDate()!==n.getDate())?(t.getMonth()+1)+'/'+t.getDate()+' ':'';return day+t.getHours()+':'+('0'+t.getMinutes()).slice(-2)+'ごろ出発'}
 function goCourse(id){return courses.filter(function(c){return c.id===id})[0]}
 function goText(){
   var c=null;var w=parseInt(document.getElementById('go-when').value,10)||0;
@@ -204,7 +209,7 @@ function renderGo(peers){
     d.appendChild(b);d.appendChild(t);box.appendChild(d);
   }
   (peers||[]).forEach(function(p){
-    if(p.kind!=='viewer'||!p.presence)return;var g=p.presence.go;var nm=typeof p.presence.nick==='string'?p.presence.nick.slice(0,12):'';
+    if(p.kind!=='viewer'||!p.presence)return;var g=p.presence.go;var nm=typeof p.presence.nick==='string'?cleanNick(p.presence.nick):'';
     if(!g||typeof g!=='object'||!nm||typeof g.t!=='number'||Date.now()-g.t>3*3600000)return;
     add(nm,{c:typeof g.c==='string'?g.c:'',at:Number(g.at)||g.t,t:g.t},p.isMe);
   });
@@ -238,15 +243,16 @@ function renderGo(peers){
 })();
 document.getElementById('nick').value=nick;
 document.getElementById('gate-ok').addEventListener('click',function(){
-  var v=document.getElementById('gate-nick').value.replace(/^\s+|\s+$/g,'').slice(0,12);
+  var v=cleanNick(document.getElementById('gate-nick').value);
   if(!v){document.getElementById('gate-msg').textContent='ニックネームを入れてください。';return}
   setNick(v);pushMine();
 });
 document.getElementById('nick-save').addEventListener('click',function(){
-  var v=document.getElementById('nick').value.replace(/^\s+|\s+$/g,'').slice(0,12);
+  var v=cleanNick(document.getElementById('nick').value);
   if(!v){setMsg('ニックネームを入れてください。');return}
   setNick(v);
-  setMsg('登録しています。');pushMine();
+  var dup=(whoLast||[]).some(function(p){return p&&!p.isMe&&p.presence&&cleanNick(p.presence.nick)===v});
+  setMsg(dup?'同じニックネームの人が、グループにいます。合流の知らせがまちがって届くので、少し変えてください。':'登録しています。');pushMine();
 });
 document.getElementById('km-max').addEventListener('input',function(){
   maxKm=parseInt(this.value,10)||500;
