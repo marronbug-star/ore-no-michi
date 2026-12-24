@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a0e10">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="俺の道">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>俺の道</title>
 <meta name="claude:search" content="北海道をバイクで走るツーリングコースを紹介するスマホ向けアプリの試作版。札幌から日帰りの往復150〜250kmの7コース、押すたびに違うコースを出すおまかせボタン、地図で道を開くボタン、休憩と補給のお店、故障時の連絡先、出発前のチェックがある。アスファルトのような黒と、安全色の橙を使った、力強い見た目。ライダー向けのコースガイドやルート帳のプロトタイプ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -87,6 +91,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .rmemo input[type=text]{width:100%;box-sizing:border-box;background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px}
 .rthumb{width:72px;height:72px;object-fit:cover;border-radius:12px}
 .rmemo[hidden]{display:none}
+/* 使い心地: iPhone で入力欄を押したとき、画面が勝手に拡大されないように（16px 未満だと拡大される） */
+@media (max-width:600px){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}}
 </style>
 <div class="wxtop" id="wxtop">
   <select id="tb-place" aria-label="場所"></select>
@@ -182,7 +188,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <ul class="wxsub about">
     <li>天気: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>(<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>)</li>
     <li>地震: <a href="https://www.p2pquake.net/" target="_blank" rel="noopener">P2P地震情報</a>(気象庁の発表をもとにした情報)</li>
-    <li>道案内: Google マップを開きます</li>
+    <li>道の駅までの距離: OSRM(地図データ © OpenStreetMap contributors)。現在地は約1kmに丸めて送ります。</li><li>道案内: Google マップを開きます</li>
   </ul>
   <div class="subh">送る情報</div>
   <p class="wxsub">グループに入ったときだけ、ニックネーム、コース名、約100mに丸めた位置、時刻、走った記録(コースと日付)を送ります。名前やメールは使いません。走ってる・走ろうぜ・合流の知らせは、数時間たつと消えます。</p>
@@ -266,7 +272,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .gochk>*{min-width:0}
 .got strong{overflow-wrap:anywhere}.gochk .gom{width:44px;height:44px;border:2px solid;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;line-height:1;font-family:var(--body)}
 .got em{display:block;font-style:normal;font-size:11px;letter-spacing:.16em;color:var(--muted);font-weight:700}.got strong{display:block;font-size:16px;line-height:1.4}.got span{display:block;font-size:13px;color:var(--muted);line-height:1.5}
-.gok{grid-column:1/-1;margin-top:6px;font-size:11px;line-height:1.6;color:#5f6c6f}
+.gok{grid-column:1/-1;margin-top:6px;font-size:13px;line-height:1.6;color:#8e9a9c}
+.gok summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#8e9a9c;text-decoration:underline;text-underline-offset:3px}
+.gok div{margin:2px 0 4px}
 </style>
 <button class="back" data-go="courses">← コース一覧にもどる</button>
 <div class="d-head">
@@ -282,19 +290,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <h3 class="sub" style="font-family:var(--body)">立ち寄りポイント</h3>
 <p class="note" style="margin:0 20px 10px">立ち寄り候補です。営業時間や休みは、行く前に確認してください。</p>
 <ol class="spots" id="d-spots"></ol>
-<h3 class="sub" style="font-family:var(--body)">道の選び方</h3>
+<h3 class="sub" id="d-route" style="font-family:var(--body);scroll-margin-top:12px">道の選び方</h3>
 <div class="seg" role="group" aria-label="高速道路を使うか">
   <button class="hw-b" data-hw="0" aria-pressed="true" type="button">高速を使う</button>
   <button class="hw-b" data-hw="1" aria-pressed="false" type="button">下道(高速を避ける)</button>
   <button class="hw-b" data-hw="2" aria-pressed="false" type="button">コースの町をたどる</button>
 </div>
-<p class="note" style="margin:0 20px 12px">地図のボタンに反映されます。「コースの町をたどる」は、このコースの町を順に通る道を出します。景色のよさまでは、地図では選べません。実際の時間と距離は、地図で確認してください。</p>
+<p class="note" style="margin:0 20px 12px">選んだ道で、下のボタンから地図が開きます。「コースの町をたどる」は、コースの町を順に通ります。時間と距離は、地図で確かめてください。</p>
 <div class="maps">
   <a class="btn sm" id="d-here" href="#" target="_blank" rel="noopener">今いる場所から地図で見る</a>
   <a class="btn sm ghost" id="d-sapporo" hidden style="display:none" href="#" target="_blank" rel="noopener">札幌駅から地図で見る</a>
 </div>
 <h3 class="sub" style="font-family:var(--body)">帰ってきたら</h3>
-<div class="maps"><button class="btn sm ghost" id="d-ran" type="button">走った!に記録する</button></div>
+<div class="maps"><button class="btn sm ghost" id="d-ran" type="button">走ったので記録する</button></div>
 <p class="note" hidden style="display:none;margin-bottom:20px">出発地は札幌です。距離と時間は、大まかな目安です。地図のボタンは、このコースの目的地までの道を出します。休憩の時間は入っていません。天気は、「ホーム」で見られます。ガソリンスタンドやバイク屋は、「補給」のタブから探せます。</p>
 </section>
 
@@ -369,6 +377,8 @@ select{-webkit-appearance:none;appearance:none;background-image:var(--chev);back
 .ranl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:0}
 .ranl li{display:flex;gap:12px;font-size:14px;border-top:1px solid var(--line);padding:10px 0}
 .ranl li .rname{flex:1;min-width:0;font-weight:700;color:var(--ink)}
+.ranl li>span{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.ranl li .rname{flex:1 1 6em;min-width:6em}
 .ranl li b{font-family:var(--num);font-weight:600;font-size:16px;letter-spacing:.04em;color:var(--ink);min-width:48px}
 .ransum{font-size:14px;color:var(--muted)}.ransum b{font-family:var(--num);font-weight:600;font-size:34px;color:var(--ink);margin:0 2px}
 .wxsel select{max-width:100%;min-height:44px}
@@ -380,7 +390,7 @@ select{-webkit-appearance:none;appearance:none;background-image:var(--chev);back
 .gate .nickrow{flex-direction:column}.gate .nickrow .btn{width:100%}
 .alertslot:not(:empty){padding-top:44px}
 .herobtns{position:absolute;top:12px;left:12px;display:flex;gap:8px;z-index:2}
-.herobtn{border:1px solid rgba(238,241,238,.22);background:rgba(10,14,16,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#eef1ee;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;font-family:inherit;letter-spacing:.04em;min-height:34px;cursor:pointer}
+.herobtn{border:1px solid rgba(238,241,238,.22);background:rgba(10,14,16,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#eef1ee;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;font-family:inherit;letter-spacing:.04em;min-height:44px;cursor:pointer}
 .herobtn[hidden]{display:none}
 .phmsg{position:absolute;top:54px;left:12px;right:12px;z-index:2;font-size:12px;color:#f6e9e4;text-shadow:0 1px 3px #000}
 .subh{font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--muted);margin-bottom:4px}
@@ -403,9 +413,9 @@ input[type=range]{min-height:44px}
 .btn[hidden],button[hidden]{display:none!important}
 .wxtop{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 60px 8px 14px;background:rgba(10,14,16,.8);border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3)}
 .wxtop select{background-color:rgba(238,241,238,.06);color:var(--ink);border:1px solid var(--line2);border-radius:999px;padding:6px 30px 6px 14px;font-size:14px;font-weight:700;font-family:inherit;min-height:36px}
-.tbmain{display:flex;align-items:baseline;gap:8px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;min-height:36px}
+.tbmain{display:flex;align-items:baseline;gap:8px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;min-height:44px}
 .tbt{font-family:var(--num);font-size:30px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1}
-.tbw{font-size:13px;font-weight:700}
+.tbw{font-size:15px;font-weight:700}
 .tbs{flex:1 1 100%;font-size:13px;line-height:1.5;color:var(--muted);letter-spacing:.02em}.tbs:empty{display:none}.tbs>span{white-space:nowrap}
 .titlerow{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.titlerow h1{flex:0 0 auto}
 .whoside{flex:1 1 auto;min-width:0;max-width:62%;display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-bottom:12px}.whoside[hidden]{display:none}
@@ -441,13 +451,18 @@ nav button{position:relative;flex:1;background:none;border:0;padding:9px 4px 6px
 nav button[aria-current="page"]{color:var(--ink)}
 nav button[aria-current="page"]::before{content:"";position:absolute;top:-6px;left:50%;width:24px;height:3px;margin-left:-12px;border-radius:0 0 3px 3px;background:var(--accent)}
 nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* スマホが熱くならないように: 後ろをぼかす効果をやめて、ふつうの暗い背景に */
+*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.wxtop{background:rgba(10,14,16,.97)!important}
+.gate{background:rgba(10,14,16,.97)!important}
+nav{background:rgba(10,14,16,.97)!important}
 </style>
 <div class="gate" id="gate" hidden>
   <div class="box">
     <h2>俺の道</h2>
     <p class="wxsub">見るには、ニックネームを入れてください。本名は、使わないでください。</p>
     <div class="nickrow"><input id="gate-nick" type="text" maxlength="12" placeholder="ニックネーム(12文字まで)" autocomplete="off"><button class="btn sm" id="gate-ok" type="button">はいる</button></div>
-    <div class="wxsub" id="gate-msg"></div>
+    <div class="wxsub" id="gate-msg" role="alert" style="color:#d4b47c;font-weight:700"></div>
   </div>
 </div>
 <nav aria-label="メインメニュー">
