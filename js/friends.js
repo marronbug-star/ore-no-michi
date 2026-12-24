@@ -1,12 +1,13 @@
 /* 俺の道: ニックネーム・走ろうぜ・いま見ている人・おまかせ・起動 */
-function mp(box,cb,after){
+function mp(box,cb,after,title){
 
   var old=box.querySelector('.mpbox');if(old)old.remove();
-  var d=document.createElement('div');d.className='mpbox';d.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:14px;border:1px solid var(--line2);border-radius:18px;background:var(--surface2)';var hd=document.createElement('div');hd.style.cssText='flex-basis:100%;font-weight:800;font-size:15px';hd.textContent='いま近い町を、1つ押してください';d.appendChild(hd);
+  var d=document.createElement('div');d.className='mpbox';d.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:14px;border:1px solid var(--line2);border-radius:18px;background:var(--surface2)';var hd=document.createElement('div');hd.style.cssText='flex-basis:100%;font-weight:800;font-size:15px';hd.textContent=title||'いま近い町を、1つ押してください';d.appendChild(hd);
   [['札幌',43.06,141.35],['千歳',42.82,141.65],['苫小牧',42.63,141.61],['小樽',43.19,141.00],['室蘭',42.32,140.97],['函館',41.77,140.73],['旭川',43.77,142.37],['帯広',42.92,143.20],['釧路',42.98,144.38],['網走',44.02,144.27],['稚内',45.41,141.67]].forEach(function(c){
     var b=document.createElement('button');b.type='button';b.className='btn sm ghost';b.style.minHeight='46px';b.textContent=c[0];
     b.addEventListener('click',function(){d.remove();cb(c[1],c[2],c[0])});d.appendChild(b)
   });
+  if(title){var cx=document.createElement('button');cx.type='button';cx.className='btn sm ghost';cx.style.minHeight='46px';cx.textContent='やめる(場所は出さない)';cx.addEventListener('click',function(){d.remove()});d.appendChild(cx)}
   if(after&&after.parentNode===box)box.insertBefore(d,after.nextSibling);else box.appendChild(d);
 }
 function updRanLine(){
@@ -81,7 +82,7 @@ function renderRun(peers){
     var sp=document.createElement('span');var dt=new Date(t);
     sp.textContent=dt.getHours()+'時'+('0'+dt.getMinutes()).slice(-2)+'分から、'+(rest?'休憩中':'走り中')+exTxt(ex);
     d.appendChild(b);d.appendChild(sp);
-    var lk=okLoc(loc);if(lk){var a=document.createElement('a');a.className='runlink';a.href=lk;a.target='_blank';a.rel='noopener noreferrer';a.textContent='地図で追う';d.appendChild(a)}
+    var lk=okLoc(loc);if(lk){var a=document.createElement('a');a.className='runlink';a.href=lk;a.target='_blank';a.rel='noopener noreferrer';a.textContent=ex&&ex.approx?'地図で見る(選んだ町)':'地図で追う';d.appendChild(a)}
     box.appendChild(d);
   }
   (peers||[]).forEach(function(p){
@@ -140,7 +141,7 @@ function renderRun(peers){
     if(!runActive()){lmsg.textContent='先に、「走ってるぜ!」を押してください。';return}
     var u=okLoc(lurl.value.replace(/^\s+|\s+$/g,''));
     if(!u){lmsg.textContent='このリンクは使えません。地図アプリの共有リンクを貼ってください。';return}
-    runState.loc=u;saveRun();
+    runState.loc=u;runState.manual=true;runState.approx=false;saveRun();
     if(roomRef){roomRef.presence({run:runState}).then(function(){lmsg.textContent='友達に、出しました。'}).catch(function(){lmsg.textContent='出せませんでした。'})}
     else lmsg.textContent='この画面だけに出しました。友達には、まだ出ません。';
     renderRun(lastPeers);

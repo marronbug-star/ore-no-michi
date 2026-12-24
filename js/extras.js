@@ -510,3 +510,26 @@
   if(typeof renderRan==='function'){var base=renderRan;renderRan=function(){var r=base.apply(this,arguments);try{paint()}catch(x){}return r}}
   paint();
 })();
+
+/* 走っている間は、ときどき現在地を取り直す(地図で追うが、出発した場所のままにならないように)。町を手で選んだときも、現在地が取れたら置きかえる */
+(function(){
+  if(typeof runActive!=='function'||!navigator.geolocation)return;
+  var busy=false,last=0;
+  function upd(force){
+    if(busy||!runActive()||runState.manual||document.visibilityState==='hidden')return;
+    if(!force&&Date.now()-last<170000)return;
+    busy=true;last=Date.now();
+    navigator.geolocation.getCurrentPosition(function(p){busy=false;
+      if(!runActive()||runState.manual)return;
+      var la=Math.round(p.coords.latitude*1000)/1000,lo=Math.round(p.coords.longitude*1000)/1000,loc='https://www.google.com/maps/search/?api=1&query='+la+'%2C'+lo;
+      var box=document.querySelector('#runbox .mpbox');if(box)box.remove();
+      if(runState.loc===loc&&!runState.approx)return;
+      runState.loc=loc;runState.approx=false;runState.area=areaName(p.coords.latitude,p.coords.longitude);saveRun();
+      if(roomRef){roomRef.presence({run:runState}).catch(function(){})}
+      renderRun(lastPeers);if(typeof renderWho==='function')renderWho(whoLast);
+    },function(){busy=false},{timeout:15000,maximumAge:120000,enableHighAccuracy:false});
+  }
+  setInterval(function(){upd(false)},60000);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')upd(true)});
+  var rb=document.getElementById('run-start');if(rb)rb.addEventListener('click',function(){setTimeout(function(){last=Date.now()},0)});
+})();

@@ -21,12 +21,12 @@ function areaName(la,lo){
     try{navigator.geolocation.getCurrentPosition(function(p){
       if(!runActive())return;
       var la=Math.round(p.coords.latitude*1000)/1000,lo=Math.round(p.coords.longitude*1000)/1000;
-      runState.area=areaName(p.coords.latitude,p.coords.longitude);
+      runState.area=areaName(p.coords.latitude,p.coords.longitude);runState.approx=false;
       runState.loc='https://www.google.com/maps/search/?api=1&query='+la+'%2C'+lo;
       saveRun();
       if(roomRef){roomRef.presence({run:runState}).catch(function(){})}
       renderRun(lastPeers);renderWho(whoLast);
-    },function(){var rbx=document.getElementById('runbox');if(rbx&&runActive())mp(rbx,function(la,lo){if(!runActive())return;runState.area=areaName(la,lo);runState.loc='https://www.google.com/maps/search/?api=1&query='+la+'%2C'+lo;saveRun();if(roomRef){roomRef.presence({run:runState}).catch(function(){})}renderRun(lastPeers);renderWho(whoLast)})},{timeout:8000,maximumAge:60000,enableHighAccuracy:false})}catch(e){}
+    },function(){var rbx=document.getElementById('runbox');if(rbx&&runActive())mp(rbx,function(la,lo,nm){if(!runActive())return;runState.approx=true;runState.area=nm?nm+'のあたり(選んだ町)':areaName(la,lo);runState.loc='https://www.google.com/maps/search/?api=1&query='+la+'%2C'+lo;saveRun();if(roomRef){roomRef.presence({run:runState}).catch(function(){})}renderRun(lastPeers);renderWho(whoLast)},null,'現在地が取れませんでした。いま近い町を1つ押してください(あとで現在地が取れたら、自動でなおします)')},{timeout:8000,maximumAge:60000,enableHighAccuracy:false})}catch(e){}
   },0)});
 })();
 
