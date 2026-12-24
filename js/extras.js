@@ -15,7 +15,8 @@
    +'.alertbar.quake{background:#1a1311;border-color:rgba(236,95,63,.6);color:#f6e9e4}'
    +'.alertbar .ab{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}'
    +'.alertbar .ab a{flex:1;min-width:30%;text-align:center;padding:16px 8px;min-height:60px;box-sizing:border-box;border-radius:999px;background:#eef1ee;color:#0a0e10;font-weight:700;text-decoration:none;font-size:15px}'
-   +'.alertbar small{display:block;margin-top:8px;opacity:.75;font-size:12px}';
+   +'.alertbar small{display:block;margin-top:8px;opacity:.75;font-size:12px}'
+   +'.alertbar{position:relative}.alertbar .abx{float:right;margin:-6px -6px 4px 8px;min-height:44px;min-width:64px;padding:0 12px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:700;opacity:.8;cursor:pointer}';
   document.head.appendChild(css);
   var slots=[];
   ['v-home','v-shop'].forEach(function(id){
@@ -25,7 +26,17 @@
   });
   var rainEl=null,quakeEl=null;
   function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  /* とじる: 雨は1時間、地震はその地震の間、出さない */
+  var DK='ore_alert_hide_v1';
+  function hid(){try{return JSON.parse(sessionStorage.getItem(DK)||'{}')||{}}catch(x){return {}}}
+  function hide(k,v){var h=hid();h[k]=v;try{sessionStorage.setItem(DK,JSON.stringify(h))}catch(x){}}
+  function closeBtn(kind){var b=mk('button','abx','とじる');b.type='button';b.setAttribute('data-abx',kind);b.setAttribute('aria-label','このお知らせをとじる');return b}
+  document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-abx]');if(!b)return;var k=b.getAttribute('data-abx');
+    if(k==='rain'){hide('rain',Date.now()+3600000);rainEl=null}else{hide('quake',quakeEl&&quakeEl.getAttribute('data-qid'));quakeEl=null}render()});
   function render(){
+    var h=hid();
+    if(rainEl&&h.rain&&Date.now()<h.rain)rainEl=null;
+    if(quakeEl&&h.quake&&h.quake===quakeEl.getAttribute('data-qid'))quakeEl=null;
     slots.forEach(function(s,i){
       while(s.firstChild)s.removeChild(s.firstChild);
       if(quakeEl)s.appendChild(quakeEl.cloneNode(true));
@@ -35,12 +46,12 @@
   function mapUrl(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)}
   function setRain(pct,hr){
     if(pct==null){rainEl=null;render();return}
-    var d=mk('div','alertbar rain');
+    var d=mk('div','alertbar rain');d.appendChild(closeBtn('rain'));
     d.appendChild(mk('b','', '雨が近いかも('+pct+'%)'));
-    d.appendChild(mk('span','', hr+'時ごろまでに雨の確率が高めです。屋根のある場所を、いまの場所の近くで探せます。'));
+    d.appendChild(mk('span','', (hr===jst().getHours()?'いま':hr+'時ごろ')+'、雨の確率が高めです。屋根のある場所を、いまの場所の近くで探せます。'));
     var ab=mk('div','ab');
     [['道の駅','道の駅'],['コンビニ','コンビニ'],['ガソリンスタンド','スタンド']].forEach(function(x){
-      var a=mk('a','',x[1]);a.href=mapUrl(x[0]);a.target='_blank';a.rel='noopener';ab.appendChild(a)});
+      var a=mk('a','',x[1]);a.href=mapUrl(x[0]);a.setAttribute('data-nearq',x[0]);a.target='_blank';a.rel='noopener';ab.appendChild(a)});
     d.appendChild(ab);
     d.appendChild(mk('small','','雨の予報は目安です。路面や空を見て判断してください。'));
     rainEl=d;render();
@@ -48,8 +59,8 @@
   var SC={10:'1',20:'2',30:'3',40:'4',45:'5弱',50:'5強',55:'6弱',60:'6強',70:'7'};
   function setQuake(q){
     if(!q){quakeEl=null;render();return}
-    var d=mk('div','alertbar quake');
-    d.appendChild(mk('b','','地震がありました(最大震度'+q.sc+')'));
+    var d=mk('div','alertbar quake');d.setAttribute('data-qid',q.time+'|'+q.where);d.appendChild(closeBtn('quake'));
+    d.appendChild(mk('b','','地震がありました(北海道で最大震度'+q.sc+')'));
     d.appendChild(mk('span','',q.time+'ごろ ・ 震源:'+q.where+(q.tsunami?' ・ 津波に注意':'')+'。まず安全な場所に止まって、周りを見てください。'));
     d.appendChild(mk('small','','気象庁の発表をもとにした「あとから知らせる」情報です。揺れの前に知らせる緊急地震速報は、スマホ本体の警報を使ってください。'));
     quakeEl=d;render();
@@ -60,6 +71,7 @@
     if(!navigator.geolocation)return;
     var go=function(){
       navigator.geolocation.getCurrentPosition(function(p){
+        window.__herePos={la:p.coords.latitude,lo:p.coords.longitude,t:Date.now()};
         var la=Math.round(p.coords.latitude*100)/100,lo=Math.round(p.coords.longitude*100)/100;
         var u='https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&hourly=precipitation_probability&timezone=Asia%2FTokyo&forecast_days=2';
         fetch(u).then(function(r){return r.json()}).then(function(j){
@@ -82,9 +94,9 @@
         var e=a[i],q=e.earthquake;if(!q||!q.time)continue;
         var t=new Date(q.time.replace(/\//g,'-').replace(' ','T')+'+09:00').getTime();
         if(isNaN(t)||now-t>3*3600*1000)continue;
-        var ms=q.maxScale;if(ms==null||ms<40)continue;
-        var inH=(e.points||[]).some(function(p){return p.pref==='北海道'});
-        if(!inH)continue;
+        /* 北海道の中で、いちばん強かった揺れで決める(よその県の強い揺れで知らせない) */
+        var ms=-1;(e.points||[]).forEach(function(p){if(p.pref==='北海道'&&p.scale>ms)ms=p.scale});
+        if(ms<40)continue;
         var d=new Date(t+(new Date().getTimezoneOffset()+540)*60000);
         hit={sc:SC[ms]||String(ms),time:d.getHours()+':'+p2(d.getMinutes()),where:(q.hypocenter&&q.hypocenter.name)||'調査中',tsunami:q.domesticTsunami&&q.domesticTsunami!=='None'&&q.domesticTsunami!=='Unknown'&&q.domesticTsunami!=='Checking'};
         break;
@@ -343,4 +355,45 @@
   }
   /* 地図が描きなおされて __spinHook が入れかわっても、いつも上の処理を通す */
   try{Object.defineProperty(window,'__spinHook',{configurable:true,get:function(){return wrapped},set:function(f){inner=f}})}catch(err){}
+})();
+
+/* 「近くを探す」ボタン(雨の知らせ・補給): 押したときに、いまの場所のまわりで地図を開く */
+(function(){
+  function fresh(){var h=window.__herePos;return h&&Date.now()-h.t<5*60000?h:null}
+  function getPos(ask){
+    if(!navigator.geolocation)return;
+    var run=function(){navigator.geolocation.getCurrentPosition(function(p){window.__herePos={la:p.coords.latitude,lo:p.coords.longitude,t:Date.now()}},function(){},{timeout:10000,maximumAge:60000,enableHighAccuracy:false})};
+    if(ask){run();return}
+    if(navigator.permissions&&navigator.permissions.query){navigator.permissions.query({name:'geolocation'}).then(function(s){if(s.state==='granted')run()}).catch(function(){})}
+  }
+  function nearUrl(q,h){return 'https://www.google.com/maps/search/'+encodeURIComponent(q)+'/@'+h.la.toFixed(5)+','+h.lo.toFixed(5)+',14z'}
+  /* 押した瞬間に、場所が分かっていれば、リンクを「いまの場所のまわり」に書きかえる */
+  document.addEventListener('click',function(ev){
+    var rd=ev.target&&ev.target.closest&&ev.target.closest('a[data-radar]');
+    if(rd){var hr=fresh();if(hr)rd.href='https://www.jma.go.jp/bosai/nowc/#zoom:9/lat:'+hr.la.toFixed(6)+'/lon:'+hr.lo.toFixed(6)+'/colordepth:normal/elements:hrpns&slmcs';return}
+    var a=ev.target&&ev.target.closest&&ev.target.closest('a[data-nearq]');if(!a)return;
+    var h=fresh();if(h){a.href=nearUrl(a.getAttribute('data-nearq'),h);if(Date.now()-h.t>60000)getPos(false)}else{getPos(true)}
+  },true);
+  /* 補給のタブを開いたら、場所を調べておく(許可を聞くのは、このときだけ) */
+  document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('nav [data-go="shop"]');if(b&&!fresh())getPos(true)},true);
+  getPos(false);setInterval(function(){if(document.visibilityState==='visible')getPos(false)},60000);
+  /* スマホを開きなおしたとき(止まって画面を見たとき)に、場所を新しくする */
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')getPos(false)});
+})();
+
+/* 地図アプリから戻ったときに、ページが読み込みなおされても、見ていた画面にもどす */
+(function(){
+  var K='ore_view_v1';
+  function save(){try{var v=views.filter(function(x){var el=document.getElementById('v-'+x);return el&&!el.hidden})[0]||'home';sessionStorage.setItem(K,JSON.stringify({v:v,c:(typeof current!=='undefined'&&current&&current.id)||'',y:window.scrollY,t:Date.now()}))}catch(x){}}
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')save()});
+  window.addEventListener('pagehide',save);
+  document.addEventListener('click',function(ev){if(ev.target&&ev.target.closest&&ev.target.closest('a[target="_blank"]'))save()},true);
+  try{
+    var s=JSON.parse(sessionStorage.getItem(K)||'null');
+    if(s&&Date.now()-s.t<6*3600000&&s.v&&s.v!=='home'&&!location.hash){
+      if(s.v==='detail'&&s.c&&typeof openCourse==='function'&&courses.some(function(c){return c.id===s.c})){openCourse(s.c)}
+      else if(typeof show==='function'&&views.indexOf(s.v)>=0&&s.v!=='detail'){show(s.v)}
+      if(s.y)setTimeout(function(){window.scrollTo(0,s.y)},60);
+    }
+  }catch(x){}
 })();

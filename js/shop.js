@@ -45,7 +45,7 @@
       a.target='_blank';a.rel='noopener';box.appendChild(a);links.push({a:a,q:x[1],park:park});
     });
   }
-  function upd(){links.forEach(function(l){l.a.href=MAPQ+encodeURIComponent(l.q+(l.park&&parkOn&&parkOn.checked?' 駐車場あり':''))})}
+  function upd(){links.forEach(function(l){var q=l.q+(l.park&&parkOn&&parkOn.checked?' 駐車場あり':'');l.a.href=MAPQ+encodeURIComponent(q);l.a.setAttribute('data-nearq',q)})}
   fill('near-food',[['ラーメン','ラーメン'],['定食','定食'],['そば・うどん','そば うどん'],['カレー','カレー'],['海鮮・寿司','海鮮 寿司']],true);
   fill('near-food',[['カフェ','カフェ'],['お肉屋さん','精肉店'],['温泉','温泉'],['お土産','お土産'],['コンビニ','コンビニ'],['バイク屋','バイクショップ']],false);
   if(parkOn)parkOn.addEventListener('change',upd);

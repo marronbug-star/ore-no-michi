@@ -68,7 +68,7 @@ function wxTimes(c,hour){
 }
 function hm(h){var m=Math.round((h%1)*60/10)*10,hh=Math.floor(h);if(m>=60){hh++;m=0}return hh+':'+(m<10?'0':'')+m}
 function wxDirect(pts,times,day){
-  var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},5000);
+  var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},9000);
   var u='https://api.open-meteo.com/v1/forecast?latitude='+pts.map(function(x){return x.a}).join(',')+'&longitude='+pts.map(function(x){return x.b}).join(',')+'&hourly=temperature_2m,weather_code,precipitation_probability,wind_speed_10m&wind_speed_unit=ms&daily=temperature_2m_max,temperature_2m_min,wind_speed_10m_max,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=2';
   return fetch(u,{signal:ac.signal}).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error('http');return r.json()}).then(function(j){
     if(!Array.isArray(j))j=[j];

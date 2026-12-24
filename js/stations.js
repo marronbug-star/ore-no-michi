@@ -1,5 +1,7 @@
 /* 俺の道: 道の駅の全道一覧 */
 (function(){
+  /* ひらがな・カタカナ・半角・全角・空白のちがいを、同じにして探す */
+  function knorm(t){t=String(t||'');if(t.normalize)t=t.normalize('NFKC');return t.toLowerCase().replace(/[\u30a1-\u30f6]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60)}).replace(/\s+/g,'')}
   var list=document.getElementById('st-list');if(!list||document.getElementById('eki-all-btn'))return;
   var ALL={"道央":[["みかさ","三笠市"],["スタープラザ芦別","芦別市"],["望羊中山","喜茂別町"],["いわない","岩内町"],["サンフラワー北竜","北竜町"],["みついし","新ひだか町"],["よってけ!島牧","島牧村"],["ハウスヤルビ奈井江","奈井江町"],["オスコイ!かもえない","神恵内村"],["マオイの丘公園","長沼町"],["樹海ロード日高","日高町"],["そうべつ情報館i(アイ)","壮瞥町"],["ニセコビュープラザ","ニセコ町"],["サラブレッドロード新冠","新冠町"],["田園の里うりゅう","雨竜町"],["みたら室蘭","室蘭市"],["スペース・アップルよいち","余市町"],["うたしないチロルの湯","歌志内市"],["くろまつない","黒松内町"],["たきかわ","滝川市"],["つるぬま","浦臼町"],["だて歴史の杜","伊達市"],["ライスランドふかがわ","深川市"],["230ルスツ","留寿都村"],["らんこし・ふるさとの丘","蘭越町"],["とようら","豊浦町"],["むかわ四季の館","むかわ町"],["サーモンパーク千歳","千歳市"],["花ロードえにわ","恵庭市"],["シェルプラザ・港","蘭越町"],["真狩フラワーセンター","真狩村"],["鐘のなるまち・ちっぷべつ","秩父別町"],["あぷた","洞爺湖町"],["名水の郷きょうごく","京極町"],["みなとま〜れ寿都","寿都町"],["とうや湖","洞爺湖町"],["ウトナイ湖","苫小牧市"],["しんしのつ","新篠津村"],["夕張メロード","夕張市"],["あかいがわ","赤井川村"],["北欧の風 道の駅とうべつ","当別町"],["石狩「あいろーど厚田」","石狩市"],["あびら D51ステーション","安平町"],["275つきがた","月形町"],["ふるびらたらこミュージアム","古平町"]],"道南":[["江差","江差町"],["あっさぶ","厚沢部町"],["てっくいランド大成","せたな町"],["YOU・遊・もり","森町"],["ルート229元和台","乙部町"],["上ノ国もんじゅ","上ノ国町"],["しりうち","知内町"],["横綱の里ふくしま","福島町"],["なとわ・えさん","函館市"],["つど〜る・プラザ・さわら","森町"],["北前船 松前","松前町"],["縄文ロマン 南かやべ","函館市"],["みそぎの郷 きこない","木古内町"],["しかべ間歇泉公園","鹿部町"],["なないろ・ななえ","七飯町"]],"道北":[["南ふらの","南富良野町"],["びふか","美深町"],["えんべつ富士見","遠別町"],["おといねっぷ","音威子府村"],["おびら鰊番屋","小平町"],["マリーンアイランド岡島","枝幸町"],["ピンネシリ","中頓別町"],["とうま","当麻町"],["ほっと♡はぼろ","羽幌町"],["さるふつ公園","猿払村"],["森と湖の里ほろかない","幌加内町"],["あさひかわ","旭川市"],["自然体感しむかっぷ","占冠村"],["なかがわ","中川町"],["てしお","天塩町"],["ひがしかわ「道草館」","東川町"],["えほんのさとけんぶち","剣淵町"],["風Wとままえ","苫前町"],["びえい「丘のくら」","美瑛町"],["☆ロマン街道しょさんべつ","初山別村"],["もち米の里☆なよろ","名寄市"],["わっかない","稚内市"],["びえい「白金ビルケ」","美瑛町"],["北オホーツクはまとんべつ","浜頓別町"],["るもい","留萌市"],["羊のまち 侍・しべつ","士別市"]],"オホーツク":[["かみゆうべつ温泉チューリップの湯","湧別町"],["まるせっぷ","遠軽町"],["オホーツク紋別","紋別市"],["おんねゆ温泉","北見市"],["おこっぺ","興部町"],["香りの里たきのうえ","滝上町"],["サロマ湖","佐呂間町"],["愛ランド湧別","湧別町"],["おうむ","雄武町"],["にしおこっぺ花夢","西興部村"],["はなやか(葉菜野花)小清水","小清水町"],["ぐるっとパノラマ美幌峠","美幌町"],["メルヘンの丘めまんべつ","大空町"],["あいおい","津別町"],["しらたき","遠軽町"],["うとろ・シリエトク","斜里町"],["しゃり","斜里町"],["パパスランドさっつる","清里町"],["流氷街道網走","網走市"],["ノンキーランド ひがしもこと","大空町"],["遠軽 森のオホーツク","遠軽町"]],"十勝":[["忠類","幕別町"],["おとふけ","音更町"],["なかさつない","中札内村"],["ピア21しほろ","士幌町"],["さらべつ","更別村"],["オーロラタウン93りくべつ","陸別町"],["コスモール大樹","大樹町"],["しかおい","鹿追町"],["あしょろ銀河ホール21","足寄町"],["うりまく","鹿追町"],["しほろ温泉","士幌町"],["ステラ★ほんべつ","本別町"],["うらほろ","浦幌町"],["かみしほろ","上士幌町"],["ガーデンスパ十勝川温泉","音更町"]],"釧路・根室":[["しらぬか恋問","白糠町"],["摩周温泉","弟子屈町"],["厚岸グルメパーク","厚岸町"],["阿寒丹頂の里","釧路市"],["スワン44ねむろ","根室市"],["知床・らうす","羅臼町"],["おだいとう","別海町"]]};
   var wrap=document.createElement('div');wrap.style.cssText='padding:0 20px 12px';
@@ -20,12 +22,39 @@
       a.style.cssText='display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:13px 2px;margin:0;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);text-decoration:none;font-size:15px;font-weight:500';
       var n=document.createElement('span');n.textContent=x[0];var t=document.createElement('span');t.textContent=x[1];t.style.color='#8e9a9c';t.style.flex='none';var ds=document.createElement('b');ds.style.cssText='margin-left:8px;color:var(--ink);font-family:var(--num);font-weight:600;font-size:15px;letter-spacing:.04em';t.appendChild(ds);
       a.appendChild(n);a.appendChild(t);panel.appendChild(a);
-      var r={a:a,s:(x[0]+x[1]+k).toLowerCase(),c:co(x[0],x[1]),ds:ds,km:1e9,k:k};rows.push(r);g.items.push(r);
+      var r={a:a,s:knorm(x[0]+x[1]+k),c:co(x[0],x[1]),ds:ds,km:1e9,k:k};rows.push(r);g.items.push(r);
     });
   });
-  var nt=document.createElement('p');nt.textContent='名前を押すと、地図が開きます。駅の数や名前は、変わることがあります。';nt.style.cssText='font-size:12px;color:#8e9a9c;margin:8px 0 0';panel.appendChild(nt);
+  /* 道の駅ごとの、いまの天気・気温・風(町の中心あたりの値。Open-Meteo) */
+  (function(){
+    var WK='tour_ekiwx_v2',got=false;
+    rows.forEach(function(r){var w=document.createElement('small');w.className='ekiwx';r.w=w;r.a.firstChild.appendChild(w)});
+    function col(v,y,rd){return v>=rd?'#ec5f3f':(v>=y?'#e7bf55':'')}
+    function paint(d){rows.forEach(function(r){var x=r.c&&d[r.c[0]+','+r.c[1]];r.w.textContent='';if(!x)return;
+      var t=document.createElement('b');t.textContent=x[0]+'℃';var tc=x[0]<=0?'#ec5f3f':(x[0]<=5?'#e7bf55':'');if(tc)t.style.color=tc;
+      var k=document.createElement('span');k.textContent=((typeof WXC!=='undefined'&&WXC[x[1]])||'');
+      var hl=document.createElement('span');if(x[4]!=null&&x[5]!=null){var hx=document.createElement('i');hx.textContent='最高'+x[4]+'℃';var hn=document.createElement('i');hn.textContent='最低'+x[5]+'℃';var nc=x[5]<=0?'#ec5f3f':(x[5]<=5?'#e7bf55':'');if(nc)hn.style.color=nc;hl.appendChild(hx);hl.appendChild(document.createTextNode(' / '));hl.appendChild(hn)}
+      var wd=document.createElement('span');wd.textContent='風 '+x[2]+'m/s';var wc=col(x[2],10,15);if(wc)wd.style.color=wc;
+      var rn=document.createElement('span');rn.textContent=((x[1]>=71&&x[1]<=77)||x[1]===85||x[1]===86||x[0]<=0?'雨・雪 ':'雨 ')+x[3]+'%';var rc=col(x[3],30,60);if(rc)rn.style.color=rc;
+      [t,k,hl,wd,rn].forEach(function(e,i){if(!e.textContent)return;if(i)r.w.appendChild(document.createTextNode(i===1?' ':'  '));r.w.appendChild(e)})})}
+    function load(){
+      if(got)return;got=true;
+      try{var c=JSON.parse(localStorage.getItem(WK)||'null');if(c&&Date.now()-c.t<30*60000&&c.d){paint(c.d);return}}catch(e){}
+      var pts=[],seen={};rows.forEach(function(r){if(r.c){var k=r.c[0]+','+r.c[1];if(!seen[k]){seen[k]=1;pts.push(r.c)}}});
+      var parts=[];for(var i=0;i<pts.length;i+=60)parts.push(pts.slice(i,i+60));
+      Promise.all(parts.map(function(p){
+        var u='https://api.open-meteo.com/v1/forecast?latitude='+p.map(function(x){return x[0]}).join(',')+'&longitude='+p.map(function(x){return x[1]}).join(',')+'&current=temperature_2m,weather_code,wind_speed_10m&daily=precipitation_probability_max,temperature_2m_max,temperature_2m_min&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=1';
+        var ac=window.AbortController?new AbortController():null;if(ac)setTimeout(function(){ac.abort()},15000);return fetch(u,ac?{signal:ac.signal}:{}).then(function(r){if(!r.ok)throw new Error('http');return r.json()}).then(function(j){if(!Array.isArray(j))j=[j];return j.map(function(x,i){return [p[i],x]})});
+      })).then(function(all){
+        var d={};all.forEach(function(l){l.forEach(function(e){var x=e[1];if(!x||!x.current)return;var pr=x.daily&&x.daily.precipitation_probability_max?x.daily.precipitation_probability_max[0]:null;var dl=x.daily||{},mx=dl.temperature_2m_max?dl.temperature_2m_max[0]:null,mn=dl.temperature_2m_min?dl.temperature_2m_min[0]:null;d[e[0][0]+','+e[0][1]]=[Math.round(x.current.temperature_2m),x.current.weather_code,Math.round(x.current.wind_speed_10m),pr==null?'-':pr,mx==null?null:Math.round(mx),mn==null?null:Math.round(mn)]})});
+        paint(d);try{localStorage.setItem(WK,JSON.stringify({t:Date.now(),d:d}))}catch(e){}
+      }).catch(function(){got=false;rows.forEach(function(r){r.w.textContent=''});if(rows[0])rows[0].w.textContent='天気を取れませんでした。電波のよい所で、もう一度ひらいてください。'});
+    }
+    if(window.IntersectionObserver){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting})){load()}});io.observe(panel)}else{load()}
+  })();
+  var nt=document.createElement('p');nt.textContent='名前を押すと、地図が開きます。天気は、駅のある町の「いま」の気温・天気・風です。最高・最低は今日の予報、雨・雪は今日いちばん高い確率です。駅の数や名前は、変わることがあります。';nt.style.cssText='font-size:12px;color:#8e9a9c;margin:8px 0 0';panel.appendChild(nt);
   inp.addEventListener('input',function(){
-    var v=inp.value.trim().toLowerCase();
+    var v=knorm(inp.value);
     rows.forEach(function(r){r.a.style.display=((!reg||r.k===reg)&&(!v||r.s.indexOf(v)>=0))?'flex':'none'});
     heads.forEach(function(g){var any=g.items.some(function(r){return r.a.style.display!=='none'});g.h.style.display=(any&&!byDist)?'':'none'});
     var none=!rows.some(function(r){return r.a.style.display!=='none'});

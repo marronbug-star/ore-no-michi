@@ -41,15 +41,17 @@ function courseTemp(c){
     box.textContent='';box.appendChild(mk('span','','目的地の気温('+p[0].replace(/\(.*\)/,'')+')'));
     var n=(r.now==null||r.now===''||isNaN(r.now))?'--':r.now;
     var wb=mk('b','jp',n+'℃ '),wk=mk('span','',r.weather||'');wb.style.color=wxCols(String(r.weather||''))[0]||'';wxPaint(wk,r.weather);wb.appendChild(wk);box.appendChild(wb);
-    box.appendChild(mk('div','wxsub','今日 最高'+(r.max==null?'-':r.max)+'℃ / 最低'+(r.min==null?'-':r.min)+'℃  雨 '+(r.rain==null||r.rain===''?'-':r.rain+'%')+(note||'')));box.appendChild(goCheckEl(r));
+    var oldDay=!!(arguments[2]);box.appendChild(mk('div','wxsub',(oldDay?arguments[2]+'の予報 ':'今日 ')+'最高'+(r.max==null?'-':r.max)+'℃ / 最低'+(r.min==null?'-':r.min)+'℃  雨 '+(r.rain==null||r.rain===''?'-':r.rain+'%')+(note||'')));
+    if(oldDay){var ow=mk('div','wxsub','いまは天気を取れません。前の日の予報なので、出発前チェックは出せません。電波のよい所で、もう一度ひらいてください。');ow.style.color='#e7bf55';box.appendChild(ow)}else{box.appendChild(goCheckEl(r))}
   }
   function save(r,src){cwx[c.id]={t:Date.now(),r:r,src:src};try{localStorage.setItem(CWX_KEY,JSON.stringify(cwx))}catch(e){}}
   var ch=cwx[c.id];
-  if(ch&&ch.r&&ch.r.windMax!==undefined&&Date.now()-ch.t<30*60000){paint(ch.r,'');return}
+  var jd=function(t){return new Date(t+(new Date().getTimezoneOffset()+540)*60000).toDateString()};
+  if(ch&&ch.r&&ch.r.windMax!==undefined&&Date.now()-ch.t<30*60000&&jd(ch.t)===jd(Date.now())){paint(ch.r,'');return}
   box.textContent='';box.appendChild(mk('span','','目的地の気温'));box.appendChild(mk('b','jp','調べています…'));
   wxDirect(pt,[hr],0).then(function(rows){var r=rows[0];save(r,'direct');paint(r,'')}).catch(function(){
     if(current.id!==c.id)return;
-    if(ch){paint(ch.r,'  (前回の値)')}else{box.textContent='';box.appendChild(mk('span','','目的地の気温'));box.appendChild(mk('b','jp','取れませんでした'))}
+    if(ch){var cd=new Date(ch.t+(new Date().getTimezoneOffset()+540)*60000),nd=new Date(Date.now()+(new Date().getTimezoneOffset()+540)*60000),same=cd.toDateString()===nd.toDateString();paint(ch.r,'  (前回の値 '+cd.getHours()+'時ごろ)',same?'':(cd.getMonth()+1)+'/'+cd.getDate())}else{box.textContent='';box.appendChild(mk('span','','目的地の気温'));box.appendChild(mk('b','jp','取れませんでした'))}
   });
 }
 
@@ -67,7 +69,7 @@ function listWx(){
   Array.prototype.forEach.call(cards,function(el){
     var id=el.getAttribute('data-course'),l=WXP[id];if(!l||!l.length)return;
     var ch=cwx[id];
-    if(ch&&ch.r){fillCw(id,ch.r)}
+    if(ch&&ch.r&&Date.now()-ch.t<3*3600000){fillCw(id,ch.r)}
     if(!(ch&&ch.r&&ch.r.wind!==undefined&&Date.now()-ch.t<30*60000))need.push(id);
   });
   if(!need.length||_lwBusy)return;

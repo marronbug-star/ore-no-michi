@@ -26,7 +26,7 @@
   var GK='tour_group_v1',GRE=/^[a-z0-9]{20}$/,uid=null,db=null;
   function el(i){return document.getElementById(i)}
   function gmsg(t){el('grp-msg').textContent=t}
-  function readCode(t){t=String(t||'').trim();var m=t.match(/#g=([a-z0-9]{20})(?![a-z0-9])/i);t=(m?m[1]:t).toLowerCase();return GRE.test(t)?t:''}
+  function readCode(t){t=String(t||'');if(t.normalize)t=t.normalize('NFKC');t=t.replace(/\s+/g,'').replace(/%23/gi,'#');var m=t.match(/#g=([a-z0-9]{20})(?![a-z0-9])/i);t=(m?m[1]:t).toLowerCase();return GRE.test(t)?t:''}
   function newCode(){
     var cs='abcdefghijkmnpqrstuvwxyz23456789',a=new Uint8Array(20),o='';
     crypto.getRandomValues(a);for(var i=0;i<20;i++)o+=cs.charAt(a[i]%32);return o;
@@ -35,7 +35,7 @@
   var group='';try{group=readCode(localStorage.getItem(GK))}catch(e){}
   function takeHash(){
     var g=readCode(location.hash);if(!g)return false;
-    try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+    try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&]openExternalBrowser=1/,''))}catch(e){}
     if(g===group)return false;
     if(!confirm(group?'いまのグループから、招待されたグループに変えますか?':'招待されたグループに入りますか?\nニックネームと、走っている時の位置(約100m)、走った記録が、グループの友達に見えます。'))return false;
     switchTo(g);return true;
@@ -63,7 +63,7 @@
     el('grp-box').hidden=false;
     el('grp-out').hidden=!!group;el('grp-in').hidden=!group;
     el('grp-state').textContent=group?'グループに、つないでいます…':'グループに入ると、友達と位置や記録を見せ合えます。入るまでは、何も送りません。';
-    var link=group?APP_URL+'#g='+group:'';
+    var link=group?APP_URL+'?openExternalBrowser=1#g='+group:'';
     if(group)el('grp-line').href='https://line.me/R/msg/text/?'+encodeURIComponent('俺の道: 友達のグループに招待します。\n'+link);
     el('grp-new').onclick=function(){
       if(!confirm('新しいグループを作りますか?\nニックネームと、走っている時の位置(約100m)、走った記録が、招待した友達に見えます。'))return;
