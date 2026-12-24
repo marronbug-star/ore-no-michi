@@ -114,7 +114,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
 <div class="box" id="runbox" style="margin-top:16px">
   <h3>いま走ってる</h3>
-  <p class="wxsub">「走ってるぜ!」を押すと、友達に、走り中・コース・だいたいの場所(約100m単位)が出ます。現在地の許可を聞かれます。このページのリンクを知っている人には、見えます。「帰った」か、6時間で消えます。</p>
+  <p class="wxsub">「走ってるぜ!」を押すと、友達に、走り中・コース・だいたいの場所(約100m単位)が出ます。現在地の許可を聞かれます。同じグループの友達に見えます。グループに入っていないときは、だれにも送りません。「帰った」か、6時間で消えます。</p>
   <label class="loccheck"><input type="checkbox" id="loc-on"> 居場所も、友達に見せる</label>
   <div class="maps" style="margin:0"><button class="btn sm" id="run-start" type="button">走ってるぜ!</button><button class="btn sm ghost" id="run-stop" type="button" hidden>帰った</button></div>
   <div id="loc-body" hidden style="margin-top:10px">
@@ -130,6 +130,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <p class="wxsub">出る時間を選んで、「走ろうぜ!」を押します。いま見ている友達に、知らせが出ます。LINEでも誘えます。</p>
   <div class="wxsel"><label>出る時間 <select id="go-when"><option value="0">今すぐ</option><option value="1">1時間後</option><option value="2">2時間後</option></select></label></div>
   <div class="maps" style="margin:0"><button class="btn sm" id="go-btn" type="button">走ろうぜ!</button><button class="btn sm ghost" id="go-cancel" type="button">やめる</button><a class="btn sm ghost" id="go-line" href="#" target="_blank" rel="noopener">LINEで誘う</a></div>
+  <div class="wxsub" id="go-hint" style="margin:8px 0 0"></div>
   <div id="go-list" aria-live="polite" style="margin-top:10px"></div>
 </div>
 <div class="box" id="hwx" style="margin-top:16px">
@@ -256,7 +257,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .maps{display:flex;gap:10px;flex-wrap:wrap;margin:0 20px 8px}
 .maps + .sub{margin-top:26px}
 .gochk{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
-.got span i,.gok i{font-style:normal;white-space:nowrap}.gochk .gom{width:44px;height:44px;border:2px solid;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;line-height:1;font-family:var(--body)}
+.card .info{min-width:0;flex:1}
+.card .meta .chip{max-width:100%}
+#v-detail .btn,#v-home .btn{max-width:100%;white-space:normal;text-align:center}
+.got span i,.gok i{font-style:normal;display:inline-block;max-width:100%}
+.gochk>*{min-width:0}
+.got strong{overflow-wrap:anywhere}.gochk .gom{width:44px;height:44px;border:2px solid;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;line-height:1;font-family:var(--body)}
 .got em{display:block;font-style:normal;font-size:11px;letter-spacing:.16em;color:var(--muted);font-weight:700}.got strong{display:block;font-size:16px;line-height:1.4}.got span{display:block;font-size:13px;color:var(--muted);line-height:1.5}
 .gok{grid-column:1/-1;margin-top:6px;font-size:11px;line-height:1.6;color:#5f6c6f}
 </style>
@@ -274,7 +280,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <h3 class="sub" style="font-family:var(--body)">立ち寄りポイント</h3>
 <p class="note" style="margin:0 20px 10px">立ち寄り候補です。営業時間や休みは、行く前に確認してください。</p>
 <ol class="spots" id="d-spots"></ol>
-<div class="maps"><button class="btn sm ghost" id="d-ran" type="button">走った!に記録する</button></div>
 <h3 class="sub" style="font-family:var(--body)">道の選び方</h3>
 <div class="seg" role="group" aria-label="高速道路を使うか">
   <button class="hw-b" data-hw="0" aria-pressed="true" type="button">高速を使う</button>
@@ -286,6 +291,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <a class="btn sm" id="d-here" href="#" target="_blank" rel="noopener">今いる場所から地図で見る</a>
   <a class="btn sm ghost" id="d-sapporo" hidden style="display:none" href="#" target="_blank" rel="noopener">札幌駅から地図で見る</a>
 </div>
+<h3 class="sub" style="font-family:var(--body)">帰ってきたら</h3>
+<div class="maps"><button class="btn sm ghost" id="d-ran" type="button">走った!に記録する</button></div>
 <p class="note" hidden style="display:none;margin-bottom:20px">出発地は札幌です。距離と時間は、大まかな目安です。地図のボタンは、このコースの目的地までの道を出します。休憩の時間は入っていません。天気は、「ホーム」で見られます。ガソリンスタンドやバイク屋は、「補給」のタブから探せます。</p>
 </section>
 
@@ -335,7 +342,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <section class="view" id="v-safety" hidden>
 <style>
 .box{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 20px 14px}
-.about{margin:0 0 10px;padding-left:1.2em}.about li{margin:2px 0}.about a,#about-box a{color:var(--snow);text-decoration:underline;text-underline-offset:3px}.box h3{font-size:17px;margin-bottom:8px;letter-spacing:.05em}
+.about{margin:0 0 10px;padding-left:1.2em}.about li{margin:2px 0}.about a,#about-box a{color:var(--snow);text-decoration:underline;text-underline-offset:3px}.nearh:has(+ #st-list:empty){display:none}.box h3{font-size:17px;margin-bottom:8px;letter-spacing:.05em}
 .box.fold{padding:6px 18px}
 .box.fold .bbody{padding-bottom:12px}
 .box.fold:has(+ .box.fold:not(#hwx)){margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:transparent}
@@ -359,6 +366,7 @@ select{-webkit-appearance:none;appearance:none;background-image:var(--chev);back
 #wx-out,#hwx-out{margin-top:10px}#wx-out .src,#hwx-out .src{font-size:12px;color:var(--muted);margin-top:8px}#wx-out a,#hwx-out a{color:var(--ink)}
 .ranl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:0}
 .ranl li{display:flex;gap:12px;font-size:14px;border-top:1px solid var(--line);padding:10px 0}
+.ranl li .rname{flex:1;min-width:0;font-weight:700;color:var(--ink)}
 .ranl li b{font-family:var(--num);font-weight:600;font-size:16px;letter-spacing:.04em;color:var(--ink);min-width:48px}
 .ransum{font-size:14px;color:var(--muted)}.ransum b{font-family:var(--num);font-weight:600;font-size:34px;color:var(--ink);margin:0 2px}
 .wxsel select{max-width:100%;min-height:44px}
