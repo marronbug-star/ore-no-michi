@@ -12,11 +12,11 @@ function mp(box,cb,after,title){
 }
 function updRanLine(){
   var a=document.getElementById('ran-line');if(!a)return;
-  var ids=ranIds().sort(function(x,y){return String(ran[y]).localeCompare(String(ran[x]))});
+  var ids=ranIds().sort(recOrder);
   a.hidden=!ids.length;if(!ids.length)return;
-  var tot=0;ids.forEach(function(id){tot+=kmNum(courses.filter(function(c){return c.id===id})[0])});
+  var rs=rides(),tot=0;rs.forEach(function(x){tot+=kmNum(x.c)});var cnt=Math.max(rs.length,ids.length);
   var lc=courses.filter(function(c){return c.id===ids[0]})[0];
-  var t=(nick||'俺')+'の走った記録: '+ids.length+'回、往復の合計 約'+tot+'km。さいごに: '+String(ran[ids[0]]).slice(5).replace('-','/')+' '+lc.name+'\n'+APP_URL+'?openExternalBrowser=1';
+  var t=(nick||'俺')+'の走った記録: '+cnt+'回、往復の合計 約'+tot.toLocaleString('ja-JP')+'km。さいごに: '+String(ran[ids[0]]).slice(5).replace('-','/')+' '+lc.name+'\n'+APP_URL+'?openExternalBrowser=1';
   a.href='https://line.me/R/msg/text/?'+encodeURIComponent(t);
 }
 var _rr=renderRan;renderRan=function(){_rr();renderMemos();updRanLine();var bs=document.getElementById('ran-box-sum');if(bs){var bn=ranIds().length;bs.textContent=bn?(bn+'回'):''}};

@@ -104,9 +104,10 @@
       setQuake(hit);
     }).catch(function(){})
   }
-  function all(){checkRain();checkQuake()}
+  var lastAll=0;function all(){lastAll=Date.now();checkRain();checkQuake()}
   all();setInterval(all,15*60000);
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)all()});
+  /* アプリにもどったとき: 2分以上たっていたら調べ直す(何度も出入りしても、通信とGPSを使いすぎない) */
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&Date.now()-lastAll>2*60000)all()});
   window.__alertTest={setRain:setRain,setQuake:setQuake};
 })();
 /* === 走ろうぜ: 友達の画面の一番上にお知らせ === */

@@ -10,6 +10,8 @@ function loadLog(){var a=null;try{a=JSON.parse(localStorage.getItem(RLOG_KEY)||'
   rlog=a}
 function saveLog(){try{localStorage.setItem(RLOG_KEY,JSON.stringify(rlog||[]));return true}catch(e){return false}}
 function rides(){if(!rlog)loadLog();return rlog.map(function(x){var p=x.split('|');return {id:p[0],d:p[1],c:courses.filter(function(k){return k.id===p[0]})[0]}}).filter(function(x){return x.c})}
+/* 新しい順。同じ日なら、あとで記録したほうを先に */
+function recOrder(a,b){var c=String(ran[b]).localeCompare(String(ran[a]));if(c)return c;if(!rlog)loadLog();var ia=-1,ib=-1;rlog.forEach(function(x,i){var id=x.split('|')[0];if(id===a)ia=i;if(id===b)ib=i});return ib-ia}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function renderRan(){
   var ids=Object.keys(ran).filter(function(id){return courses.some(function(c){return c.id===id})});
@@ -21,7 +23,7 @@ function renderRan(){
     sum.appendChild(document.createTextNode(' 回。往復の合計は、約'+total.toLocaleString('ja-JP')+'kmです。'));
   }
   var ul=document.getElementById('ran-list');ul.textContent='';
-  ids.sort(function(a,b){return String(ran[b]).localeCompare(String(ran[a]))}).slice(0,ranAll?999:8).forEach(function(id){
+  ids.sort(recOrder).slice(0,ranAll?999:8).forEach(function(id){
     var c=courses.filter(function(k){return k.id===id})[0];
     var li=document.createElement('li');var d=document.createElement('b');var ds=String(ran[id]);d.textContent=(ds.slice(0,4)===String(new Date().getFullYear())?'':ds.slice(2,4)+'/')+ds.slice(5).replace('-','/');
     var t=document.createElement('span');t.textContent='約'+kmNum(c)+'km';
@@ -86,7 +88,7 @@ function renderCal(){
 }
 function shrinkPhoto(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',0.7))};im.onerror=function(){cb('')};im.src=r.result};r.onerror=function(){cb('')};r.readAsDataURL(file)}
 function renderMemos(){
-  var ids=ranIds().sort(function(a,b){return String(ran[b]).localeCompare(String(ran[a]))}).slice(0,ranAll?999:8),lis=document.querySelectorAll('#ran-list li');
+  var ids=ranIds().sort(recOrder).slice(0,ranAll?999:8),lis=document.querySelectorAll('#ran-list li');
   ids.forEach(function(id,i){
     var li=lis[i];if(!li)return;li.style.flexWrap='wrap';li.style.alignItems='center';var mm=memo[id]||{};
     if(mm.p&&/^data:image\/jpeg;base64,/.test(mm.p)){var im=mk('img','rthumb');im.src=mm.p;im.alt='';li.appendChild(im)}
