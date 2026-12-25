@@ -55,7 +55,7 @@
   })();
   var nt=document.createElement('p');nt.textContent='名前を押すと、地図が開きます。天気は、駅のある町の「いま」の気温・天気・風です。最高・最低は今日の予報、雨・雪はこれから6時間でいちばん高い確率です。駅の数や名前は、変わることがあります。';nt.style.cssText='font-size:12px;color:#8e9a9c;margin:8px 0 0';panel.appendChild(nt);
   inp.addEventListener('input',function(){
-    var v=knorm(inp.value);
+    var v=knorm(inp.value).replace(/道の駅|みちのえき/g,'');
     rows.forEach(function(r){r.a.style.display=((!reg||r.k===reg)&&(!v||r.s.indexOf(v)>=0))?'flex':'none'});
     heads.forEach(function(g){var any=g.items.some(function(r){return r.a.style.display!=='none'});g.h.style.display=(any&&!byDist)?'':'none'});
     var none=!rows.some(function(r){return r.a.style.display!=='none'});

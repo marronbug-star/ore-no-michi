@@ -82,7 +82,7 @@ function renderRun(peers){
     var d=document.createElement('div');d.className='runitem';
     var b=document.createElement('b');b.textContent=name+(me?'(あなた)':'');b.style.color=nickColor(name);
     var sp=document.createElement('span');var dt=new Date(Math.min(t,Date.now()));
-    sp.textContent=dt.getHours()+'時'+('0'+dt.getMinutes()).slice(-2)+'分から、'+(rest?'休憩中':'走り中')+exTxt(ex);
+    sp.textContent=dt.getHours()+'時'+('0'+dt.getMinutes()).slice(-2)+'分から、'+(rest?'休憩中':'走り中')+(typeof exTxt==='function'?exTxt(ex):'');
     d.appendChild(b);d.appendChild(sp);
     var lk=okLoc(loc);if(lk){var a=document.createElement('a');a.className='runlink';a.href=lk;a.target='_blank';a.rel='noopener noreferrer';a.textContent=ex&&(ex.approx||/選んだ町/.test(String(ex.area||'')))?'地図で見る(選んだ町)':'地図で追う';d.appendChild(a)}
     box.appendChild(d);
@@ -163,7 +163,7 @@ function renderRun(peers){
 
 var whoAll=false,whoLast=[];
 function renderWho(peers){
-  whoLast=peers;
+  peers=peers||[];whoLast=peers;
   var box=document.getElementById('who-list');box.textContent='';var seen={},list=[];
   peers.forEach(function(p){
     if(p.kind!=='viewer'||p.away)return;
@@ -194,9 +194,11 @@ function goWhenText(g){var d=g.at-Date.now();if(d<=5*60000)return '今から';va
 function goCourse(id){return courses.filter(function(c){return c.id===id})[0]}
 function goText(){
   var c=null;var w=parseInt(document.getElementById('go-when').value,10)||0;
-  return (nick||'俺')+': '+(w?w+'時間後に':'今から')+'走ろうぜ!'+(c?'('+c.name+')':'')+'\n'+PAGE_URL;
+  var at=new Date(Date.now()+w*3600000),hm=at.getHours()+':'+('0'+at.getMinutes()).slice(-2);
+  return (nick||'俺')+': '+(w?w+'時間後('+hm+'ごろ)に':'今から('+hm+'ごろ)')+'走ろうぜ!'+(c?'('+c.name+')':'')+'\n'+PAGE_URL;
 }
 function updLine(){document.getElementById('go-line').href='https://line.me/R/msg/text/?'+encodeURIComponent(goText())}
+document.getElementById('go-line').addEventListener('click',function(){try{updLine()}catch(e){}},true);
 function renderGo(peers){
   var box=document.getElementById('go-list');box.textContent='';var seen={},n=0;
   function add(name,g,me){

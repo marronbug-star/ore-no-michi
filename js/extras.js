@@ -547,3 +547,15 @@
   });
   document.getElementById('run-start')&&document.getElementById('run-start').addEventListener('click',hide);
 })();
+
+/* 天気チェック: 結果が出たあとに、場所・日・時刻を変えたら、自動で調べ直す(古い結果を見まちがえないように) */
+(function(){
+  var tm=null;
+  document.addEventListener('change',function(e){
+    var t=e.target;if(!t||!/^hwx-(course|day|hour)$/.test(t.id))return;
+    var out=document.getElementById('hwx-out'),go=document.getElementById('hwx-go');
+    if(!out||!go||!out.textContent.trim())return;
+    out.style.opacity='.45';
+    clearTimeout(tm);tm=setTimeout(function(){out.style.opacity='';go.click()},400);
+  },true);
+})();
